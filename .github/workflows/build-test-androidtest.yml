@@ -41,7 +41,7 @@ jobs:
         cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
     - name: Build with Gradle Wrapper
-      run: ./gradlew assembleDebug
+      run: ./.github/scripts/run-gradle-with-retry.sh assembleDebug
 
   test:
     name: Unit tests
@@ -61,11 +61,11 @@ jobs:
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       - name: Run JVM Tests
-        run: ./gradlew jvmTest --continue
+        run: ./.github/scripts/run-gradle-with-retry.sh jvmTest --continue
 
       - name: Run Android host tests (Robolectric)
         run: >-
-          ./gradlew --continue
+          ./.github/scripts/run-gradle-with-retry.sh --continue
           :feature:auth:ui:testAndroidHostTest
           :feature:cooking:ui:testAndroidHostTest
           :feature:featurerequests:ui:testAndroidHostTest
@@ -195,11 +195,7 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: |
-            gradle_status=0
-            ./gradlew --max-workers=2 --no-parallel --no-configuration-cache -Pkotlin.native.enableKlibsCrossCompilation=false -Pkotlin.native.ignoreDisabledTargets=true "-PuiTestTags=${{ steps.ui-test-tags.outputs.tags }}" "-Dorg.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8 -XX:+UseParallelGC" "-Dkotlin.daemon.jvmargs=-Xmx4g -XX:+UseParallelGC" ${{ matrix.group.tasks }} || gradle_status=$?
-            killall -INT crashpad_handler || true
-            exit $gradle_status
+          script: GRADLE_KILL_CRASHPAD=true ./.github/scripts/run-gradle-with-retry.sh --max-workers=2 --no-parallel --no-configuration-cache -Pkotlin.native.enableKlibsCrossCompilation=false -Pkotlin.native.ignoreDisabledTargets=true "-PuiTestTags=${{ steps.ui-test-tags.outputs.tags }}" "-Dorg.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8 -XX:+UseParallelGC" "-Dkotlin.daemon.jvmargs=-Xmx4g -XX:+UseParallelGC" ${{ matrix.group.tasks }}
 
       - name: Verify instrumented UI tests executed
         if: success() || failure()
@@ -232,7 +228,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - name: Run detekt
-        run: ./gradlew detektAll
+        run: ./.github/scripts/run-gradle-with-retry.sh detektAll
 
   screenshot-test:
     name: Screenshot tests
@@ -252,7 +248,7 @@ jobs:
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       - name: Run Compose Screenshot Tests
-        run: ./gradlew :app:testDebugComponentScreenshotDefaultTestSuite
+        run: ./.github/scripts/run-gradle-with-retry.sh :app:testDebugComponentScreenshotDefaultTestSuite
 
       - name: Upload Screenshot Test Report
         if: always()

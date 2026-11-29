@@ -46,6 +46,7 @@ if (!uiTestTagsProperty.isNullOrBlank() && !startParameter.projectProperties.con
 pluginManagement {
 	repositories {
 		google()
+		maven("https://maven-central.storage-download.googleapis.com/maven2")
 		mavenCentral()
 		gradlePluginPortal()
 	}
@@ -62,6 +63,7 @@ plugins {
 dependencyResolutionManagement {
 	repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
 	repositories {
+		maven("https://maven-central.storage-download.googleapis.com/maven2")
 		mavenCentral()
 		google()
 	}
