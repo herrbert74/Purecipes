@@ -28,9 +28,9 @@ ksp = "2.3.14"
 aboutLibraries = "15.3.0"
 androidx-activity = "1.13.0"
 #androidx-appcompat = "1.7.1"
-androidx-composeBom = "2026.11.01"
+androidx-composeBom = "2026.09.00"
 androidx-composeMaterial3 = "1.5.0" #For alpha releases only
-androidx-composeUiAndroidTest = "1.13.0"
+androidx-composeUiAndroidTest = "1.12.1"
 androidx-lifecycle = "2.11.1"
 androidx-navigation3 = "1.2.2"
 #androidx-paletteKtx = "1.0.0"
@@ -108,10 +108,7 @@ agp = { module = "com.android.tools.build:gradle", version.ref = "androidGradleP
 androidx-activity = { module = "androidx.activity:activity", version.ref = "androidx-activity" }
 androidx-activityCompose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 androidx-annotation = "androidx.annotation:annotation:1.11.0"
-#androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "androidx-appcompat" }
-#androidx-appCompatResources = { group = "androidx.appcompat", name = "appcompat-resources", version.ref = "androidx-appcompat" }
 #androidx-browser = "androidx.browser:browser:1.8.0"
-#androidx-cardView = "androidx.cardview:cardview:1.0.0"
 #androidx-collection = "androidx.collection:collection:1.5.0"
 
 androidx-composeBom = { module = "androidx.compose:compose-bom", version.ref = "androidx-composeBom" }
@@ -146,7 +143,6 @@ androidx-composeUiTestManifestAndroid = { group = "androidx.compose.ui", name = 
 androidx-composeMaterial3 = { module = "androidx.compose.material3:material3", version.ref = "androidx-composeMaterial3" }
 #androidx-composeMaterial3 = { module = "androidx.compose.material3:material3" }
 
-#androidx-constraintLayout = "androidx.constraintlayout:constraintlayout:2.2.1"
 androidx-constraintLayoutCompose = "androidx.constraintlayout:constraintlayout-compose:1.1.2"
 
 androidx-core = "androidx.core:core:1.19.1" #Bundle
