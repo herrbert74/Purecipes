@@ -23,7 +23,9 @@ aboutLibraries {
 android {
 	namespace = "app.purecipes"
 	compileSdk {
-		version = release(libs.versions.compileSdkVersion.get().toInt())
+		version = release(libs.versions.compileSdkVersion.get().toInt()) {
+			minorApiLevel = libs.versions.compileSdkMinorVersion.get().toInt()
+		}
 	}
 
 	defaultConfig {

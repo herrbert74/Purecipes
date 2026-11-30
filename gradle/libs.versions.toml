@@ -5,6 +5,7 @@
 versionCode = "23"
 versionName = "0.18.0"
 minSdkVersion = "24"
+compileSdkMinorVersion = "2"
 compileSdkVersion = "37"
 targetSdkVersion = "37"
 
@@ -28,9 +29,7 @@ ksp = "2.3.14"
 aboutLibraries = "15.3.0"
 androidx-activity = "1.13.0"
 #androidx-appcompat = "1.7.1"
-androidx-composeBom = "2026.09.00"
-androidx-composeMaterial3 = "1.5.0" #For alpha releases only
-androidx-composeUiAndroidTest = "1.12.1"
+androidx-composeBom = "2026.11.00"
 androidx-lifecycle = "2.11.1"
 androidx-navigation3 = "1.2.2"
 #androidx-paletteKtx = "1.0.0"
@@ -66,9 +65,9 @@ gitlive-firebase = "3.0.0-alpha02"
 #javaPoet = "1.13.0"
 hikariCp = "7.1.0"
 jetbrains-androidXLifecycle = "2.11.0"
-jetBrains-compose = "1.12.2"
-jetbrains-composeMaterial3 = "1.12.0-alpha03"
-jetbrains-composeMaterial3Adaptive = "1.3.0"
+jetBrains-compose = "1.13.0-rc01"
+jetbrains-composeMaterial3 = "1.13.0-rc01"
+jetbrains-composeMaterial3Adaptive = "1.4.0-alpha01"
 jetbrains-navigation3 = "1.2.0"
 jUnit = "4.13.2"
 jUnit5 = "6.1.3"
@@ -111,7 +110,7 @@ androidx-annotation = "androidx.annotation:annotation:1.11.0"
 #androidx-browser = "androidx.browser:browser:1.8.0"
 #androidx-collection = "androidx.collection:collection:1.5.0"
 
-androidx-composeBom = { module = "androidx.compose:compose-bom", version.ref = "androidx-composeBom" }
+androidx-composeBom = { module = "androidx.compose:compose-bom-alpha", version.ref = "androidx-composeBom" }
 
 #androidx-composeAnimation = { module = "androidx.compose.animation:animation" }
 androidx-composeAnimationCore = { module = "androidx.compose.animation:animation-core" }
@@ -131,17 +130,14 @@ androidx-composeUiTooling = { group = "androidx.compose.ui", name = "ui-tooling"
 androidx-composeUiToolingPreview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-composeUiUnit = { group = "androidx.compose.ui", name = "ui-unit" }
 
-#Not in BOM as of 2023.10.01 !!!
-androidx-composeUiTestAccessibility = { group = "androidx.compose.ui", name = "ui-test-accessibility", version.ref = "androidx-composeUiAndroidTest" }
-androidx-composeUiTestAccessibilityAndroid = { group = "androidx.compose.ui", name = "ui-test-accessibility-android", version.ref = "androidx-composeUiAndroidTest" }
-androidx-composeUiTestJunit4Accessibility = { group = "androidx.compose.ui", name = "ui-test-junit4-accessibility", version.ref = "androidx-composeUiAndroidTest" }
-androidx-composeUiTestJunit4AccessibilityAndroid = { group = "androidx.compose.ui", name = "ui-test-junit4-accessibility-android", version.ref = "androidx-composeUiAndroidTest" }
-androidx-composeUiTestJunit4Android = { group = "androidx.compose.ui", name = "ui-test-junit4-android", version.ref = "androidx-composeUiAndroidTest" }
-androidx-composeUiTestManifestAndroid = { group = "androidx.compose.ui", name = "ui-test-manifest", version.ref = "androidx-composeUiAndroidTest" }
+androidx-composeUiTestAccessibility = { group = "androidx.compose.ui", name = "ui-test-accessibility" }
+androidx-composeUiTestAccessibilityAndroid = { group = "androidx.compose.ui", name = "ui-test-accessibility-android" }
+androidx-composeUiTestJunit4Accessibility = { group = "androidx.compose.ui", name = "ui-test-junit4-accessibility" }
+androidx-composeUiTestJunit4AccessibilityAndroid = { group = "androidx.compose.ui", name = "ui-test-junit4-accessibility-android" }
+androidx-composeUiTestJunit4Android = { group = "androidx.compose.ui", name = "ui-test-junit4-android" }
+androidx-composeUiTestManifestAndroid = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 
-#In BOM, but alpha is often needed
-androidx-composeMaterial3 = { module = "androidx.compose.material3:material3", version.ref = "androidx-composeMaterial3" }
-#androidx-composeMaterial3 = { module = "androidx.compose.material3:material3" }
+androidx-composeMaterial3 = { module = "androidx.compose.material3:material3" }
 
 androidx-constraintLayoutCompose = "androidx.constraintlayout:constraintlayout-compose:1.1.2"
 

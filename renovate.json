@@ -29,6 +29,20 @@
       "allowedVersions": "!/\\.x-compat$/"
     },
     {
+      "description": "AndroidX Compose versions follow the JetBrains Compose Multiplatform release notes; bump manually in libs.versions.toml",
+      "matchPackageNames": [
+        "androidx.compose**"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Allow JetBrains Compose beta and RC versions",
+      "matchPackageNames": [
+        "org.jetbrains.compose**"
+      ],
+      "ignoreUnstable": false
+    },
+    {
       "groupName": "All Minor & Patch Updates",
       "groupSlug": "all-minor-patch",
       "matchUpdateTypes": ["minor", "patch"],
