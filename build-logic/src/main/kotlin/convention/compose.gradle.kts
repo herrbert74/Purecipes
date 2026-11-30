@@ -33,6 +33,7 @@ extensions.configure<KotlinMultiplatformExtension> {
 
 		matching { it.name == "androidDeviceTest" }.all {
 			dependencies {
+				implementation(project.dependencies.platform(libs.androidx.composeBom))
 				implementation(libs.androidx.composeUiTestManifestAndroid)
 				implementation(libs.androidx.composeUiTestAccessibility)
 				implementation(libs.androidx.composeUiTestJunit4Accessibility)
@@ -53,6 +54,7 @@ extensions.configure<KotlinMultiplatformExtension> {
 
 		matching { it.name == "androidHostTest" }.all {
 			dependencies {
+				implementation(project.dependencies.platform(libs.androidx.composeBom))
 				implementation(libs.androidx.composeUiTestManifestAndroid)
 				implementation(libs.androidx.composeUiTestJunit4Android)
 				implementation(libs.androidx.testEspresso.core)

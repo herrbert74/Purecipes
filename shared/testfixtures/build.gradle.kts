@@ -10,6 +10,7 @@ kotlin {
 	sourceSets {
 		androidMain {
 			dependencies {
+				implementation(project.dependencies.platform(libs.androidx.composeBom))
 				implementation(libs.androidx.composeUiTest)
 				implementation(libs.androidx.composeUiTestAccessibilityAndroid)
 				implementation(libs.androidx.composeUiTestJunit4AccessibilityAndroid)

@@ -6,7 +6,11 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 extensions.configure<KotlinMultiplatformExtension> {
 	targets.withType<KotlinMultiplatformAndroidLibraryTarget>().configureEach {
-		compileSdk = libs.versions.compileSdkVersion.get().toInt()
+		compileSdk {
+			version = release(libs.versions.compileSdkVersion.get().toInt()) {
+				minorApiLevel = libs.versions.compileSdkMinorVersion.get().toInt()
+			}
+		}
 		minSdk = libs.versions.minSdkVersion.get().toInt()
 	}
 }
