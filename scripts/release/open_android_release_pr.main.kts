@@ -178,11 +178,11 @@ fun main(args: Array<String>) {
 	bodyFile.writeText(prBody)
 	println("Pushed branch $branch")
 	println("Open a PR with GitHub CLI (gh):")
-	println("  gh pr create \\")
-	println("    --title \"Release $version changelog\" \\")
-	println("    --base main \\")
-	println("    --head \"$branch\" \\")
-	println("    --body-file \"${bodyFile.absolutePath}\"")
+	println("""  gh pr create \""")
+	println("""    --title "Release $version changelog" \""")
+	println("""    --base main \""")
+	println("""    --head "$branch" \""")
+	println("""    --body-file "${bodyFile.absolutePath}"""")
 }
 
 main(args)

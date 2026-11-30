@@ -65,7 +65,7 @@ class RecipeSearchNearMissRouteTest {
 		responseBody.contains("\"totalMatches\":0") shouldBe true
 		mainSearchItemTitles(responseBody) shouldBe emptyList()
 		nearMissSearchItemTitles(responseBody) shouldContain "Almost Stew"
-		responseBody.contains("\"missingIngredient\":\"Basil\"") shouldBe true
+		responseBody.contains(""""missingIngredient":"Basil"""") shouldBe true
 		nearMissSearchItemTitles(responseBody) shouldNotContain "Two Missing Bowl"
 		nearMissSearchItemTitles(responseBody) shouldNotContain "Garlic Tomato Side"
 	}
@@ -117,6 +117,6 @@ class RecipeSearchNearMissRouteTest {
 		responseBody.contains("\"totalMatches\":1") shouldBe true
 		mainSearchItemTitles(responseBody) shouldBe listOf("Chicken Tomato Stew")
 		nearMissSearchItemTitles(responseBody) shouldContain "Almost Stew"
-		responseBody.contains("\"missingIngredient\":\"Basil\"") shouldBe true
+		responseBody.contains(""""missingIngredient":"Basil"""") shouldBe true
 	}
 }

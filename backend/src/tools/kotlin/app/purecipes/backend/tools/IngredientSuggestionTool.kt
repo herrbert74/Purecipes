@@ -317,6 +317,7 @@ internal class IngredientSuggestionTool(
 		const val SUGGESTIONS_FILE_NAME = "suggestions.tsv"
 		const val STATUS_SUGGESTED = "suggested"
 
+		@Suppress("StringShouldBeRawString")
 		private const val SUGGESTIONS_HEADER =
 			"lookup_name\tstatus\tpantry_item\tfdc_source\tfdc_id\tfdc_description\tmatch_source\tline_count\t" +
 				"confidence\tcurrent_pantry_item\tcurrent_fdc_source\tcurrent_fdc_id\tcurrent_fdc_description\t" +
