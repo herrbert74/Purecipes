@@ -165,7 +165,12 @@ class IngredientDataRebuilderTest {
 			dataSource = dataSource,
 			sourceUrl = sourceUrl,
 			title = "Chimichurri Cauliflower Steaks",
-			instructions = "For the cauliflower:\n1. Roast.\nFor the chimichurri:\n1. Blend.",
+			instructions = """
+				For the cauliflower:
+				1. Roast.
+				For the chimichurri:
+				1. Blend.
+			""".trimIndent(),
 			groupName = null,
 			items = listOf(
 				ScrapedIngredientItem(text = "Cauliflower"),

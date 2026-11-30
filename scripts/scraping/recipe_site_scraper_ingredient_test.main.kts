@@ -775,9 +775,12 @@ fun runGroupProcessingTests() {
 		),
 		context = RecipeHeadingContext(
 			recipeTitle = "Chimichurri Cauliflower Steaks with Mashed Sweet Potatoes",
-			recipeInstructions =
-				"For the cauliflower:\n1. Preheat oven.\n" +
-					"For the chimichurri:\n1. Pulse parsley and garlic.",
+			recipeInstructions = """
+				For the cauliflower:
+				1. Preheat oven.
+				For the chimichurri:
+				1. Pulse parsley and garlic.
+			""".trimIndent(),
 			lineOverridesByRawText = mapOf(
 				"Special garnish" to ScrapedLineOverride(
 					kind = "heading",

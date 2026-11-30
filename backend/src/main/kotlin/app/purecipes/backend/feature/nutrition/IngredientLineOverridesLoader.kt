@@ -25,6 +25,8 @@ internal data class IngredientLineOverride(
 internal object IngredientLineOverridesLoader {
 
 	const val LINE_OVERRIDES_FILE_NAME = "line-overrides.tsv"
+
+	@Suppress("StringShouldBeRawString")
 	const val LINE_OVERRIDES_HEADER =
 		"source_url\traw_text\tkind\tgroup_name\tquantity\tunit\tlookup_name"
 

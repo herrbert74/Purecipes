@@ -555,6 +555,7 @@ class NutritionLookupIndexTest {
 
 	@Test
 	fun ingredientPinsLoaderParsesPinnedFoodAndPantryRowsFromNamesTsv() {
+		@Suppress("StringShouldBeRawString")
 		val content = listOf(
 			"lookup_name\tstatus\tpantry_item\tfdc_source\tfdc_id\tfdc_description\tmatch_source\tline_count",
 			"olive oil\tpinned\tOlive Oil\tfdc_sr_legacy\t171413\tOil, olive, salad or cooking\tpinned\t415",

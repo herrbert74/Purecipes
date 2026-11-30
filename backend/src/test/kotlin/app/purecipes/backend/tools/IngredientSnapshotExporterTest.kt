@@ -272,14 +272,15 @@ class IngredientSnapshotExporterTest {
 		val tempDir = Files.createTempDirectory("purecipes-line-overrides")
 		val overrides = try {
 			val file = IngredientLineOverridesLoader.ensureFileExists(tempDir)
-			file.writeText(
-				listOf(
-					IngredientLineOverridesLoader.LINE_OVERRIDES_HEADER,
-					"https://example.com/recipes/chimichurri\tChimichurri\theading\tChimichurri\t\t\t",
-					"https://example.com/recipes/chimichurri\t2 tbsp mystery salsa\tingredient\t" +
-						"Chimichurri\t3\ttsp\ttomato salsa",
-				).joinToString("\n"),
-			)
+
+			@Suppress("StringShouldBeRawString")
+			val overridesTsv = listOf(
+				IngredientLineOverridesLoader.LINE_OVERRIDES_HEADER,
+				"https://example.com/recipes/chimichurri\tChimichurri\theading\tChimichurri\t\t\t",
+				"https://example.com/recipes/chimichurri\t2 tbsp mystery salsa\tingredient\t" +
+					"Chimichurri\t3\ttsp\ttomato salsa",
+			).joinToString("\n")
+			file.writeText(overridesTsv)
 			IngredientLineOverridesLoader.loadOverrides(file)
 		} finally {
 			tempDir.toFile().deleteRecursively()
