@@ -17,6 +17,7 @@ kotlin {
 	sourceSets {
 		commonMain {
 			dependencies {
+				api(project(":feature:navigation"))
 				api(project(":feature:subscription:domain"))
 				implementation(project(":feature:analytics:domain"))
 				implementation(libs.jetbrains.androidXNavigation3Ui)

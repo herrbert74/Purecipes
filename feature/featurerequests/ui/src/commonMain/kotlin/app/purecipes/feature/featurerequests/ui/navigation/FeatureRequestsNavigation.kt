@@ -6,10 +6,9 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import app.purecipes.feature.featurerequests.ui.FeatureRequestDetailScreen
 import app.purecipes.feature.featurerequests.ui.FeatureRequestsScreen
+import app.purecipes.feature.navigation.FeatureRequestDetailDestination
+import app.purecipes.feature.navigation.FeatureRequestsDestination
 import app.purecipes.shared.ui.navigation.Navigator
-import kotlinx.serialization.modules.SerializersModule
-import kotlinx.serialization.modules.polymorphic
-import kotlinx.serialization.modules.subclass
 
 fun EntryProviderScope<NavKey>.installFeatureRequestsFlow(
 	navigator: Navigator,
@@ -37,12 +36,5 @@ fun EntryProviderScope<NavKey>.installFeatureRequestsFlow(
 			onBack = { navigator.back() },
 			modifier = Modifier.fillMaxSize(),
 		)
-	}
-}
-
-fun featureRequestsNavigationSerializersModule(): SerializersModule = SerializersModule {
-	polymorphic(baseClass = NavKey::class) {
-		subclass(FeatureRequestsDestination.serializer())
-		subclass(FeatureRequestDetailDestination.serializer())
 	}
 }

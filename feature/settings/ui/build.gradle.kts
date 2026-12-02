@@ -28,6 +28,7 @@ kotlin {
 			dependencies {
 				api(project(":feature:analytics:domain"))
 				api(project(":feature:measurement:domain"))
+				api(project(":feature:navigation"))
 				api(project(":feature:onboarding:domain"))
 				api(project(":feature:search:domain"))
 				api(project(":feature:settings:domain"))

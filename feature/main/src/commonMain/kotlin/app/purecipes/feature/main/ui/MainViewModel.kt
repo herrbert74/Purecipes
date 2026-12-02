@@ -31,21 +31,24 @@ import app.purecipes.feature.analytics.domain.usecase.TrackScreenViewUseCase
 import app.purecipes.feature.auth.domain.model.AuthenticationState
 import app.purecipes.feature.auth.domain.usecase.ObserveAuthenticationStateUseCase
 import app.purecipes.feature.auth.domain.usecase.ValidateSessionUseCase
-import app.purecipes.feature.auth.ui.navigation.AccountDestination
-import app.purecipes.feature.auth.ui.navigation.EmailRegistrationDestination
-import app.purecipes.feature.auth.ui.navigation.EmailSignInDestination
-import app.purecipes.feature.cooking.ui.navigation.RecipeCookingDestination
-import app.purecipes.feature.featurerequests.ui.navigation.FeatureRequestsDestination
 import app.purecipes.feature.home.domain.readiness.HomeFeedRefreshCoordinator
-import app.purecipes.feature.home.ui.navigation.HomeDestination
-import app.purecipes.feature.library.ui.navigation.LibraryDestination
 import app.purecipes.feature.main.ui.analytics.ScreenViewTracker
-import app.purecipes.feature.newrecipe.ui.navigation.CreateDestination
+import app.purecipes.feature.navigation.AccountDestination
+import app.purecipes.feature.navigation.AccountSettingsDestination
+import app.purecipes.feature.navigation.AppDestinationInstaller
+import app.purecipes.feature.navigation.CreateDestination
+import app.purecipes.feature.navigation.EmailRegistrationDestination
+import app.purecipes.feature.navigation.EmailSignInDestination
+import app.purecipes.feature.navigation.FeatureRequestsDestination
+import app.purecipes.feature.navigation.HomeDestination
+import app.purecipes.feature.navigation.LibraryDestination
+import app.purecipes.feature.navigation.OnboardingOverlay
+import app.purecipes.feature.navigation.RecipeCookingDestination
+import app.purecipes.feature.navigation.RecipeDetailsDestination
+import app.purecipes.feature.navigation.SearchDestination
+import app.purecipes.feature.navigation.navigationSerializersModule
 import app.purecipes.feature.onboarding.domain.usecase.CompleteOnboardingUseCase
 import app.purecipes.feature.onboarding.domain.usecase.IsOnboardingCompletedUseCase
-import app.purecipes.feature.recipedetails.ui.navigation.RecipeDetailsDestination
-import app.purecipes.feature.search.ui.navigation.SearchDestination
-import app.purecipes.feature.settings.ui.navigation.AccountSettingsDestination
 import app.purecipes.feature.sharing.domain.model.PurecipesLink
 import app.purecipes.feature.sharing.domain.usecase.ObserveIncomingLinksUseCase
 import app.purecipes.feature.sharing.domain.usecase.PublishWebLaunchLinkUseCase
@@ -91,6 +94,8 @@ class MainViewModel(
 	private val purecipesConfig: PurecipesConfig,
 	searchReadiness: SearchReadinessCoordinator,
 	homeFeedRefresh: HomeFeedRefreshCoordinator,
+	internal val destinationInstallers: Set<AppDestinationInstaller>,
+	internal val onboardingOverlay: OnboardingOverlay,
 	@Assisted private val onDeliverPendingIncomingLink: () -> Unit,
 ) : ViewModel() {
 
@@ -236,7 +241,7 @@ class MainViewModel(
 	internal fun rememberActiveTabBackStack(): NavBackStack<NavKey> {
 		val configuration = remember {
 			SavedStateConfiguration {
-				serializersModule = mainNavigationSerializersModule()
+				serializersModule = navigationSerializersModule()
 			}
 		}
 		val homeStack = rememberMainTabNavBackStack(

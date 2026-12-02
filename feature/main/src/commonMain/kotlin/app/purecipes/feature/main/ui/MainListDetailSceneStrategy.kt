@@ -26,8 +26,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import androidx.window.core.layout.WindowSizeClass
-import app.purecipes.feature.library.ui.navigation.CookbookDetailDestination
-import app.purecipes.feature.recipedetails.ui.navigation.RecipeDetailsDestination
+import app.purecipes.feature.navigation.CookbookDetailDestination
+import app.purecipes.feature.navigation.RecipeDetailsDestination
 
 const val LIST_DETAIL_DRAG_HANDLE_TAG = "listDetailDragHandle"
 internal const val DEFAULT_DETAIL_ANCHOR_INDEX = 1

@@ -2,9 +2,9 @@ package app.purecipes.feature.main.ui
 
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
-import app.purecipes.feature.library.ui.navigation.LibraryDestination
-import app.purecipes.feature.newrecipe.ui.navigation.CreateDestination
-import app.purecipes.feature.newrecipe.ui.navigation.CreateEditorDestination
+import app.purecipes.feature.navigation.CreateDestination
+import app.purecipes.feature.navigation.CreateEditorDestination
+import app.purecipes.feature.navigation.LibraryDestination
 
 internal class CreateRecipeTabNavigator(
 	private val stackFor: (MainTabStackId) -> NavBackStack<NavKey>,

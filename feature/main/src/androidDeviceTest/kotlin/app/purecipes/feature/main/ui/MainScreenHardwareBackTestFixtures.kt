@@ -1,5 +1,6 @@
 package app.purecipes.feature.main.ui
 
+import androidx.compose.runtime.Composable
 import app.purecipes.base.kotlin.result.Failure
 import app.purecipes.feature.ads.domain.PreCookInterstitialChance
 import app.purecipes.feature.ads.domain.repository.AdsRepository
@@ -41,6 +42,9 @@ import app.purecipes.feature.measurement.domain.usecase.GetMeasurementPreference
 import app.purecipes.feature.measurement.domain.usecase.MarkMeasurementMismatchSeenUseCase
 import app.purecipes.feature.measurement.domain.usecase.ObserveMeasurementPreferencesUseCase
 import app.purecipes.feature.measurement.domain.usecase.ProcessRecipeDetailsForMeasurementPreferencesUseCase
+import app.purecipes.feature.navigation.OnboardingOverlay
+import app.purecipes.feature.navigation.SearchDestination
+import app.purecipes.feature.onboarding.domain.OnboardingOutcome
 import app.purecipes.feature.onboarding.domain.usecase.CompleteOnboardingUseCase
 import app.purecipes.feature.onboarding.domain.usecase.IsOnboardingCompletedUseCase
 import app.purecipes.feature.recipedetails.domain.usecase.GetRecipeDetailsUseCase
@@ -59,7 +63,6 @@ import app.purecipes.feature.search.domain.usecase.SearchRecipesUseCase
 import app.purecipes.feature.search.domain.usecase.UpdateUserExcludedIngredientsUseCase
 import app.purecipes.feature.search.domain.usecase.UpdateUserPantryUseCase
 import app.purecipes.feature.search.ui.RecipeSearchViewModel
-import app.purecipes.feature.search.ui.navigation.SearchDestination
 import app.purecipes.feature.sharing.domain.model.PurecipesLink
 import app.purecipes.feature.sharing.domain.repository.CookbookShareRepository
 import app.purecipes.feature.sharing.domain.repository.IncomingLinkRepository
@@ -214,8 +217,15 @@ internal fun mainViewModelForDeviceTest(
 		completeOnboarding = CompleteOnboardingUseCase(onboardingRepository),
 		searchReadiness = SearchReadinessCoordinator(),
 		homeFeedRefresh = HomeFeedRefreshCoordinator(),
+		destinationInstallers = emptySet(),
+		onboardingOverlay = EmptyOnboardingOverlay,
 		onDeliverPendingIncomingLink = {},
 	).also { it.initializeTabBackStacksForTest() }
+}
+
+private object EmptyOnboardingOverlay : OnboardingOverlay {
+	@Composable
+	override fun Content(onFinish: (OnboardingOutcome) -> Unit) = Unit
 }
 
 internal fun homeViewModelForDeviceTest(

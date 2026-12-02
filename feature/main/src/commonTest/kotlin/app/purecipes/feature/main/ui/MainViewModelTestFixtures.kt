@@ -1,5 +1,6 @@
 package app.purecipes.feature.main.ui
 
+import androidx.compose.runtime.Composable
 import app.purecipes.feature.ads.domain.PreCookInterstitialChance
 import app.purecipes.feature.ads.domain.repository.AdsRepository
 import app.purecipes.feature.ads.domain.usecase.DecidePreCookInterstitialUseCase
@@ -15,6 +16,8 @@ import app.purecipes.feature.analytics.domain.usecase.TrackEventUseCase
 import app.purecipes.feature.auth.domain.usecase.ObserveAuthenticationStateUseCase
 import app.purecipes.feature.auth.domain.usecase.ValidateSessionUseCase
 import app.purecipes.feature.home.domain.readiness.HomeFeedRefreshCoordinator
+import app.purecipes.feature.navigation.OnboardingOverlay
+import app.purecipes.feature.onboarding.domain.OnboardingOutcome
 import app.purecipes.feature.onboarding.domain.usecase.CompleteOnboardingUseCase
 import app.purecipes.feature.onboarding.domain.usecase.IsOnboardingCompletedUseCase
 import app.purecipes.feature.sharing.domain.model.PurecipesLink
@@ -105,6 +108,8 @@ internal fun mainViewModelForTest(
 		},
 		searchReadiness = searchReadiness,
 		homeFeedRefresh = HomeFeedRefreshCoordinator(),
+		destinationInstallers = emptySet(),
+		onboardingOverlay = EmptyOnboardingOverlay,
 		onDeliverPendingIncomingLink = onDeliverPendingIncomingLink,
 	)
 	viewModel.initializeTabBackStacksForTest()
@@ -115,4 +120,9 @@ internal fun emptyIncomingLinkRepository(): IncomingLinkRepository = object : In
 	override fun observeLinks(): Flow<PurecipesLink> = emptyFlow()
 
 	override fun deliver(url: String) = Unit
+}
+
+private object EmptyOnboardingOverlay : OnboardingOverlay {
+	@Composable
+	override fun Content(onFinish: (OnboardingOutcome) -> Unit) = Unit
 }

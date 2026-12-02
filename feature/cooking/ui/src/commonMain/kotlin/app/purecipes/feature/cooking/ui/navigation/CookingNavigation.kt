@@ -5,10 +5,8 @@ import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import app.purecipes.feature.cooking.ui.StepByStepCookingRoute
+import app.purecipes.feature.navigation.RecipeCookingDestination
 import app.purecipes.shared.ui.navigation.Navigator
-import kotlinx.serialization.modules.SerializersModule
-import kotlinx.serialization.modules.polymorphic
-import kotlinx.serialization.modules.subclass
 
 fun EntryProviderScope<NavKey>.installCookingFlow(
 	navigator: Navigator,
@@ -25,11 +23,5 @@ fun EntryProviderScope<NavKey>.installCookingFlow(
 			sessionKey = sessionKey,
 			modifier = Modifier.fillMaxSize(),
 		)
-	}
-}
-
-fun cookingNavigationSerializersModule(): SerializersModule = SerializersModule {
-	polymorphic(baseClass = NavKey::class) {
-		subclass(RecipeCookingDestination.serializer())
 	}
 }

@@ -1,8 +1,5 @@
-package app.purecipes.feature.onboarding.ui
+package app.purecipes.feature.onboarding.domain
 
-import androidx.compose.runtime.Immutable
-
-@Immutable
 data class OnboardingOutcome(
 	val skipped: Boolean,
 	val lastPageIndex: Int,

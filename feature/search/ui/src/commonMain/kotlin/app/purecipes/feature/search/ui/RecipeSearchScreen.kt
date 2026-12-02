@@ -21,8 +21,8 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.zIndex
 import app.purecipes.feature.ads.ui.BannerAdViewModel
+import app.purecipes.feature.navigation.SearchDestination
 import app.purecipes.feature.search.ui.filter.FilterBottomSheet
-import app.purecipes.feature.search.ui.navigation.SearchDestination
 import app.purecipes.feature.search.ui.result.SearchResultsContent
 import app.purecipes.shared.domain.model.Cuisine
 import app.purecipes.shared.domain.model.RecipeSummary

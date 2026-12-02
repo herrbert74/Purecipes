@@ -220,6 +220,7 @@ dependencies {
 	implementation(project(":feature:home:ui"))
 	implementation(project(":feature:library:ui"))
 	implementation(project(":feature:newrecipe:ui"))
+	implementation(project(":feature:onboarding:ui"))
 	implementation(project(":feature:recipedetails:ui"))
 	implementation(project(":feature:search:ui"))
 	implementation(project(":feature:settings:ui"))

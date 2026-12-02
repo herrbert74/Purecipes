@@ -19,6 +19,7 @@ kotlin {
 			dependencies {
 				api(project(":feature:analytics:domain"))
 				api(project(":feature:measurement:domain"))
+				api(project(":feature:navigation"))
 				api(project(":feature:newrecipe:domain"))
 				implementation(project(":feature:subscription:domain"))
 				implementation(libs.coil.compose)

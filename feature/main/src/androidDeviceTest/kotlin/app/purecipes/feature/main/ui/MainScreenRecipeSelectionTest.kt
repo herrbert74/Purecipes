@@ -19,11 +19,11 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.purecipes.feature.home.ui.HomeListDetailPlaceholder
 import app.purecipes.feature.home.ui.HomeScreen
-import app.purecipes.feature.home.ui.navigation.HomeDestination
+import app.purecipes.feature.navigation.HomeDestination
+import app.purecipes.feature.navigation.SearchDestination
 import app.purecipes.feature.recipedetails.ui.navigation.installRecipeDetailsFlow
 import app.purecipes.feature.search.ui.RecipeSearchScreen
 import app.purecipes.feature.search.ui.SearchListDetailPlaceholder
-import app.purecipes.feature.search.ui.navigation.SearchDestination
 import app.purecipes.shared.testfixtures.uitest.UiTestMain
 import app.purecipes.shared.testfixtures.uitest.enablePurecipesAccessibilityChecks
 import app.purecipes.shared.ui.component.NavigationBackHandler
