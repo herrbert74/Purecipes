@@ -15,8 +15,6 @@ kotlin {
 				api(project(":feature:onboarding:domain"))
 				api(project(":shared:domain"))
 				api(project(":shared:ui"))
-				implementation(libs.jetbrains.androidXNavigation3Ui)
-				implementation(libs.kotlinx.serializationJson)
 			}
 		}
 	}

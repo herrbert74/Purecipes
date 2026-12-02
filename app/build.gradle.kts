@@ -240,7 +240,6 @@ dependencies {
 	implementation(project.dependencies.platform(libs.firebaseBom))
 	implementation(libs.firebaseCrashlytics)
 	implementation(libs.androidx.core)
-	implementation(libs.androidx.lifecycleRuntime)
 	implementation(libs.androidx.activityCompose)
 	implementation(libs.androidx.splash)
 	implementation(libs.androidx.vectordrawableAnimated)

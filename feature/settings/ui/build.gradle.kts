@@ -36,8 +36,6 @@ kotlin {
 				implementation(project(":shared:data"))
 				implementation(libs.aboutLibraries.core)
 				implementation(libs.aboutLibraries.composeM3)
-				implementation(libs.jetbrains.androidXNavigation3Ui)
-				implementation(libs.kotlinx.serializationJson)
 			}
 		}
 		commonTest {

@@ -29,10 +29,8 @@ kotlin {
 				implementation(project(":feature:recipedetails:domain"))
 				implementation(project(":feature:search:domain"))
 				implementation(project(":shared:data"))
-				implementation(libs.jetbrains.androidXNavigation3Ui)
 				implementation(libs.jetbrains.composeMaterial3AdaptiveNavigation3)
 				implementation(libs.kotlinx.collectionsImmutable)
-				implementation(libs.kotlinx.serializationJson)
 			}
 		}
 		commonTest {

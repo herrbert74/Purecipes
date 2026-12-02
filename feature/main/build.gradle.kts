@@ -54,7 +54,6 @@ kotlin {
 				implementation(project(":feature:auth:data"))
 				implementation(project(":feature:featurerequests:data"))
 				implementation(project(":feature:featurerequests:ui"))
-				implementation(project(":feature:home:data"))
 				implementation(project(":feature:library:data"))
 				implementation(project(":feature:measurement:data"))
 				implementation(project(":feature:newrecipe:data"))
@@ -72,8 +71,6 @@ kotlin {
 		}
 		named("androidDeviceTest") {
 			dependencies {
-				implementation(libs.androidx.activityCompose)
-				implementation(libs.kotlinx.datetime)
 				implementation(project(":feature:ads:data"))
 				implementation(project(":feature:ads:ui"))
 				implementation(project(":feature:analytics:data"))

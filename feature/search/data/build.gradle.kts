@@ -13,7 +13,6 @@ kotlin {
 		commonMain {
 			dependencies {
 				api(project(":feature:search:domain"))
-				implementation(libs.kotlinx.datetime)
 				implementation(libs.kotlinx.serializationJson)
 				implementation(libs.multiplatformSettings.noargs)
 			}
@@ -21,7 +20,6 @@ kotlin {
 		commonTest {
 			dependencies {
 				implementation(project(":shared:dataTestFixtures"))
-				implementation(project(":shared:testfixtures"))
 			}
 		}
 	}

@@ -33,13 +33,6 @@ kotlin {
 			dependencies {
 				implementation(project(":shared:testfixtures"))
 				implementation(libs.kotlinx.coroutinesTest)
-				implementation(libs.kotlinx.datetime)
-			}
-		}
-		named("androidDeviceTest") {
-			dependencies {
-				implementation(libs.dejavu)
-				implementation(project(":shared:ui"))
 			}
 		}
 	}

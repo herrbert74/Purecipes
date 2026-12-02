@@ -12,18 +12,11 @@ kotlin {
 		commonMain {
 			dependencies {
 				api(project(":feature:ads:domain"))
-				implementation(libs.kotlinx.coroutinesCore)
 			}
 		}
 		androidMain {
 			dependencies {
-				implementation(libs.androidx.workmanager)
 				implementation(libs.googlePlay.servicesAds)
-			}
-		}
-		commonTest {
-			dependencies {
-				implementation(project(":shared:testfixtures"))
 			}
 		}
 	}

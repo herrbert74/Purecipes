@@ -22,9 +22,7 @@ kotlin {
 				api(project(":feature:navigation"))
 				implementation(libs.coil.compose)
 				implementation(libs.coil.networkKtor3)
-				implementation(libs.jetbrains.androidXNavigation3Ui)
 				implementation(libs.kmpauth.uihelper)
-				implementation(libs.kotlinx.serializationJson)
 			}
 		}
 		commonTest {

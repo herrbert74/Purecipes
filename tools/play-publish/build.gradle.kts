@@ -14,7 +14,6 @@ kotlin {
 
 dependencies {
 	implementation(libs.google.androidPublisherApi)
-	implementation(libs.google.apiClient)
 	implementation(libs.google.authOauth2Http)
 }
 

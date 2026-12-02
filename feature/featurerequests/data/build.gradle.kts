@@ -13,7 +13,6 @@ kotlin {
 		commonMain {
 			dependencies {
 				api(project(":feature:featurerequests:domain"))
-				implementation(libs.kotlinx.serializationJson)
 			}
 		}
 		commonTest {
