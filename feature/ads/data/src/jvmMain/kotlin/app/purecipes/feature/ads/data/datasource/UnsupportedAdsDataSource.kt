@@ -6,7 +6,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class UnsupportedAdsDataSource : AdsDataSource {
+internal class UnsupportedAdsDataSource : AdsDataSource {
 
 	override fun initialize(appId: String?, interstitialAdUnitId: String?) = Unit
 

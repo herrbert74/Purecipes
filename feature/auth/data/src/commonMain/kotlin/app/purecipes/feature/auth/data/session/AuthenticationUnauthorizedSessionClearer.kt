@@ -10,7 +10,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class AuthenticationUnauthorizedSessionClearer(
+internal class AuthenticationUnauthorizedSessionClearer(
 	private val sessionTokenStore: SessionTokenStore,
 	private val store: AuthenticationStore,
 ) : UnauthorizedSessionClearer {

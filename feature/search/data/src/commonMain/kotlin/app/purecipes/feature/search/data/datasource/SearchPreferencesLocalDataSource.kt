@@ -12,7 +12,7 @@ import kotlinx.serialization.json.Json
 
 @Inject
 @ContributesBinding(AppScope::class)
-class SearchPreferencesLocalDataSource(
+internal class SearchPreferencesLocalDataSource(
 	private val settings: Settings = Settings(),
 	private val json: Json = Json {
 		ignoreUnknownKeys = true

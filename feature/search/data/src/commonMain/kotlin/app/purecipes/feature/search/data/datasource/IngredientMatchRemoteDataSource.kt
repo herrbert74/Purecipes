@@ -10,7 +10,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class IngredientMatchRemoteDataSource(
+internal class IngredientMatchRemoteDataSource(
 	private val api: PurecipesApi,
 ) : IngredientMatchDataSource.Remote {
 

@@ -9,7 +9,7 @@ import dev.zacsweers.metro.SingleIn
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-class RecipeSearchFilterInMemoryDataSource : RecipeSearchFilterDataSource.Local {
+internal class RecipeSearchFilterInMemoryDataSource : RecipeSearchFilterDataSource.Local {
 
 	private var filters = SearchFilters()
 

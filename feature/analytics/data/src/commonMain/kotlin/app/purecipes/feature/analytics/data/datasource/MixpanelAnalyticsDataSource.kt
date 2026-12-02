@@ -3,7 +3,7 @@ package app.purecipes.feature.analytics.data.datasource
 import app.purecipes.feature.analytics.domain.model.AnalyticsValue
 import app.purecipes.shared.data.config.PurecipesConfig
 
-expect class MixpanelAnalyticsDataSource(
+internal expect class MixpanelAnalyticsDataSource(
 	purecipesConfig: PurecipesConfig,
 ) : AnalyticsDataSource {
 

@@ -8,7 +8,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesIntoSet(AppScope::class)
-actual class MixpanelAnalyticsDataSource actual constructor(
+internal actual class MixpanelAnalyticsDataSource actual constructor(
 	purecipesConfig: PurecipesConfig,
 ) : AnalyticsDataSource {
 

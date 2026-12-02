@@ -16,7 +16,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class CreatedRecipeRemoteDataSource(
+internal class CreatedRecipeRemoteDataSource(
 	private val api: PurecipesApi,
 	private val imagePathLoader: RecipeImagePathLoader,
 	private val imageUploader: RecipeImageUploader,

@@ -6,7 +6,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-actual class CrashlyticsDataSource actual constructor() : CrashDataSource {
+internal actual class CrashlyticsDataSource actual constructor() : CrashDataSource {
 
 	actual override fun logBreadcrumb(message: String) = Unit
 

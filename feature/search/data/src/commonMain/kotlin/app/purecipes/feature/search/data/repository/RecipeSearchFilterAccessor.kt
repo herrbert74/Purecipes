@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-class RecipeSearchFilterAccessor(
+internal class RecipeSearchFilterAccessor(
 	private val remoteDataSource: RecipeSearchFilterDataSource.Remote,
 	private val localDataSource: RecipeSearchFilterDataSource.Local,
 ) : RecipeSearchFilterRepository {

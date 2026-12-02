@@ -9,7 +9,7 @@ import kotlin.random.Random
 
 @Inject
 @ContributesBinding(AppScope::class)
-class CookbookCoverAccessor(
+internal class CookbookCoverAccessor(
 	private val localDataSource: CookbookCoverDataSource.Local,
 ) : CookbookCoverRepository {
 

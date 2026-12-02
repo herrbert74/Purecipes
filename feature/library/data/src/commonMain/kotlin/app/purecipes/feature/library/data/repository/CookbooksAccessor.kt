@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-class CookbooksAccessor(
+internal class CookbooksAccessor(
 	private val remoteDataSource: CookbooksDataSource.Remote,
 ) : CookbooksRepository {
 

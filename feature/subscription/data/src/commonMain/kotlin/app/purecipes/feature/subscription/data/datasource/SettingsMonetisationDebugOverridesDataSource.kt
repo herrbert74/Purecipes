@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 @Inject
 @ContributesBinding(AppScope::class)
-class SettingsMonetisationDebugOverridesDataSource(
+internal class SettingsMonetisationDebugOverridesDataSource(
 	private val settings: Settings = Settings(),
 	private val preferencesKey: String = DEFAULT_PREFERENCES_KEY,
 ) : MonetisationDebugOverridesDataSource {

@@ -12,7 +12,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class RecipeDetailsRemoteDataSource(
+internal class RecipeDetailsRemoteDataSource(
 	private val api: PurecipesApi,
 ) : RecipeDetailsDataSource.Remote {
 

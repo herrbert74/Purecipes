@@ -13,7 +13,7 @@ import kotlin.reflect.KClass
 @Inject
 @ContributesBinding(AppScope::class)
 @SingleIn(AppScope::class)
-class AppMetroViewModelFactory(
+internal class AppMetroViewModelFactory(
 	override val viewModelProviders: Map<KClass<out ViewModel>, () -> ViewModel>,
 	override val assistedFactoryProviders: Map<KClass<out ViewModel>, () -> ViewModelAssistedFactory>,
 	override val manualAssistedFactoryProviders:

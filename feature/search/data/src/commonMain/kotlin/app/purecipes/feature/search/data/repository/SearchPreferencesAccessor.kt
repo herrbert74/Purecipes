@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Inject
 @ContributesBinding(AppScope::class)
-class SearchPreferencesAccessor(
+internal class SearchPreferencesAccessor(
 	private val localDataSource: SearchPreferencesDataSource.Local,
 ) : SearchPreferencesRepository {
 

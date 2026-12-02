@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.flowOf
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-class MonetisationDebugOverridesAccessor(
+internal class MonetisationDebugOverridesAccessor(
 	private val dataSource: MonetisationDebugOverridesDataSource,
 	private val purecipesConfig: PurecipesConfig,
 ) : MonetisationDebugOverridesRepository {

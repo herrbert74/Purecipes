@@ -10,7 +10,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class UserExcludedIngredientsRemoteDataSource(
+internal class UserExcludedIngredientsRemoteDataSource(
 	private val api: PurecipesApi,
 ) : UserExcludedIngredientsDataSource.Remote {
 

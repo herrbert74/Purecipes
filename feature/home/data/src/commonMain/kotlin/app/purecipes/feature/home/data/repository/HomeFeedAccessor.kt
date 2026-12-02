@@ -12,7 +12,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class HomeFeedAccessor(
+internal class HomeFeedAccessor(
 	private val remoteDataSource: HomeFeedDataSource.Remote,
 ) : HomeFeedRepository {
 

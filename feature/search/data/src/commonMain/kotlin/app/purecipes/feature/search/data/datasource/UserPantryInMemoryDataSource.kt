@@ -6,7 +6,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class UserPantryInMemoryDataSource : UserPantryDataSource.Local {
+internal class UserPantryInMemoryDataSource : UserPantryDataSource.Local {
 
 	private var pantry = emptySet<String>()
 

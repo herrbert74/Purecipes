@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 @Inject
 @ContributesBinding(AppScope::class)
-class AuthenticationAccessor(
+internal class AuthenticationAccessor(
 	private val localDataSource: AuthenticationDataSource.Local,
 	private val remoteDataSource: AuthenticationDataSource.Remote,
 ) : AuthenticationRepository {

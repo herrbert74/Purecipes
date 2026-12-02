@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-actual class PlatformConsentDataSource actual constructor(
+internal actual class PlatformConsentDataSource actual constructor(
 	purecipesConfig: PurecipesConfig,
 ) : ConsentDataSource {
 

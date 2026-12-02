@@ -8,7 +8,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class WebLaunchLinkAccessor(
+internal class WebLaunchLinkAccessor(
 	private val platformDataSource: WebLaunchLinkPlatformDataSource,
 ) : WebLaunchLinkRepository {
 

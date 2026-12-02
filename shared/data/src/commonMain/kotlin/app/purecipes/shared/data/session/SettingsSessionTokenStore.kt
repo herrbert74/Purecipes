@@ -10,7 +10,7 @@ import kotlinx.serialization.json.Json
 
 @Inject
 @ContributesBinding(AppScope::class)
-class SettingsSessionTokenStore(
+internal class SettingsSessionTokenStore(
 	private val settings: Settings = createAuthSessionSettings(),
 	private val legacySettings: Settings = Settings(),
 	private val json: Json = Json {

@@ -8,7 +8,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class OnboardingLocalDataSource(
+internal class OnboardingLocalDataSource(
 	private val settings: Settings = Settings(),
 	private val preferencesKey: String = DEFAULT_PREFERENCES_KEY,
 ) : OnboardingDataSource.Local {

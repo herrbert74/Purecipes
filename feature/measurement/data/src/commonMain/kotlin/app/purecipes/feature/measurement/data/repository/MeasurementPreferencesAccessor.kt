@@ -13,7 +13,7 @@ import kotlinx.coroutines.withContext
 
 @Inject
 @ContributesBinding(AppScope::class)
-class MeasurementPreferencesAccessor(
+internal class MeasurementPreferencesAccessor(
 	private val localDataSource: MeasurementPreferencesDataSource.Local,
 	private val remoteDataSource: MeasurementPreferencesDataSource.Remote,
 	private val sessionTokenStore: SessionTokenStore,

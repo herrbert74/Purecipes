@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-class AnalyticsAccessor internal constructor(
+internal class AnalyticsAccessor(
 	private val analyticsDataSources: Set<AnalyticsDataSource>,
 	private val consentRepository: ConsentRepository,
 	private val purecipesConfig: PurecipesConfig,

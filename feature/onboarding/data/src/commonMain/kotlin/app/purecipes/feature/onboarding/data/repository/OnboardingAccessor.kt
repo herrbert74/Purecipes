@@ -8,7 +8,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class OnboardingAccessor(
+internal class OnboardingAccessor(
 	private val localDataSource: OnboardingDataSource.Local,
 ) : OnboardingRepository {
 

@@ -24,7 +24,7 @@ private data class CookbookCoverEntry(
 
 @Inject
 @ContributesBinding(AppScope::class)
-class SettingsCookbookCoverLocalDataSource(
+internal class SettingsCookbookCoverLocalDataSource(
 	private val settings: Settings = Settings(),
 ) : CookbookCoverDataSource.Local {
 

@@ -8,7 +8,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class ShareAccessor(
+internal class ShareAccessor(
 	private val sharePlatformDataSource: SharePlatformDataSource,
 ) : ShareRepository {
 

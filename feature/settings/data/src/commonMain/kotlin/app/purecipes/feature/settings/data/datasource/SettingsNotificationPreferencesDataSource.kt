@@ -12,7 +12,7 @@ import kotlinx.serialization.json.Json
 
 @Inject
 @ContributesBinding(AppScope::class)
-class SettingsNotificationPreferencesDataSource(
+internal class SettingsNotificationPreferencesDataSource(
 	private val settings: Settings = Settings(),
 	private val json: Json = Json {
 		ignoreUnknownKeys = true

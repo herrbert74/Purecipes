@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.mapNotNull
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-class IncomingLinkAccessor(
+internal class IncomingLinkAccessor(
 	private val dataSource: IncomingLinkDataSource,
 ) : IncomingLinkRepository {
 

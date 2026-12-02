@@ -8,7 +8,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class RecipeNutritionEstimateAccessor(
+internal class RecipeNutritionEstimateAccessor(
 	private val remoteDataSource: RecipeNutritionEstimateDataSource.Remote,
 ) : RecipeNutritionEstimateRepository {
 

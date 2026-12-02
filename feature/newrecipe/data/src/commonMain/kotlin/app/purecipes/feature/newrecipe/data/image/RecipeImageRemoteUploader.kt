@@ -19,7 +19,7 @@ import io.ktor.http.HttpHeaders
 
 @Inject
 @ContributesBinding(AppScope::class)
-class RecipeImageRemoteUploader(
+internal class RecipeImageRemoteUploader(
 	private val httpClient: HttpClient,
 	purecipesConfig: PurecipesConfig,
 ) : RecipeImageUploader {

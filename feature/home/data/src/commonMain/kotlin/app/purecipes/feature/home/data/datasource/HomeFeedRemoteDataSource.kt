@@ -15,7 +15,7 @@ import kotlin.time.Clock
 
 @Inject
 @ContributesBinding(AppScope::class)
-class HomeFeedRemoteDataSource(
+internal class HomeFeedRemoteDataSource(
 	private val api: PurecipesApi,
 ) : HomeFeedDataSource.Remote {
 

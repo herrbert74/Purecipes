@@ -11,7 +11,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesIntoSet(AppScope::class)
-actual class Ga4AnalyticsDataSource actual constructor(
+internal actual class Ga4AnalyticsDataSource actual constructor(
 	purecipesConfig: PurecipesConfig,
 ) : AnalyticsDataSource {
 
