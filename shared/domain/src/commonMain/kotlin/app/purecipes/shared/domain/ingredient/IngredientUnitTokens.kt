@@ -68,9 +68,11 @@ object IngredientUnitTokens {
 
 	private val metricSuggestions = listOf("mg", "g", "kg", "ml", "l")
 
-	private val imperialSuggestions = listOf("tsp", "tbsp", "cup", "oz", "lb")
+	private val imperialSuggestions = listOf("cup", "oz", "lb")
 
 	private val commonSuggestions = listOf(
+		"tsp",
+		"tbsp",
 		"pinch",
 		"clove",
 		"can",

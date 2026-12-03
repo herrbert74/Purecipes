@@ -504,11 +504,11 @@ class CreateRecipeViewModelTest {
 
 		viewModel.preferredMeasurementSystem shouldBe MeasurementSystem.IMPERIAL
 		viewModel.suggestedUnits.items shouldBe listOf(
-			"tsp",
-			"tbsp",
 			"cup",
 			"oz",
 			"lb",
+			"tsp",
+			"tbsp",
 			"pinch",
 			"clove",
 			"can",

@@ -37,10 +37,12 @@ class IngredientUnitTokensTest {
 		suggestions shouldContain "kg"
 		suggestions shouldContain "ml"
 		suggestions shouldContain "l"
+		suggestions shouldContain "tsp"
+		suggestions shouldContain "tbsp"
 		suggestions shouldContain "pinch"
 		suggestions shouldNotContain "oz"
 		suggestions shouldNotContain "cup"
-		suggestions shouldNotContain "tbsp"
+		suggestions shouldNotContain "lb"
 	}
 
 	@Test
