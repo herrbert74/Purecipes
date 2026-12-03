@@ -503,11 +503,11 @@ class CreateRecipeViewModelTest {
 		advanceUntilIdle()
 
 		viewModel.suggestedUnits.items shouldBe listOf(
-			"tsp",
-			"tbsp",
 			"cup",
 			"oz",
 			"lb",
+			"tsp",
+			"tbsp",
 			"pinch",
 			"clove",
 			"can",
