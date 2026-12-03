@@ -33,6 +33,7 @@ import app.purecipes.feature.sharing.domain.usecase.ShareRecipeUseCase
 import app.purecipes.shared.domain.model.CookbookRef
 import app.purecipes.shared.domain.model.CookbookSummary
 import app.purecipes.shared.domain.model.MeasurementPreferences
+import app.purecipes.shared.domain.model.MeasurementSystem
 import app.purecipes.shared.domain.model.RecipeActivityEvent
 import app.purecipes.shared.domain.model.RecipeDetails
 import app.purecipes.shared.domain.model.RecipeFormatHandling
@@ -89,6 +90,9 @@ class RecipeDetailsViewModel(
 	var isRecipeConverted by mutableStateOf(false)
 		private set
 
+	var preferredMeasurementSystem by mutableStateOf(MeasurementSystem.METRIC)
+		private set
+
 	var showMeasurementMismatchDialog by mutableStateOf(false)
 		private set
 
@@ -125,6 +129,7 @@ class RecipeDetailsViewModel(
 		viewModelScope.launch {
 			observeMeasurementPreferences().collectLatest { preferences ->
 				measurementPreferences = preferences
+				preferredMeasurementSystem = preferences.preferredSystem
 				applyMeasurementPreferences()
 			}
 		}

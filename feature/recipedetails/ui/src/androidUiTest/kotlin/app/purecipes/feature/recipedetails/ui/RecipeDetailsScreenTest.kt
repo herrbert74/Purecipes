@@ -33,6 +33,8 @@ import app.purecipes.shared.domain.model.Appliance
 import app.purecipes.shared.domain.model.Cuisine
 import app.purecipes.shared.domain.model.DifficultyLevel
 import app.purecipes.shared.domain.model.IngredientGroup
+import app.purecipes.shared.domain.model.MeasurementPreferences
+import app.purecipes.shared.domain.model.MeasurementSystem
 import app.purecipes.shared.domain.model.NutritionSummary
 import app.purecipes.shared.domain.model.RecipeNutrition
 import app.purecipes.shared.testfixtures.fake.FakeAnalyticsRepository
@@ -165,6 +167,96 @@ class RecipeDetailsScreenTest {
 
 		onNodeWithContentDescription("Close").assertIsDisplayed().performClick()
 		closed.shouldBeTrue()
+	}
+
+	@Test
+	fun recipeDetailsNutritionShowsSaltForMetricPreferences() = runRecompositionTrackingUiTest {
+		val measurementRepository = FakeMeasurementPreferencesRepository(
+			defaults = MeasurementPreferences(preferredSystem = MeasurementSystem.METRIC),
+		)
+		setTrackedContent {
+			PurecipesTheme {
+				RecipeDetailsScreen(
+					recipeId = RECIPE_ID,
+					canManageFavorites = true,
+					onOpenMeasurementPreferences = {},
+					onBack = {},
+					onStartCooking = {},
+					viewModel = recipeDetailsViewModelForTest(
+						measurementRepository = measurementRepository,
+						recipeDetailsRepository = FakeRecipeDetailsRepository(
+							fakeRecipeDetails(id = RECIPE_ID).copy(
+								nutrition = RecipeNutrition(
+									recipeTotals = NutritionSummary(
+										calories = 240.0,
+										sodium = 500.0,
+									),
+								),
+							),
+						),
+					),
+				)
+			}
+		}
+
+		onNodeWithTag(RECIPE_DETAILS_CONTENT_TAG)
+			.performScrollToNode(hasTestTag(RecipeDetailsSection.Nutrition.testTag))
+		onNodeWithTag(RecipeDetailsSection.Nutrition.testTag).performClick()
+		onNodeWithTag(RECIPE_DETAILS_CONTENT_TAG)
+			.performScrollToNode(hasText("Salt: 1.25 g"))
+		onNodeWithText("Salt: 1.25 g").assertIsDisplayed()
+		onNodeWithText("Sodium: 500 mg").assertDoesNotExist()
+		onNodeWithTag(RECIPE_DETAILS_CONTENT_TAG)
+			.performScrollToNode(hasTestTag(NUTRITION_FACTS_BUTTON_TAG))
+		onNodeWithTag(NUTRITION_FACTS_BUTTON_TAG).performClick()
+		onNodeWithText("Salt").assertIsDisplayed()
+		onNodeWithText("1.25 g").assertIsDisplayed()
+		onNodeWithText("Sodium").assertDoesNotExist()
+	}
+
+	@Test
+	fun recipeDetailsNutritionShowsSodiumForImperialPreferences() = runRecompositionTrackingUiTest {
+		val measurementRepository = FakeMeasurementPreferencesRepository(
+			defaults = MeasurementPreferences(preferredSystem = MeasurementSystem.IMPERIAL),
+		)
+		setTrackedContent {
+			PurecipesTheme {
+				RecipeDetailsScreen(
+					recipeId = RECIPE_ID,
+					canManageFavorites = true,
+					onOpenMeasurementPreferences = {},
+					onBack = {},
+					onStartCooking = {},
+					viewModel = recipeDetailsViewModelForTest(
+						measurementRepository = measurementRepository,
+						recipeDetailsRepository = FakeRecipeDetailsRepository(
+							fakeRecipeDetails(id = RECIPE_ID).copy(
+								nutrition = RecipeNutrition(
+									recipeTotals = NutritionSummary(
+										calories = 240.0,
+										sodium = 500.0,
+									),
+								),
+							),
+						),
+					),
+				)
+			}
+		}
+
+		onNodeWithTag(RECIPE_DETAILS_CONTENT_TAG)
+			.performScrollToNode(hasTestTag(RecipeDetailsSection.Nutrition.testTag))
+		onNodeWithTag(RecipeDetailsSection.Nutrition.testTag).performClick()
+		onNodeWithTag(RECIPE_DETAILS_CONTENT_TAG)
+			.performScrollToNode(hasText("Sodium: 500 mg"))
+		onNodeWithText("Sodium: 500 mg").assertIsDisplayed()
+		onNodeWithText("Salt: 1.25 g").assertDoesNotExist()
+		onNodeWithTag(RECIPE_DETAILS_CONTENT_TAG)
+			.performScrollToNode(hasTestTag(NUTRITION_FACTS_BUTTON_TAG))
+		onNodeWithTag(NUTRITION_FACTS_BUTTON_TAG).performClick()
+		onNodeWithText("Sodium").assertIsDisplayed()
+		onNodeWithText("500 mg").assertIsDisplayed()
+		onNodeWithText("Salt").assertDoesNotExist()
 	}
 }
 

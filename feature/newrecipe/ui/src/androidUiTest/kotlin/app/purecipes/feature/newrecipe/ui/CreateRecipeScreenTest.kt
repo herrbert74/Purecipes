@@ -30,6 +30,9 @@ import app.purecipes.feature.newrecipe.domain.usecase.GetCreatedRecipesUseCase
 import app.purecipes.feature.newrecipe.domain.usecase.SaveCreatedRecipeUseCase
 import app.purecipes.feature.subscription.domain.usecase.ObservePremiumStatusUseCase
 import app.purecipes.shared.domain.model.Appliance
+import app.purecipes.shared.domain.model.MeasurementPreferences
+import app.purecipes.shared.domain.model.MeasurementSystem
+import app.purecipes.shared.domain.model.NutritionSummary
 import app.purecipes.shared.testfixtures.fake.FakeAnalyticsRepository
 import app.purecipes.shared.testfixtures.fake.FakeCrashRepository
 import app.purecipes.shared.testfixtures.fake.FakeCreatedRecipeRepository
@@ -43,6 +46,7 @@ import app.purecipes.shared.testfixtures.uitest.UiTestEssential
 import app.purecipes.shared.testfixtures.uitest.UiTestNewRecipe
 import app.purecipes.shared.testfixtures.uitest.runRecompositionTrackingUiTest
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.github.michaelbull.result.Ok
 import dejavu.setTrackedContent
 import io.kotest.matchers.shouldBe
 import org.junit.After
@@ -511,11 +515,76 @@ class CreateRecipeScreenTest {
 		onNodeWithText("ml", useUnmergedTree = true).assertIsDisplayed()
 		onNodeWithText("oz", useUnmergedTree = true).assertDoesNotExist()
 	}
+
+	@Test
+	fun createRecipeNutritionEstimateShowsSaltForMetricPreferences() = runRecompositionTrackingUiTest {
+		val estimateRepository = FakeRecipeNutritionEstimateRepository(
+			estimateResult = Ok(NutritionSummary(calories = 180.0, sodium = 500.0)),
+		)
+		val measurementRepository = FakeMeasurementPreferencesRepository(
+			defaults = MeasurementPreferences(preferredSystem = MeasurementSystem.METRIC),
+		)
+		setTrackedContent {
+			PurecipesTheme {
+				CreateRecipeScreen(
+					canUploadRecipes = true,
+					viewModel = createRecipeViewModelForTest(
+						estimateRepository = estimateRepository,
+						measurementRepository = measurementRepository,
+					),
+				)
+			}
+		}
+
+		selectCreateRecipeSection(CreateRecipeSection.Ingredients)
+		openIngredientEditor(index = 0)
+		onNodeWithTag("${INGREDIENT_AMOUNT_FIELD_TAG_PREFIX}0").performTextInput("100")
+		onNodeWithTag("${INGREDIENT_NAME_FIELD_TAG_PREFIX}0").performTextInput("olives")
+		waitUntil(timeoutMillis = 5_000) {
+			onAllNodesWithText("Salt: 1.25 g").fetchSemanticsNodes().isNotEmpty()
+		}
+
+		onNodeWithText("Salt: 1.25 g").performScrollTo().assertIsDisplayed()
+		onNodeWithText("Sodium: 500 mg").assertDoesNotExist()
+	}
+
+	@Test
+	fun createRecipeNutritionEstimateShowsSodiumForImperialPreferences() = runRecompositionTrackingUiTest {
+		val estimateRepository = FakeRecipeNutritionEstimateRepository(
+			estimateResult = Ok(NutritionSummary(calories = 180.0, sodium = 500.0)),
+		)
+		val measurementRepository = FakeMeasurementPreferencesRepository(
+			defaults = MeasurementPreferences(preferredSystem = MeasurementSystem.IMPERIAL),
+		)
+		setTrackedContent {
+			PurecipesTheme {
+				CreateRecipeScreen(
+					canUploadRecipes = true,
+					viewModel = createRecipeViewModelForTest(
+						estimateRepository = estimateRepository,
+						measurementRepository = measurementRepository,
+					),
+				)
+			}
+		}
+
+		selectCreateRecipeSection(CreateRecipeSection.Ingredients)
+		openIngredientEditor(index = 0)
+		onNodeWithTag("${INGREDIENT_AMOUNT_FIELD_TAG_PREFIX}0").performTextInput("100")
+		onNodeWithTag("${INGREDIENT_NAME_FIELD_TAG_PREFIX}0").performTextInput("olives")
+		waitUntil(timeoutMillis = 5_000) {
+			onAllNodesWithText("Sodium: 500 mg").fetchSemanticsNodes().isNotEmpty()
+		}
+
+		onNodeWithText("Sodium: 500 mg").performScrollTo().assertIsDisplayed()
+		onNodeWithText("Salt: 1.25 g").assertDoesNotExist()
+	}
 }
 
 private fun createRecipeViewModelForTest(
 	repository: FakeCreatedRecipeRepository = FakeCreatedRecipeRepository(),
 	estimateRepository: FakeRecipeNutritionEstimateRepository = FakeRecipeNutritionEstimateRepository(),
+	measurementRepository: FakeMeasurementPreferencesRepository = FakeMeasurementPreferencesRepository(),
 ): CreateRecipeViewModel = CreateRecipeViewModel(
 	getCreatedRecipes = GetCreatedRecipesUseCase(repository),
 	saveCreatedRecipe = SaveCreatedRecipeUseCase(repository),
@@ -528,7 +597,7 @@ private fun createRecipeViewModelForTest(
 		FakeMonetisationDebugOverridesRepository(),
 	),
 	observeMeasurementPreferences = ObserveMeasurementPreferencesUseCase(
-		FakeMeasurementPreferencesRepository(),
+		measurementRepository,
 	),
 )
 

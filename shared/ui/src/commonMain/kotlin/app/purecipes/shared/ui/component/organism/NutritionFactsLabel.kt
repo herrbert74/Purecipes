@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import app.purecipes.shared.domain.model.IngredientNutritionLine
+import app.purecipes.shared.domain.model.MeasurementSystem
 import app.purecipes.shared.domain.model.NutritionSummary
 import app.purecipes.shared.domain.model.RecipeNutrition
 import app.purecipes.shared.domain.model.hasMacroNutrients
@@ -61,6 +62,7 @@ fun NutritionFactsDialog(
 	nutrition: RecipeNutrition,
 	onDismiss: () -> Unit,
 	modifier: Modifier = Modifier,
+	measurementSystem: MeasurementSystem = MeasurementSystem.METRIC,
 ) {
 	var showIngredients by remember { mutableStateOf(false) }
 	var basis by remember {
@@ -122,7 +124,10 @@ fun NutritionFactsDialog(
 				)
 
 				if (showIngredients) {
-					IngredientNutritionList(ingredients = IngredientNutritionLines(nutrition.ingredients))
+					IngredientNutritionList(
+						ingredients = IngredientNutritionLines(nutrition.ingredients),
+						measurementSystem = measurementSystem,
+					)
 				} else {
 					NutritionFactsBasisSelector(
 						selectedBasis = basis,
@@ -141,6 +146,7 @@ fun NutritionFactsDialog(
 							else -> null
 						},
 						basisLabel = basis.displayLabel(),
+						measurementSystem = measurementSystem,
 					)
 				}
 			}
@@ -185,6 +191,7 @@ private fun NutritionFactsLabelContent(
 	showUsdaAttribution: Boolean,
 	servingDescription: String?,
 	basisLabel: String,
+	measurementSystem: MeasurementSystem,
 ) {
 	Column(
 		modifier = Modifier.fillMaxWidth(),
@@ -240,12 +247,18 @@ private fun NutritionFactsLabelContent(
 
 		NutritionFactsThickDivider()
 
-		NutritionFactsMacroRows(summary = summary)
+		NutritionFactsMacroRows(
+			summary = summary,
+			measurementSystem = measurementSystem,
+		)
 	}
 }
 
 @Composable
-private fun IngredientNutritionList(ingredients: IngredientNutritionLines) {
+private fun IngredientNutritionList(
+	ingredients: IngredientNutritionLines,
+	measurementSystem: MeasurementSystem,
+) {
 	if (ingredients.items.isEmpty()) {
 		Text(
 			text = "No ingredient breakdown is stored for this recipe yet.",
@@ -257,13 +270,19 @@ private fun IngredientNutritionList(ingredients: IngredientNutritionLines) {
 
 	Column(verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.m)) {
 		ingredients.items.forEach { line ->
-			IngredientNutritionCard(line = line)
+			IngredientNutritionCard(
+				line = line,
+				measurementSystem = measurementSystem,
+			)
 		}
 	}
 }
 
 @Composable
-private fun IngredientNutritionCard(line: IngredientNutritionLine) {
+private fun IngredientNutritionCard(
+	line: IngredientNutritionLine,
+	measurementSystem: MeasurementSystem,
+) {
 	Column(
 		modifier = Modifier.fillMaxWidth(),
 		verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.xs),
@@ -294,14 +313,20 @@ private fun IngredientNutritionCard(line: IngredientNutritionLine) {
 				color = PurecipesTheme.colorScheme.onSurfaceVariant,
 			)
 		} else if (line.contribution.hasMacroNutrients()) {
-			NutritionFactsMacroRows(summary = line.contribution)
+			NutritionFactsMacroRows(
+				summary = line.contribution,
+				measurementSystem = measurementSystem,
+			)
 		} else {
 			line.per100Grams?.let { per100 ->
 				Text(
 					text = "Per 100 g reference",
 					style = PurecipesTheme.typography.labelMedium,
 				)
-				NutritionFactsMacroRows(summary = per100)
+				NutritionFactsMacroRows(
+					summary = per100,
+					measurementSystem = measurementSystem,
+				)
 			}
 		}
 		NutritionFactsThinDivider()
@@ -309,7 +334,10 @@ private fun IngredientNutritionCard(line: IngredientNutritionLine) {
 }
 
 @Composable
-private fun NutritionFactsMacroRows(summary: NutritionSummary) {
+private fun NutritionFactsMacroRows(
+	summary: NutritionSummary,
+	measurementSystem: MeasurementSystem,
+) {
 	Column(verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.xs)) {
 		summary.protein?.let { protein ->
 			NutritionFactsMacroRow(label = "Protein", value = "${protein.roundToDisplay()} g")
@@ -327,7 +355,11 @@ private fun NutritionFactsMacroRows(summary: NutritionSummary) {
 			NutritionFactsMacroRow(label = "Sugar", value = "${sugar.roundToDisplay()} g")
 		}
 		summary.sodium?.let { sodium ->
-			NutritionFactsMacroRow(label = "Sodium", value = "${sodium.roundToDisplay()} mg")
+			val sodiumDisplay = formatSodiumForDisplay(
+				sodiumMg = sodium,
+				measurementSystem = measurementSystem,
+			)
+			NutritionFactsMacroRow(label = sodiumDisplay.label, value = sodiumDisplay.value)
 		}
 	}
 }

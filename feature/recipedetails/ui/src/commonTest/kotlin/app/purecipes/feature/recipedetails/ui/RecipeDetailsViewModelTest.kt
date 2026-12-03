@@ -121,10 +121,21 @@ class RecipeDetailsViewModelTest {
 		advanceUntilIdle()
 
 		viewModel.isRecipeConverted shouldBe true
+		viewModel.preferredMeasurementSystem shouldBe MeasurementSystem.METRIC
 		viewModel.recipeDetails?.ingredientGroups?.single()?.ingredients?.map { it.text } shouldBe listOf(
 			"473 mL flour",
 			"1 tbsp sugar",
 		)
+
+		measurementRepository.saveMeasurementPreferences(
+			MeasurementPreferences(
+				preferredSystem = MeasurementSystem.IMPERIAL,
+				formatHandling = RecipeFormatHandling.KEEP_AS_IS,
+			),
+		)
+		advanceUntilIdle()
+
+		viewModel.preferredMeasurementSystem shouldBe MeasurementSystem.IMPERIAL
 	}
 
 	@Test
