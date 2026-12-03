@@ -100,6 +100,9 @@ class CreateRecipeViewModel(
 	)
 		private set
 
+	var preferredMeasurementSystem by mutableStateOf(MeasurementSystem.METRIC)
+		private set
+
 	var isLoadingRecipe by mutableStateOf(false)
 		private set
 
@@ -140,6 +143,7 @@ class CreateRecipeViewModel(
 		}
 		viewModelScope.launch {
 			observeMeasurementPreferences().collect { preferences ->
+				preferredMeasurementSystem = preferences.preferredSystem
 				suggestedUnits = SuggestedIngredientUnits(
 					IngredientUnitTokens.suggestedUnits(preferences.preferredSystem),
 				)

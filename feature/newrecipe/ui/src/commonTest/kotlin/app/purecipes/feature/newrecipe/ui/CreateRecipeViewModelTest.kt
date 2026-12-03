@@ -502,6 +502,7 @@ class CreateRecipeViewModelTest {
 
 		advanceUntilIdle()
 
+		viewModel.preferredMeasurementSystem shouldBe MeasurementSystem.IMPERIAL
 		viewModel.suggestedUnits.items shouldBe listOf(
 			"tsp",
 			"tbsp",

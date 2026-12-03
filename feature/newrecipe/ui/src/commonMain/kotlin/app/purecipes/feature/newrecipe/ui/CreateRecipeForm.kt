@@ -13,6 +13,7 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import app.purecipes.shared.domain.model.Appliance
 import app.purecipes.shared.domain.model.Cuisine
+import app.purecipes.shared.domain.model.MeasurementSystem
 import app.purecipes.shared.domain.model.NutritionSummary
 import app.purecipes.shared.ui.component.organism.NutritionSummaryCard
 import app.purecipes.shared.ui.theme.PurecipesTheme
@@ -71,6 +72,7 @@ internal fun CreateRecipeForm(
 	onIsPrivateChange: (Boolean) -> Unit,
 	onPrivacyLockedClick: () -> Unit,
 	stepsFormActionChips: StepFormActionChips? = null,
+	preferredMeasurementSystem: MeasurementSystem = MeasurementSystem.METRIC,
 	onLastStepFieldFocusChange: (Boolean) -> Unit = {},
 ) {
 	Column(
@@ -128,6 +130,7 @@ internal fun CreateRecipeForm(
 				NutritionSummaryCard(
 					nutrition = nutritionEstimate,
 					isLoading = isNutritionEstimateLoading,
+					measurementSystem = preferredMeasurementSystem,
 				)
 			}
 

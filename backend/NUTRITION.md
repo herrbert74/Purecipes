@@ -15,6 +15,15 @@ The app shows this wording on nutrition cards, the nutrition facts dialog, and t
 
 > Nutrition estimates for some ingredients use data from USDA FoodData Central.
 
+## Salt vs Sodium display
+
+All database tables, API payloads, and domain models continue to store **sodium in milligrams** (matching USDA FoodData Central and scraped sources). Conversion to salt happens at display time only in shared nutrition UI components (`NutritionSummaryCard` and `NutritionFactsDialog`):
+
+- **`MeasurementSystem.METRIC`:** Treated as EU/UK-style labeling for this MVP; displays **Salt (g)** derived from sodium as `salt_g = sodium_mg × 2.5 / 1000`.
+- **`MeasurementSystem.IMPERIAL` and `MeasurementSystem.MIXED`:** Displays **Sodium (mg)**.
+
+A future locale/region preference can refine this mapping for metric regions that still label sodium instead of salt.
+
 ## Importer inputs
 
 For the seed importer (feature 14, step 4), download from FoodData Central:

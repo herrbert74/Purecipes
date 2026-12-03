@@ -66,6 +66,7 @@ internal fun RecipeDetailsContent(
 	onStartCooking: () -> Unit,
 	onToggleFavorite: () -> Unit,
 	modifier: Modifier = Modifier,
+	preferredMeasurementSystem: MeasurementSystem = MeasurementSystem.METRIC,
 	transitionKey: String? = null,
 	bottomPadding: Dp = PurecipesTheme.space.none,
 	listState: LazyListState = rememberLazyListState(),
@@ -243,6 +244,7 @@ internal fun RecipeDetailsContent(
 							nutrition = nutrition,
 							onShowFullNutrition = onShowNutrition,
 							modifier = Modifier.padding(horizontal = PurecipesTheme.space.m),
+							measurementSystem = preferredMeasurementSystem,
 						)
 					}
 				}

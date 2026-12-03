@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import app.purecipes.shared.domain.model.MeasurementSystem
 import app.purecipes.shared.domain.model.NutritionSummary
 import app.purecipes.shared.ui.component.atom.headingSemantics
 import app.purecipes.shared.ui.theme.PurecipesTheme
@@ -23,6 +24,7 @@ fun NutritionSummaryCard(
 	nutrition: NutritionSummary?,
 	isLoading: Boolean,
 	modifier: Modifier = Modifier,
+	measurementSystem: MeasurementSystem = MeasurementSystem.METRIC,
 ) {
 	Card(
 		modifier = modifier
@@ -63,7 +65,10 @@ fun NutritionSummaryCard(
 							color = PurecipesTheme.colorScheme.onSurfaceVariant,
 						)
 					}
-					NutritionSummaryNutrientRows(nutrition = nutrition)
+					NutritionSummaryNutrientRows(
+						nutrition = nutrition,
+						measurementSystem = measurementSystem,
+					)
 					if (nutrition.shouldShowUsdaAttribution()) {
 						Text(
 							text = USDA_NUTRITION_ATTRIBUTION,
@@ -78,7 +83,10 @@ fun NutritionSummaryCard(
 }
 
 @Composable
-private fun NutritionSummaryNutrientRows(nutrition: NutritionSummary) {
+private fun NutritionSummaryNutrientRows(
+	nutrition: NutritionSummary,
+	measurementSystem: MeasurementSystem,
+) {
 	Column(verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.xs)) {
 		nutrition.calories?.let { calories ->
 			NutritionSummaryRow(label = "Calories", value = "${calories.roundToDisplayInt()} kcal")
@@ -99,7 +107,11 @@ private fun NutritionSummaryNutrientRows(nutrition: NutritionSummary) {
 			NutritionSummaryRow(label = "Sugar", value = "${sugar.roundToDisplay()} g")
 		}
 		nutrition.sodium?.let { sodium ->
-			NutritionSummaryRow(label = "Sodium", value = "${sodium.roundToDisplay()} mg")
+			val sodiumDisplay = formatSodiumForDisplay(
+				sodiumMg = sodium,
+				measurementSystem = measurementSystem,
+			)
+			NutritionSummaryRow(label = sodiumDisplay.label, value = sodiumDisplay.value)
 		}
 	}
 }

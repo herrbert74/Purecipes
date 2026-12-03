@@ -165,6 +165,7 @@ fun RecipeDetailsScreen(
 					onStartCooking = { onStartCooking(recipeId) },
 					onToggleFavorite = viewModel::toggleFavorite,
 					modifier = Modifier.fillMaxSize(),
+					preferredMeasurementSystem = viewModel.preferredMeasurementSystem,
 					transitionKey = transitionKey,
 					bottomPadding = innerPadding.calculateBottomPadding(),
 					listState = listState,
@@ -203,6 +204,7 @@ fun RecipeDetailsScreen(
 			nutrition = viewModel.recipeDetails?.nutrition,
 			showDialog = showNutritionDialog,
 			onDismiss = { showNutritionDialog = false },
+			measurementSystem = viewModel.preferredMeasurementSystem,
 		)
 
 		RecipeDetailsCookbookSheet(

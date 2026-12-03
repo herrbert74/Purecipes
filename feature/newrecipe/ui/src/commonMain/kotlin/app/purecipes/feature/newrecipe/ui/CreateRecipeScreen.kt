@@ -204,6 +204,7 @@ fun CreateRecipeScreen(
 						isNutritionEstimateLoading = viewModel.isNutritionEstimateLoading,
 						isSaving = viewModel.isSaving,
 						nutritionEstimate = viewModel.nutritionEstimate,
+						preferredMeasurementSystem = viewModel.preferredMeasurementSystem,
 						onClearImageClick = {
 							isImportingImage = false
 							pickerErrorMessage = null
