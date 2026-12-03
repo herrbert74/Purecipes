@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 @Inject
 @ContributesBinding(AppScope::class)
-class UnsupportedSubscriptionDataSource : SubscriptionDataSource {
+internal class UnsupportedSubscriptionDataSource : SubscriptionDataSource {
 
 	private val subscriptionState = MutableStateFlow(SubscriptionState.FREE)
 

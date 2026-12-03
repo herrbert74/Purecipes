@@ -6,14 +6,14 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import app.purecipes.feature.analytics.domain.model.AnalyticsOrigin
 import app.purecipes.feature.analytics.domain.model.AnalyticsPremiumFeature
+import app.purecipes.feature.navigation.AboutDestination
+import app.purecipes.feature.navigation.AccountSettingsDestination
+import app.purecipes.feature.navigation.LicensesDestination
+import app.purecipes.feature.navigation.PaywallDestination
 import app.purecipes.feature.settings.ui.SettingsScreen
 import app.purecipes.feature.settings.ui.about.AboutScreen
 import app.purecipes.feature.settings.ui.about.LicensesScreen
-import app.purecipes.feature.subscription.ui.navigation.PaywallDestination
 import app.purecipes.shared.ui.navigation.Navigator
-import kotlinx.serialization.modules.SerializersModule
-import kotlinx.serialization.modules.polymorphic
-import kotlinx.serialization.modules.subclass
 
 fun EntryProviderScope<NavKey>.installSettingsFlow(
 	navigator: Navigator,
@@ -45,13 +45,5 @@ fun EntryProviderScope<NavKey>.installSettingsFlow(
 			onBack = { navigator.back() },
 			modifier = Modifier.fillMaxSize(),
 		)
-	}
-}
-
-fun settingsNavigationSerializersModule(): SerializersModule = SerializersModule {
-	polymorphic(baseClass = NavKey::class) {
-		subclass(AccountSettingsDestination.serializer())
-		subclass(AboutDestination.serializer())
-		subclass(LicensesDestination.serializer())
 	}
 }

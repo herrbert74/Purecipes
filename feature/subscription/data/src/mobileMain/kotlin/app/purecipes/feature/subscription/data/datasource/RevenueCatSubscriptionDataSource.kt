@@ -42,7 +42,7 @@ import kotlinx.coroutines.launch
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-class RevenueCatSubscriptionDataSource : SubscriptionDataSource {
+internal class RevenueCatSubscriptionDataSource : SubscriptionDataSource {
 
 	private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 	private val subscriptionState = MutableStateFlow(SubscriptionState.UNKNOWN)

@@ -3,7 +3,7 @@ package app.purecipes.feature.analytics.data.datasource
 import app.purecipes.feature.analytics.domain.model.AnalyticsValue
 import app.purecipes.shared.data.config.PurecipesConfig
 
-expect class Ga4AnalyticsDataSource(
+internal expect class Ga4AnalyticsDataSource(
 	purecipesConfig: PurecipesConfig,
 ) : AnalyticsDataSource {
 

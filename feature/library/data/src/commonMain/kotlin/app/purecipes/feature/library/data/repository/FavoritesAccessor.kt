@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-class FavoritesAccessor(
+internal class FavoritesAccessor(
 	private val remoteDataSource: FavoritesDataSource.Remote,
 ) : FavoritesRepository {
 

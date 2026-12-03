@@ -6,7 +6,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class UserExcludedIngredientsInMemoryDataSource : UserExcludedIngredientsDataSource.Local {
+internal class UserExcludedIngredientsInMemoryDataSource : UserExcludedIngredientsDataSource.Local {
 
 	private var excludedIngredients = emptySet<String>()
 

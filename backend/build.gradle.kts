@@ -106,12 +106,10 @@ dependencies {
 	implementation(project(":shared:domain"))
 
 	implementation(libs.hikariCp)
-	implementation(libs.kotlinx.coroutinesCore)
 	implementation(libs.kotlinx.serializationJson)
 	implementation(libs.ktor.clientCio)
 	implementation(libs.ktor.clientContentNegotiation)
 	implementation(libs.ktor.clientCore)
-	implementation(libs.ktor.clientLogging)
 	implementation(libs.ktor.serializationKotlinxJson)
 	implementation(libs.ktor.serverCallLogging)
 	implementation(libs.ktor.serverContentNegotiation)

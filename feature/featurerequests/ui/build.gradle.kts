@@ -18,9 +18,8 @@ kotlin {
 		commonMain {
 			dependencies {
 				api(project(":feature:featurerequests:domain"))
-				implementation(libs.jetbrains.androidXNavigation3Ui)
+				api(project(":feature:navigation"))
 				implementation(libs.kotlinx.collectionsImmutable)
-				implementation(libs.kotlinx.serializationJson)
 			}
 		}
 		commonTest {

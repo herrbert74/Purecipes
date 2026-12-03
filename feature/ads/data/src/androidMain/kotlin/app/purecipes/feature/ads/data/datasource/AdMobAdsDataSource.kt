@@ -15,7 +15,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class AdMobAdsDataSource : AdsDataSource {
+internal class AdMobAdsDataSource : AdsDataSource {
 
 	private var interstitialAdUnitId: String = AdMobDefaults.INTERSTITIAL_AD_UNIT_ID
 	private var interstitialAd: InterstitialAd? = null

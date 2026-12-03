@@ -10,7 +10,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class MeasurementPreferencesRemoteDataSource(
+internal class MeasurementPreferencesRemoteDataSource(
 	private val api: PurecipesApi,
 ) : MeasurementPreferencesDataSource.Remote {
 

@@ -1,7 +1,7 @@
 package app.purecipes.feature.main.ui
 
 import app.purecipes.feature.analytics.domain.model.AnalyticsEvent
-import app.purecipes.feature.onboarding.ui.OnboardingOutcome
+import app.purecipes.feature.onboarding.domain.OnboardingOutcome
 import app.purecipes.shared.testfixtures.fake.FakeAnalyticsRepository
 import app.purecipes.shared.testfixtures.fake.FakeOnboardingRepository
 import app.purecipes.shared.testfixtures.runUnconfinedViewModelTest

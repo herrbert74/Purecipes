@@ -23,30 +23,11 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.defaultPopTransitionSpec
 import androidx.navigation3.ui.defaultPredictivePopTransitionSpec
 import androidx.navigation3.ui.defaultTransitionSpec
-import app.purecipes.feature.analytics.domain.model.AnalyticsOrigin
 import app.purecipes.feature.auth.domain.model.AuthenticationState
-import app.purecipes.feature.auth.ui.navigation.installAuthFlow
-import app.purecipes.feature.cooking.ui.navigation.RecipeCookingDestination
-import app.purecipes.feature.cooking.ui.navigation.installCookingFlow
-import app.purecipes.feature.featurerequests.ui.navigation.FeatureRequestsDestination
-import app.purecipes.feature.featurerequests.ui.navigation.installFeatureRequestsFlow
-import app.purecipes.feature.home.ui.navigation.HomeShelfDestination
-import app.purecipes.feature.home.ui.navigation.installHomeFlow
-import app.purecipes.feature.home.ui.navigation.installHomeShelfFlow
-import app.purecipes.feature.library.ui.navigation.installCookbookDetailFlow
-import app.purecipes.feature.library.ui.navigation.installLibraryFlow
 import app.purecipes.feature.main.ui.analytics.TrackActiveScreenViews
-import app.purecipes.feature.newrecipe.ui.navigation.installCreateFlow
-import app.purecipes.feature.onboarding.ui.OnboardingScreen
-import app.purecipes.feature.recipedetails.ui.navigation.installRecipeDetailsFlow
-import app.purecipes.feature.search.ui.navigation.installSearchFlow
-import app.purecipes.feature.settings.ui.navigation.installSettingsFlow
-import app.purecipes.feature.subscription.ui.navigation.PaywallDestination
-import app.purecipes.feature.subscription.ui.navigation.installSubscriptionFlow
-import app.purecipes.shared.domain.model.CookbookSummary
+import app.purecipes.feature.navigation.RecipeCookingDestination
 import app.purecipes.shared.ui.component.LocalSharedTransitionScope
 import app.purecipes.shared.ui.component.NavigationBackHandler
-import app.purecipes.shared.ui.navigation.PostLoginAction
 import app.purecipes.shared.ui.theme.LocalReducedMotion
 import app.purecipes.shared.ui.theme.PurecipesTheme
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
@@ -159,127 +140,15 @@ private fun MainScreenContent(
 										defaultPredictivePopTransitionSpec()
 									},
 									entryProvider = entryProvider {
-										installHomeFlow(
+										val navHost = appNavHost(
+											viewModel = viewModel,
 											sessionKey = sessionKey,
-											onRecipeSelect = viewModel::onRecipeSelected,
-											onOpenShelf = { shelf ->
-												viewModel.navigator.push(
-													HomeShelfDestination(
-														title = shelf.title,
-														shelfId = shelf.id,
-														collectionSlug = shelf.collectionSlug,
-														habitCuisine = shelf.habitCuisine,
-													),
-												)
-											},
-											onOpenFeatureRequests = {
-												viewModel.navigator.push(FeatureRequestsDestination)
-											},
-										)
-										installHomeShelfFlow(
-											sessionKey = sessionKey,
-											onRecipeSelect = viewModel::onRecipeSelected,
-											onBack = { viewModel.onBack() },
-										)
-										installSearchFlow(
 											isSignedIn = authenticationState is AuthenticationState.SignedIn,
-											sessionKey = sessionKey,
-											onRecipeSelect = viewModel::onRecipeSelected,
-											onRequestLogInForFilters = {
-												viewModel.requestLoginForPostLoginAction(
-													PostLoginAction.OpenSearchFilters,
-												)
-											},
-											onOpenPaywall = { feature ->
-												viewModel.navigator.push(
-													PaywallDestination(
-														feature = feature,
-														origin = AnalyticsOrigin.SEARCH.value,
-													),
-												)
-											},
-											onCloseSearch = { viewModel.navigator.back() },
-										)
-										installRecipeDetailsFlow(
-											navigator = viewModel.navigator,
 											canManageFavorites = canManageFavorites,
-											sessionKey = sessionKey,
-											onStartCooking = viewModel::onStartCooking,
-											onOpenMeasurementPreferences = viewModel::onOpenSettings,
 										)
-										installCookingFlow(
-											navigator = viewModel.navigator,
-											canManageFavorites = canManageFavorites,
-											sessionKey = sessionKey,
-											onFindMoreRecipes = viewModel.cookingFlowNavigator::findMoreRecipes,
-										)
-										installLibraryFlow(
-											sessionKey = sessionKey,
-											onRecipeSelect = viewModel::onRecipeSelected,
-											onCookbookSelect = viewModel.libraryTabNavigator::openCookbook,
-											onCookbookImportSuccess = { cookbookId, name, recipeCount ->
-												viewModel.libraryTabNavigator.openCookbook(
-													CookbookSummary(
-														id = cookbookId,
-														name = name,
-														recipeCount = recipeCount,
-														updatedAtEpochMillis = 0L,
-													),
-												)
-											},
-											onCreateRecipe = viewModel.createRecipeTabNavigator::openNewRecipe,
-											onEditCreatedRecipe = viewModel.createRecipeTabNavigator::openEditor,
-											onRequestLogIn = {
-												viewModel.requestLoginForPostLoginAction(
-													PostLoginAction.OpenFavoritesMyRecipes,
-												)
-											},
-										)
-										installCookbookDetailFlow(
-											sessionKey = sessionKey,
-											onRecipeSelect = viewModel::onRecipeSelected,
-											onBack = viewModel::onBack,
-										)
-										installCreateFlow(
-											navigator = viewModel.navigator,
-											canUploadRecipes = canManageFavorites,
-											onSaveSuccess = viewModel.createRecipeTabNavigator::onRecipeSaveSuccess,
-											onRequestLogIn = {
-												viewModel.requestLoginForPostLoginAction(PostLoginAction.OpenCreate)
-											},
-											onOpenPaywall = { feature ->
-												viewModel.navigator.push(
-													PaywallDestination(
-														feature = feature,
-														origin = AnalyticsOrigin.CREATE_RECIPE.value,
-													),
-												)
-											},
-										)
-										installAuthFlow(
-											navigator = viewModel.navigator,
-											googleWebClientId = viewModel.googleWebClientId,
-											onOpenSettings = viewModel::onOpenSettings,
-											onNavigateToEmailRegistration = viewModel::onOpenEmailRegistration,
-											onNavigateToSignIn = viewModel::onOpenEmailSignIn,
-											onRegistrationSuccess = viewModel::onRegistrationSuccess,
-										)
-										installSettingsFlow(
-											navigator = viewModel.navigator,
-										)
-										installFeatureRequestsFlow(
-											navigator = viewModel.navigator,
-											sessionKey = sessionKey,
-											onRequestLogIn = {
-												viewModel.requestLoginForPostLoginAction(
-													PostLoginAction.OpenFeatureRequests,
-												)
-											},
-											onClosed = viewModel.markHomeFeedStale,
-										)
-										installSubscriptionFlow(
-											navigator = viewModel.navigator,
-										)
+										viewModel.destinationInstallers.forEach { installer ->
+											installer.install(scope = this, host = navHost)
+										}
 									},
 								)
 							}
@@ -297,9 +166,21 @@ private fun MainScreenContent(
 			Box(modifier = Modifier.fillMaxSize()) {
 				mainContent()
 				if (viewModel.onboardingGate.isVisible) {
-					OnboardingScreen(onFinish = viewModel.onboardingGate::onFinished)
+					viewModel.onboardingOverlay.Content(onFinish = viewModel.onboardingGate::onFinished)
 				}
 			}
 		}
 	}
 }
+
+private fun appNavHost(
+	viewModel: MainViewModel,
+	sessionKey: String?,
+	isSignedIn: Boolean,
+	canManageFavorites: Boolean,
+) = MainAppNavHost(
+	viewModel = viewModel,
+	sessionKey = sessionKey,
+	isSignedIn = isSignedIn,
+	canManageFavorites = canManageFavorites,
+)

@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-class ConsentAccessor(
+internal class ConsentAccessor(
 	private val consentDataSource: ConsentDataSource,
 ) : ConsentRepository {
 

@@ -5,10 +5,10 @@ import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.layout.PaneExpansionAnchor
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
-import app.purecipes.feature.home.ui.navigation.HomeDestination
-import app.purecipes.feature.library.ui.navigation.CookbookDetailDestination
-import app.purecipes.feature.library.ui.navigation.LibraryDestination
-import app.purecipes.feature.recipedetails.ui.navigation.RecipeDetailsDestination
+import app.purecipes.feature.navigation.CookbookDetailDestination
+import app.purecipes.feature.navigation.HomeDestination
+import app.purecipes.feature.navigation.LibraryDestination
+import app.purecipes.feature.navigation.RecipeDetailsDestination
 import io.kotest.matchers.shouldBe
 import kotlin.test.Test
 

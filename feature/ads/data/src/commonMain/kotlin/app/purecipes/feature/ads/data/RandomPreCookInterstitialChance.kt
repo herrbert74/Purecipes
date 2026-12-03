@@ -9,7 +9,7 @@ import kotlin.random.Random
 
 @Inject
 @ContributesBinding(AppScope::class)
-class RandomPreCookInterstitialChance : PreCookInterstitialChance {
+internal class RandomPreCookInterstitialChance : PreCookInterstitialChance {
 
 	override fun invoke(): Boolean {
 		return Random.nextDouble() < AdMobDefaults.PRE_COOK_INTERSTITIAL_PROBABILITY

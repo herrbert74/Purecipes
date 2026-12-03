@@ -8,7 +8,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class CrashAccessor(
+internal class CrashAccessor(
 	private val crashDataSource: CrashDataSource,
 ) : CrashRepository {
 

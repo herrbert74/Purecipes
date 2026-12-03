@@ -14,7 +14,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class AuthenticationRemoteDataSource(
+internal class AuthenticationRemoteDataSource(
 	private val api: PurecipesApi,
 ) : AuthenticationDataSource.Remote {
 

@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.Flow
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-class SubscriptionAccessor(
+internal class SubscriptionAccessor(
 	private val subscriptionDataSource: SubscriptionDataSource,
 	private val purecipesConfig: PurecipesConfig,
 ) : SubscriptionRepository {

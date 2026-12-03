@@ -14,7 +14,6 @@ kotlin {
 		commonMain {
 			dependencies {
 				implementation(libs.kotlinx.coroutinesCore)
-				implementation(libs.kotlinx.datetime)
 			}
 		}
 		commonTest {

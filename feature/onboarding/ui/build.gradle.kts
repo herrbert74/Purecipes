@@ -16,6 +16,7 @@ kotlin {
 	sourceSets {
 		commonMain {
 			dependencies {
+				api(project(":feature:navigation"))
 				implementation(libs.kotlinx.collectionsImmutable)
 			}
 		}

@@ -13,7 +13,7 @@ import kotlinx.serialization.json.Json
 
 @Inject
 @ContributesBinding(AppScope::class)
-class MeasurementPreferencesLocalDataSource(
+internal class MeasurementPreferencesLocalDataSource(
 	private val settings: Settings = Settings(),
 	private val json: Json = Json {
 		ignoreUnknownKeys = true

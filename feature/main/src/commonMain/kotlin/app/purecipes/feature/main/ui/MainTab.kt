@@ -3,11 +3,11 @@ package app.purecipes.feature.main.ui
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation3.runtime.NavKey
 import app.purecipes.feature.analytics.domain.model.AnalyticsActiveTab
-import app.purecipes.feature.auth.ui.navigation.AccountDestination
-import app.purecipes.feature.home.ui.navigation.HomeDestination
-import app.purecipes.feature.library.ui.navigation.LibraryDestination
-import app.purecipes.feature.newrecipe.ui.navigation.CreateDestination
-import app.purecipes.feature.search.ui.navigation.SearchDestination
+import app.purecipes.feature.navigation.AccountDestination
+import app.purecipes.feature.navigation.CreateDestination
+import app.purecipes.feature.navigation.HomeDestination
+import app.purecipes.feature.navigation.LibraryDestination
+import app.purecipes.feature.navigation.SearchDestination
 import app.purecipes.shared.ui.icon.AppIcons
 
 internal enum class MainTabStackId {

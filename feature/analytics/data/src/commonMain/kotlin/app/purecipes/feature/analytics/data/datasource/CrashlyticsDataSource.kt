@@ -1,6 +1,6 @@
 package app.purecipes.feature.analytics.data.datasource
 
-expect class CrashlyticsDataSource() : CrashDataSource {
+internal expect class CrashlyticsDataSource() : CrashDataSource {
 	override fun logBreadcrumb(message: String)
 	override fun sendHandledException(throwable: Throwable)
 	override fun setCustomValue(key: String, value: String)

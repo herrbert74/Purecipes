@@ -9,7 +9,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class FavoritesRemoteDataSource(
+internal class FavoritesRemoteDataSource(
 	private val api: PurecipesApi,
 ) : FavoritesDataSource.Remote {
 

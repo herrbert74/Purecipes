@@ -29,7 +29,6 @@ kotlin {
 				implementation(libs.ktor.clientLogging)
 				implementation(libs.ktor.serializationKotlinxJson)
 				implementation(libs.ktorfit.annotations)
-				implementation(libs.ktorfit.convertersResponse)
 				implementation(libs.ktorfit.lib)
 				implementation(libs.multiplatformSettings.noargs)
 			}

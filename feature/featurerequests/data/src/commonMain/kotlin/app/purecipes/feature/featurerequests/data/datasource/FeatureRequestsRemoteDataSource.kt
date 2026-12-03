@@ -16,7 +16,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class FeatureRequestsRemoteDataSource(
+internal class FeatureRequestsRemoteDataSource(
 	private val api: PurecipesApi,
 ) : FeatureRequestsDataSource.Remote {
 

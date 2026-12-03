@@ -11,7 +11,7 @@ private const val SCREEN_NAME_PROPERTY = "screen_name"
 
 @Inject
 @ContributesIntoSet(AppScope::class)
-actual class Ga4AnalyticsDataSource actual constructor(
+internal actual class Ga4AnalyticsDataSource actual constructor(
 	purecipesConfig: PurecipesConfig,
 ) : AnalyticsDataSource {
 

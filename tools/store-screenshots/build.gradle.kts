@@ -17,11 +17,9 @@ kotlin {
 dependencies {
 	implementation(compose.desktop.currentOs)
 	implementation(libs.google.androidPublisherApi)
-	implementation(libs.google.apiClient)
 	implementation(libs.google.authOauth2Http)
 	implementation(libs.jetbrains.composeFoundation)
 	implementation(libs.jetbrains.composeMaterial3)
-	implementation(libs.jetbrains.composeRuntime)
 	implementation(libs.jetbrains.composeUi)
 }
 

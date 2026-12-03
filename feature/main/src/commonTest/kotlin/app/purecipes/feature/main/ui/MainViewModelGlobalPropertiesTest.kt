@@ -7,8 +7,8 @@ import app.purecipes.feature.analytics.domain.model.AnalyticsPremiumStatus
 import app.purecipes.feature.analytics.domain.model.AnalyticsUserState
 import app.purecipes.feature.analytics.domain.model.AnalyticsValue
 import app.purecipes.feature.auth.domain.model.GoogleAuthenticationProfile
-import app.purecipes.feature.library.ui.navigation.LibraryDestination
-import app.purecipes.feature.recipedetails.ui.navigation.RecipeDetailsDestination
+import app.purecipes.feature.navigation.LibraryDestination
+import app.purecipes.feature.navigation.RecipeDetailsDestination
 import app.purecipes.shared.testfixtures.fake.FakeAnalyticsRepository
 import app.purecipes.shared.testfixtures.fake.FakeAuthenticationRepository
 import app.purecipes.shared.testfixtures.fake.FakeCrashRepository

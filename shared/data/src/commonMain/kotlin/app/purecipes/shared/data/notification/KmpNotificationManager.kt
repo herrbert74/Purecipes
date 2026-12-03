@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 @Inject
 @ContributesBinding(AppScope::class)
-class KmpNotificationManager : NotificationManager {
+internal class KmpNotificationManager : NotificationManager {
 
 	private val _token = MutableStateFlow<String?>(null)
 	override val token: Flow<String?> = _token.asStateFlow()

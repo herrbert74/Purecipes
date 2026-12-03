@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 @Inject
 @ContributesBinding(AppScope::class)
-class FirebaseAuthenticationLocalDataSource(
+internal class FirebaseAuthenticationLocalDataSource(
 	private val store: AuthenticationStore,
 	private val sessionTokenStore: SessionTokenStore,
 	private val firebaseAuthService: FirebaseEmailPasswordAuth = FirebaseAuthService(),

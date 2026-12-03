@@ -11,7 +11,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class CookbookShareAccessor(
+internal class CookbookShareAccessor(
 	private val remoteDataSource: CookbookShareRemoteDataSource,
 ) : CookbookShareRepository {
 

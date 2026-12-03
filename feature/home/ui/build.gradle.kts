@@ -22,16 +22,15 @@ kotlin {
 		commonMain {
 			dependencies {
 				api(project(":feature:home:domain"))
+				api(project(":feature:navigation"))
 				api(project(":shared:domain"))
 				implementation(project(":feature:ads:ui"))
 				implementation(project(":feature:library:domain"))
 				implementation(project(":feature:recipedetails:domain"))
 				implementation(project(":feature:search:domain"))
 				implementation(project(":shared:data"))
-				implementation(libs.jetbrains.androidXNavigation3Ui)
 				implementation(libs.jetbrains.composeMaterial3AdaptiveNavigation3)
 				implementation(libs.kotlinx.collectionsImmutable)
-				implementation(libs.kotlinx.serializationJson)
 			}
 		}
 		commonTest {

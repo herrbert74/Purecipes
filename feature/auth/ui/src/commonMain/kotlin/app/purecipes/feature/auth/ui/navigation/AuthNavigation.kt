@@ -7,10 +7,10 @@ import androidx.navigation3.runtime.NavKey
 import app.purecipes.feature.auth.ui.authentication.AuthenticationScreen
 import app.purecipes.feature.auth.ui.registration.RegistrationScreen
 import app.purecipes.feature.auth.ui.signin.SignInScreen
+import app.purecipes.feature.navigation.AccountDestination
+import app.purecipes.feature.navigation.EmailRegistrationDestination
+import app.purecipes.feature.navigation.EmailSignInDestination
 import app.purecipes.shared.ui.navigation.Navigator
-import kotlinx.serialization.modules.SerializersModule
-import kotlinx.serialization.modules.polymorphic
-import kotlinx.serialization.modules.subclass
 
 fun EntryProviderScope<NavKey>.installAuthFlow(
 	navigator: Navigator,
@@ -43,13 +43,5 @@ fun EntryProviderScope<NavKey>.installAuthFlow(
 			onBack = { navigator.back() },
 			modifier = Modifier.fillMaxSize(),
 		)
-	}
-}
-
-fun authNavigationSerializersModule(): SerializersModule = SerializersModule {
-	polymorphic(baseClass = NavKey::class) {
-		subclass(AccountDestination.serializer())
-		subclass(EmailRegistrationDestination.serializer())
-		subclass(EmailSignInDestination.serializer())
 	}
 }

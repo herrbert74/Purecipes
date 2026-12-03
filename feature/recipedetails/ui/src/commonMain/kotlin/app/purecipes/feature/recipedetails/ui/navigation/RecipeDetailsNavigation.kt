@@ -6,12 +6,10 @@ import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import app.purecipes.feature.ads.ui.BannerAdViewModel
+import app.purecipes.feature.navigation.RecipeDetailsDestination
 import app.purecipes.feature.recipedetails.ui.RecipeDetailsScreen
 import app.purecipes.shared.ui.navigation.Navigator
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import kotlinx.serialization.modules.SerializersModule
-import kotlinx.serialization.modules.polymorphic
-import kotlinx.serialization.modules.subclass
 
 fun EntryProviderScope<NavKey>.installRecipeDetailsFlow(
 	navigator: Navigator,
@@ -35,11 +33,5 @@ fun EntryProviderScope<NavKey>.installRecipeDetailsFlow(
 			bannerAdViewModel = metroViewModel<BannerAdViewModel>(),
 			modifier = Modifier.fillMaxSize(),
 		)
-	}
-}
-
-fun recipeDetailsNavigationSerializersModule(): SerializersModule = SerializersModule {
-	polymorphic(baseClass = NavKey::class) {
-		subclass(RecipeDetailsDestination.serializer())
 	}
 }

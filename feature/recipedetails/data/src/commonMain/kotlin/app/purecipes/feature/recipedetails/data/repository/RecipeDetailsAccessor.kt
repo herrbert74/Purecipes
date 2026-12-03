@@ -8,7 +8,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class RecipeDetailsAccessor(
+internal class RecipeDetailsAccessor(
 	private val remoteDataSource: RecipeDetailsDataSource.Remote,
 ) : RecipeDetailsRepository {
 

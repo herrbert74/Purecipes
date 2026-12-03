@@ -224,9 +224,6 @@ kotlin {
 				api(project(":feature:settings:data"))
 				api(project(":shared:data"))
 				api(project(":shared:domain"))
-
-				implementation(libs.kotlinx.coroutinesCore)
-				implementation(libs.kotlinx.serializationJson)
 				implementation(libs.metrox.viewmodel)
 			}
 		}
@@ -240,21 +237,11 @@ kotlin {
 			dependencies {
 				implementation(libs.crashkios.crashlytics)
 				implementation(libs.gitlive.firebaseAuth)
-				implementation(libs.ktor.clientCore)
 				implementation(libs.ktor.clientDarwin)
-				implementation(libs.ktor.clientContentNegotiation)
-				implementation(libs.ktor.serializationKotlinxJson)
 			}
 		}
 		// iosArm64Main
 		// iosSimulatorArm64Main
-		wasmJsMain {
-			dependencies {
-				implementation(libs.ktor.clientCore)
-				implementation(libs.ktor.clientContentNegotiation)
-				implementation(libs.ktor.serializationKotlinxJson)
-			}
-		}
 	}
 }
 

@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Inject
 @ContributesBinding(AppScope::class)
-class NotificationPreferencesAccessor(
+internal class NotificationPreferencesAccessor(
 	private val localDataSource: NotificationPreferencesDataSource,
 ) : NotificationPreferencesRepository {
 

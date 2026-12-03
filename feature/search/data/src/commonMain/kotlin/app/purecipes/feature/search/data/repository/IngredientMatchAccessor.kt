@@ -10,7 +10,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class IngredientMatchAccessor(
+internal class IngredientMatchAccessor(
 	private val remoteDataSource: IngredientMatchDataSource.Remote,
 ) : IngredientMatchRepository {
 

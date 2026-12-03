@@ -9,7 +9,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class AdsAccessor(
+internal class AdsAccessor(
 	private val adsDataSource: AdsDataSource,
 	private val purecipesConfig: PurecipesConfig,
 ) : AdsRepository {

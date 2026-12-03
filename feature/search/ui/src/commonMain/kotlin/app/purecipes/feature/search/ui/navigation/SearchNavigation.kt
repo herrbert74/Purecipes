@@ -7,12 +7,10 @@ import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import app.purecipes.feature.ads.ui.BannerAdViewModel
+import app.purecipes.feature.navigation.SearchDestination
 import app.purecipes.feature.search.ui.RecipeSearchScreen
 import app.purecipes.feature.search.ui.SearchListDetailPlaceholder
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import kotlinx.serialization.modules.SerializersModule
-import kotlinx.serialization.modules.polymorphic
-import kotlinx.serialization.modules.subclass
 
 fun EntryProviderScope<NavKey>.installSearchFlow(
 	isSignedIn: Boolean,
@@ -40,11 +38,5 @@ fun EntryProviderScope<NavKey>.installSearchFlow(
 				bannerAdViewModel = metroViewModel<BannerAdViewModel>(),
 			)
 		}
-	}
-}
-
-fun searchNavigationSerializersModule(): SerializersModule = SerializersModule {
-	polymorphic(baseClass = NavKey::class) {
-		subclass(SearchDestination.serializer())
 	}
 }

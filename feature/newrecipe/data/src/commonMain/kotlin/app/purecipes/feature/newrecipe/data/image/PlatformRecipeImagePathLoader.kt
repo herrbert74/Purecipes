@@ -7,6 +7,6 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class PlatformRecipeImagePathLoader : RecipeImagePathLoader {
+internal class PlatformRecipeImagePathLoader : RecipeImagePathLoader {
 	override suspend fun load(path: String): Outcome<RecipeImageUpload> = readRecipeImageUpload(path)
 }

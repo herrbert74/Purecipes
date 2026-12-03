@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
-class FeatureRequestsAccessor(
+internal class FeatureRequestsAccessor(
 	private val remoteDataSource: FeatureRequestsDataSource.Remote,
 ) : FeatureRequestsRepository {
 

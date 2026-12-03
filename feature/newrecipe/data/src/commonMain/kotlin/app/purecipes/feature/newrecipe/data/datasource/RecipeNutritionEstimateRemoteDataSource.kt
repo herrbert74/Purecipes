@@ -11,7 +11,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class RecipeNutritionEstimateRemoteDataSource(
+internal class RecipeNutritionEstimateRemoteDataSource(
 	private val api: PurecipesApi,
 ) : RecipeNutritionEstimateDataSource.Remote {
 

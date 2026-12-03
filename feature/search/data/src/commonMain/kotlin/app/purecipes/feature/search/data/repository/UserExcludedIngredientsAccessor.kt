@@ -12,7 +12,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class UserExcludedIngredientsAccessor(
+internal class UserExcludedIngredientsAccessor(
 	private val remoteDataSource: UserExcludedIngredientsDataSource.Remote,
 	private val localDataSource: UserExcludedIngredientsDataSource.Local,
 ) : UserExcludedIngredientsRepository {

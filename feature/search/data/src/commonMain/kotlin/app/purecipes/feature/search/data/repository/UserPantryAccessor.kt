@@ -12,7 +12,7 @@ import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesBinding(AppScope::class)
-class UserPantryAccessor(
+internal class UserPantryAccessor(
 	private val remoteDataSource: UserPantryDataSource.Remote,
 	private val localDataSource: UserPantryDataSource.Local,
 ) : UserPantryRepository {

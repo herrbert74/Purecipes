@@ -4,11 +4,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import app.purecipes.feature.navigation.CreateDestination
+import app.purecipes.feature.navigation.CreateEditorDestination
 import app.purecipes.feature.newrecipe.ui.CreateRecipeScreen
 import app.purecipes.shared.ui.navigation.Navigator
-import kotlinx.serialization.modules.SerializersModule
-import kotlinx.serialization.modules.polymorphic
-import kotlinx.serialization.modules.subclass
 
 fun EntryProviderScope<NavKey>.installCreateFlow(
 	navigator: Navigator,
@@ -36,12 +35,5 @@ fun EntryProviderScope<NavKey>.installCreateFlow(
 			onOpenPaywall = onOpenPaywall,
 			modifier = Modifier.fillMaxSize(),
 		)
-	}
-}
-
-fun createNavigationSerializersModule(): SerializersModule = SerializersModule {
-	polymorphic(baseClass = NavKey::class) {
-		subclass(CreateDestination.serializer())
-		subclass(CreateEditorDestination.serializer())
 	}
 }
