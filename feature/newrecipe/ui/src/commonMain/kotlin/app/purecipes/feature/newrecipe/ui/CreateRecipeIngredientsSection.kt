@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -327,6 +328,7 @@ private fun IngredientExpandedEditor(
 		PurecipesTextButton(
 			text = "Add alternative",
 			onClick = onAddAlternativeClick,
+			modifier = Modifier.defaultMinSize(minHeight = PurecipesTheme.space.xxl),
 		)
 		IngredientOptionalControl(
 			checked = row.isOptional,

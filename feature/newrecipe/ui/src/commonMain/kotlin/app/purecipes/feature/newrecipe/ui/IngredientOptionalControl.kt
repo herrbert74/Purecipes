@@ -2,6 +2,7 @@ package app.purecipes.feature.newrecipe.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
@@ -22,6 +23,7 @@ internal fun IngredientOptionalControl(
 	Row(
 		modifier = modifier
 			.fillMaxWidth()
+			.defaultMinSize(minHeight = PurecipesTheme.space.xxl)
 			.toggleable(
 				value = checked,
 				role = Role.Checkbox,

@@ -1,7 +1,6 @@
 package app.purecipes.feature.newrecipe.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -9,10 +8,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -140,9 +138,7 @@ internal fun CreateRecipeStepCard(
 	}
 
 	Card(
-		modifier = modifier
-			.fillMaxWidth()
-			.animateContentSize(),
+		modifier = modifier.fillMaxWidth(),
 		colors = CardDefaults.cardColors(
 			containerColor = PurecipesTheme.colorScheme.surfaceContainerLow,
 		),
@@ -254,7 +250,6 @@ internal fun CreateRecipeStepCard(
 						}
 					}
 					Column(
-						modifier = Modifier.bringIntoViewRequester(stepEditorBringIntoViewRequester),
 						verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.s),
 					) {
 						OutlinedTextField(
@@ -284,12 +279,14 @@ internal fun CreateRecipeStepCard(
 							minLines = 2,
 						)
 						if (isStepFieldFocused) {
-							StepFieldActionChips(
-								isLastStep = isLastStep,
-								stepIndex = index,
-								onStepActionClick = onStepActionClick,
-								formActionChips = formActionChips,
-							)
+							Box(Modifier.bringIntoViewRequester(stepEditorBringIntoViewRequester)) {
+								StepFieldActionChips(
+									isLastStep = isLastStep,
+									stepIndex = index,
+									onStepActionClick = onStepActionClick,
+									formActionChips = formActionChips,
+								)
+							}
 						}
 					}
 				}
@@ -321,9 +318,10 @@ private fun StepFieldActionChips(
 		"$STEP_NEXT_STEP_CHIP_TAG_PREFIX$stepIndex"
 	}
 
-	Row(
-		modifier = Modifier.horizontalScroll(rememberScrollState()),
+	FlowRow(
+		modifier = Modifier.fillMaxWidth(),
 		horizontalArrangement = Arrangement.spacedBy(PurecipesTheme.space.xs),
+		verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.xs),
 	) {
 		AssistChip(
 			onClick = onStepActionClick,

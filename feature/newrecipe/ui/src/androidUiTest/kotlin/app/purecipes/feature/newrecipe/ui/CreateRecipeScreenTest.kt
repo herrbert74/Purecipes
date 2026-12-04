@@ -54,8 +54,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 private const val STEP_REORDER_LONG_PRESS_MILLIS = 700L
-private const val STEP_REORDER_DRAG_STEPS = 12
-private const val STEP_REORDER_DRAG_STEP_DISTANCE = -50f
+private const val STEP_REORDER_DRAG_STEPS = 40
+private const val STEP_REORDER_DRAG_STEP_DISTANCE = -80f
 private const val STEP_REORDER_DRAG_FRAME_DELAY_MILLIS = 16L
 
 @RunWith(AndroidJUnit4::class)
@@ -101,7 +101,7 @@ class CreateRecipeScreenTest {
 		onNodeWithTag("createRecipeStepField0").performScrollTo().performTextInput("Trim the carrots")
 		onNodeWithTag("createRecipeAddStepButton").performScrollTo().performClick()
 		onNodeWithTag("createRecipeStepField1").performScrollTo().performTextInput("Roast until tender")
-		onNodeWithTag("createRecipeSaveButton").performClick()
+		onNodeWithTag("createRecipeSaveButton").performScrollTo().performClick()
 		waitForIdle()
 		waitUntil(timeoutMillis = 5_000) { repository.savedRequests.size == 1 }
 
