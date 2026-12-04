@@ -3,7 +3,6 @@ package app.purecipes.feature.newrecipe.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.offset
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,7 +43,6 @@ internal fun CreateRecipeStepsSection(
 	var previousStepCount by remember { mutableIntStateOf(stepInputs.items.size) }
 	var stepToFocus by remember { mutableIntStateOf(-1) }
 	val expandedSteps = remember { mutableStateMapOf(0 to true) }
-	val colors = createRecipeSegmentedListColors()
 
 	fun requestFocusOnStep(index: Int) {
 		expandedSteps[index] = true
@@ -82,7 +80,7 @@ internal fun CreateRecipeStepsSection(
 			)
 		}
 
-		Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+		Column(verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.m)) {
 			stepInputs.items.forEachIndexed { index, stepInput ->
 				val expanded = expandedSteps[index] == true
 				val isLastStep = index == stepInputs.items.lastIndex
@@ -120,7 +118,7 @@ internal fun CreateRecipeStepsSection(
 						draggedIndex = -1
 						dragOffsetY = 0f
 					},
-					colors = colors,
+					isDragging = draggedIndex == index,
 					focusRequester = stepFocusRequesters[index],
 					onStepActionClick = if (isLastStep) {
 						onAddStepClick
