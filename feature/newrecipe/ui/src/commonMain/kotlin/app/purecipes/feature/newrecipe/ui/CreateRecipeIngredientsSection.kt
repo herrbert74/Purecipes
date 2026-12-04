@@ -8,6 +8,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,14 +20,13 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItemColors
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,6 +54,7 @@ internal const val INGREDIENTS_PASTE_BUTTON_TAG = "createRecipePasteIngredientsB
 internal const val INGREDIENTS_PASTE_FIELD_TAG = "createRecipePasteIngredientsField"
 internal const val INGREDIENT_AMOUNT_FIELD_TAG_PREFIX = "createRecipeIngredientAmountField"
 internal const val INGREDIENT_NAME_FIELD_TAG_PREFIX = "createRecipeIngredientNameField"
+internal const val INGREDIENT_OPTIONAL_TAG_PREFIX = "createRecipeIngredientOptional"
 internal const val INGREDIENT_ROW_TAG_PREFIX = "createRecipeIngredientRow"
 internal const val INGREDIENT_UNIT_FIELD_TAG_PREFIX = "createRecipeIngredientUnitField"
 
@@ -77,7 +78,6 @@ internal fun CreateRecipeIngredientsSection(
 	val addButtonBringIntoViewRequester = remember { BringIntoViewRequester() }
 	var previousRowCount by remember { mutableIntStateOf(ingredientRows.items.size) }
 	val expandedRows = remember { mutableStateMapOf(0 to true) }
-	val colors = createRecipeSegmentedListColors()
 
 	LaunchedEffect(fieldErrors.unnamedIngredientIndexes) {
 		fieldErrors.unnamedIngredientIndexes.forEach { index ->
@@ -109,7 +109,7 @@ internal fun CreateRecipeIngredientsSection(
 			)
 		}
 
-		Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+		Column(verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.m)) {
 			ingredientRows.items.forEachIndexed { index, row ->
 				val expanded = expandedRows[index] == true
 				IngredientRowEditor(
@@ -119,7 +119,6 @@ internal fun CreateRecipeIngredientsSection(
 					nameError = fieldErrors.ingredientNameError(index),
 					expanded = expanded,
 					canRemove = ingredientRows.items.size > 1,
-					colors = colors,
 					onExpandToggle = {
 						expandedRows[index] = !expanded
 					},
@@ -134,7 +133,14 @@ internal fun CreateRecipeIngredientsSection(
 		}
 
 		FilledTonalButton(
-			onClick = onAddRowClick,
+			onClick = {
+				val newIndex = ingredientRows.items.size
+				expandedRows.keys.toList().forEach { index ->
+					expandedRows[index] = false
+				}
+				expandedRows[newIndex] = true
+				onAddRowClick()
+			},
 			modifier = Modifier
 				.fillMaxWidth()
 				.bringIntoViewRequester(addButtonBringIntoViewRequester)
@@ -165,7 +171,6 @@ private fun IngredientRowEditor(
 	nameError: String?,
 	expanded: Boolean,
 	canRemove: Boolean,
-	colors: ListItemColors,
 	onExpandToggle: () -> Unit,
 	onRowChange: (IngredientRowInput) -> Unit,
 	onRemoveRowClick: () -> Unit,
@@ -173,7 +178,6 @@ private fun IngredientRowEditor(
 	onRemoveAlternativeClick: (Int) -> Unit,
 ) {
 	val headline = IngredientRowComposer.collapsedHeadline(index = index, row = row)
-	val groupItemCount = if (expanded) 2 else 1
 	val editorVisibility = remember { MutableTransitionState(expanded) }
 	if (editorVisibility.targetState != expanded) {
 		editorVisibility.targetState = expanded
@@ -182,57 +186,72 @@ private fun IngredientRowEditor(
 		targetValue = if (expanded) 180f else 0f,
 		label = "ingredientChevron",
 	)
+	val expandLabel = if (expanded) {
+		"Collapse ingredient ${index + 1}"
+	} else {
+		"Expand ingredient ${index + 1}"
+	}
 
-	Column(
-		modifier = Modifier.animateContentSize(),
-		verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+	Card(
+		modifier = Modifier
+			.fillMaxWidth()
+			.animateContentSize(),
+		colors = CardDefaults.cardColors(
+			containerColor = PurecipesTheme.colorScheme.surfaceContainerLow,
+		),
 	) {
-		SegmentedListItem(
-			onClick = onExpandToggle,
-			shapes = ListItemDefaults.segmentedShapes(index = 0, count = groupItemCount),
-			modifier = Modifier.testTag("$INGREDIENT_ROW_TAG_PREFIX$index"),
-			colors = colors,
+		Row(
+			modifier = Modifier.fillMaxWidth(),
 			verticalAlignment = Alignment.CenterVertically,
-			trailingContent = {
-				Row(verticalAlignment = Alignment.CenterVertically) {
-					Box(
-						modifier = Modifier.size(PurecipesTheme.space.xxl),
-						contentAlignment = Alignment.Center,
-					) {
-						Icon(
-							imageVector = AppIcons.ExpandMore,
-							contentDescription = if (expanded) {
-								"Collapse ingredient ${index + 1}"
-							} else {
-								"Expand ingredient ${index + 1}"
-							},
-							modifier = Modifier.rotate(chevronRotation),
-						)
-					}
-					if (canRemove) {
-						IconButton(onClick = onRemoveRowClick) {
-							Icon(
-								imageVector = AppIcons.Delete,
-								contentDescription = "Remove ingredient ${index + 1}",
-							)
-						}
-					}
-				}
-			},
-			content = {
+		) {
+			Row(
+				modifier = Modifier
+					.weight(1f)
+					.clickable(onClick = onExpandToggle)
+					.semantics(mergeDescendants = true) {}
+					.testTag("$INGREDIENT_ROW_TAG_PREFIX$index")
+					.padding(
+						start = PurecipesTheme.space.m,
+						top = PurecipesTheme.space.s,
+						bottom = PurecipesTheme.space.s,
+						end = PurecipesTheme.space.s,
+					),
+				verticalAlignment = Alignment.CenterVertically,
+			) {
 				Text(
 					text = headline,
+					modifier = Modifier.weight(1f),
 					maxLines = 1,
 					overflow = TextOverflow.Ellipsis,
+					style = PurecipesTheme.typography.bodyLarge,
 				)
-			},
-		)
+				Box(
+					modifier = Modifier.size(PurecipesTheme.space.xxl),
+					contentAlignment = Alignment.Center,
+				) {
+					Icon(
+						imageVector = AppIcons.ExpandMore,
+						contentDescription = expandLabel,
+						modifier = Modifier.rotate(chevronRotation),
+					)
+				}
+			}
+			if (canRemove) {
+				IconButton(onClick = onRemoveRowClick) {
+					Icon(
+						imageVector = AppIcons.Delete,
+						contentDescription = "Remove ingredient ${index + 1}",
+					)
+				}
+			}
+		}
 		AnimatedVisibility(
 			visibleState = editorVisibility,
 			enter = fadeIn() + expandVertically(),
 			exit = fadeOut() + shrinkVertically(),
 		) {
-			Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+			Column {
+				HorizontalDivider()
 				IngredientExpandedEditor(
 					index = index,
 					row = row,
@@ -241,19 +260,6 @@ private fun IngredientRowEditor(
 					onRowChange = onRowChange,
 					onAddAlternativeClick = onAddAlternativeClick,
 					onRemoveAlternativeClick = onRemoveAlternativeClick,
-				)
-				SegmentedListItem(
-					checked = row.isOptional,
-					onCheckedChange = { checked -> onRowChange(row.copy(isOptional = checked)) },
-					shapes = ListItemDefaults.segmentedShapes(index = 1, count = groupItemCount),
-					colors = colors,
-					leadingContent = {
-						Checkbox(
-							checked = row.isOptional,
-							onCheckedChange = null,
-						)
-					},
-					content = { Text(text = "Optional") },
 				)
 			}
 		}
@@ -275,6 +281,7 @@ private fun IngredientExpandedEditor(
 			.fillMaxWidth()
 			.padding(
 				start = PurecipesTheme.space.m,
+				top = PurecipesTheme.space.s,
 				end = PurecipesTheme.space.m,
 				bottom = PurecipesTheme.space.s,
 			),
@@ -321,6 +328,11 @@ private fun IngredientExpandedEditor(
 			text = "Add alternative",
 			onClick = onAddAlternativeClick,
 		)
+		IngredientOptionalControl(
+			checked = row.isOptional,
+			onCheckedChange = { checked -> onRowChange(row.copy(isOptional = checked)) },
+			modifier = Modifier.testTag("$INGREDIENT_OPTIONAL_TAG_PREFIX$index"),
+		)
 	}
 }
 
@@ -355,7 +367,7 @@ private fun IngredientPartFields(
 					.weight(1f)
 					.testTag(amountTestTag),
 				label = { Text(text = "Amount") },
-				keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+				keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
 			)
 			IngredientUnitField(
 				value = part.unit,
@@ -445,6 +457,7 @@ private fun CreateRecipeIngredientsSectionPreview() {
 							unit = "g",
 							name = "spaghetti",
 						),
+						isOptional = true,
 					),
 					IngredientRowInput(
 						primary = IngredientPartInput(

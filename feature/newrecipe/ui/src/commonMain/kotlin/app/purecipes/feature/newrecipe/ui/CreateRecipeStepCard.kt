@@ -1,5 +1,13 @@
 package app.purecipes.feature.newrecipe.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -17,12 +25,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItemColors
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -43,6 +52,7 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import app.purecipes.shared.ui.icon.AppIcons
 import app.purecipes.shared.ui.theme.PurecipesTheme
@@ -56,6 +66,7 @@ import purecipes.shared.ui.generated.resources.move_step_up
 import purecipes.shared.ui.generated.resources.remove_step
 import purecipes.shared.ui.generated.resources.reorder_step
 import purecipes.shared.ui.generated.resources.step_description_label
+import kotlin.time.Duration.Companion.milliseconds
 
 internal const val STEP_FIELD_TAG_PREFIX = "createRecipeStepField"
 internal const val STEP_REORDER_BUTTON_TAG_PREFIX = "createRecipeReorderStepButton"
@@ -82,17 +93,16 @@ internal fun CreateRecipeStepCard(
 	onDragStart: () -> Unit,
 	onDrag: (Float) -> Unit,
 	onDragEnd: () -> Unit,
-	colors: ListItemColors,
 	focusRequester: FocusRequester,
 	onStepActionClick: () -> Unit,
 	modifier: Modifier = Modifier,
+	isDragging: Boolean = false,
 	errorMessage: String? = null,
 	formActionChips: StepFormActionChips? = null,
 	onLastStepFieldFocusChange: ((Boolean) -> Unit)? = null,
 ) {
 	val stepNumber = index + 1
 	val headline = stepInput.trim().lineSequence().firstOrNull().orEmpty().ifBlank { "Step $stepNumber" }
-	val shapes = ListItemDefaults.segmentedShapes(index = index, count = itemCount)
 	var isStepFieldFocused by remember { mutableStateOf(false) }
 	val stepEditorBringIntoViewRequester = remember { BringIntoViewRequester() }
 	val isLastStep = index == itemCount - 1
@@ -104,193 +114,187 @@ internal fun CreateRecipeStepCard(
 	val expandLabel = stringResource(Res.string.expand_step, stepNumber)
 	val reorderLabel = stringResource(Res.string.reorder_step, stepNumber)
 	val stepFieldLabel = stringResource(Res.string.step_description_label, stepNumber)
-	val stepCustomActions = buildList {
-		if (canMoveUp) {
-			add(
-				CustomAccessibilityAction(label = moveUpLabel) {
-					onMoveUpClick()
-					true
-				},
-			)
-		}
-		if (canMoveDown) {
-			add(
-				CustomAccessibilityAction(label = moveDownLabel) {
-					onMoveDownClick()
-					true
-				},
-			)
-		}
-		if (canRemove) {
-			add(
-				CustomAccessibilityAction(label = removeLabel) {
-					onRemoveClick()
-					true
-				},
-			)
-		}
-	}
+	val stepCustomActions = stepCardCustomActions(
+		canMoveUp = canMoveUp,
+		canMoveDown = canMoveDown,
+		canRemove = canRemove,
+		moveUpLabel = moveUpLabel,
+		moveDownLabel = moveDownLabel,
+		removeLabel = removeLabel,
+		onMoveUpClick = onMoveUpClick,
+		onMoveDownClick = onMoveDownClick,
+		onRemoveClick = onRemoveClick,
+	)
+
+	val chevronRotation by animateFloatAsState(
+		targetValue = if (expanded) 180f else 0f,
+		label = "stepChevron",
+	)
+	val expandToggleLabel = if (expanded) collapseLabel else expandLabel
 
 	LaunchedEffect(isStepFieldFocused, imeBottom) {
 		if (isStepFieldFocused) {
-			delay(STEP_FIELD_SCROLL_DELAY_MILLIS)
+			delay(STEP_FIELD_SCROLL_DELAY_MILLIS.milliseconds)
 			stepEditorBringIntoViewRequester.bringIntoView()
 		}
 	}
 
-	if (expanded) {
-		Column(modifier = modifier) {
-			SegmentedListItem(
-				onClick = onExpandToggle,
-				shapes = shapes,
-				modifier = if (stepCustomActions.isNotEmpty()) {
-					Modifier.semantics { customActions = stepCustomActions }
-				} else {
-					Modifier
-				},
-				colors = colors,
-				leadingContent = { StepNumberBadge(stepNumber = stepNumber) },
-				trailingContent = {
-					Row(verticalAlignment = Alignment.CenterVertically) {
-						Icon(
-							imageVector = AppIcons.ExpandLess,
-							contentDescription = collapseLabel,
-						)
-						StepDragHandle(
-							index = index,
-							contentDescription = reorderLabel,
-							onDragStart = onDragStart,
-							onDrag = onDrag,
-							onDragEnd = onDragEnd,
-						)
-						if (canRemove) {
-							IconButton(
-								onClick = onRemoveClick,
-								modifier = Modifier.testTag("$STEP_REMOVE_BUTTON_TAG_PREFIX$index"),
-							) {
-								Icon(
-									imageVector = AppIcons.Delete,
-									contentDescription = removeLabel,
-								)
-							}
+	Card(
+		modifier = modifier
+			.fillMaxWidth()
+			.animateContentSize(),
+		colors = CardDefaults.cardColors(
+			containerColor = PurecipesTheme.colorScheme.surfaceContainerLow,
+		),
+		elevation = if (isDragging) {
+			CardDefaults.cardElevation(defaultElevation = PurecipesTheme.space.s)
+		} else {
+			CardDefaults.cardElevation()
+		},
+	) {
+		Row(
+			modifier = Modifier.fillMaxWidth(),
+			verticalAlignment = Alignment.CenterVertically,
+		) {
+			Row(
+				modifier = Modifier
+					.weight(1f)
+					.clickable(onClick = onExpandToggle)
+					.semantics(mergeDescendants = true) {
+						if (stepCustomActions.isNotEmpty()) {
+							customActions = stepCustomActions
 						}
 					}
-				},
-				content = { Text(text = "Step $stepNumber") },
-			)
-			Column(
-				modifier = Modifier.padding(
-					start = PurecipesTheme.space.m,
-					end = PurecipesTheme.space.m,
-					bottom = PurecipesTheme.space.s,
-				),
-				verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.s),
+					.padding(
+						start = PurecipesTheme.space.m,
+						top = PurecipesTheme.space.s,
+						bottom = PurecipesTheme.space.s,
+						end = PurecipesTheme.space.s,
+					),
+				horizontalArrangement = Arrangement.spacedBy(PurecipesTheme.space.s),
+				verticalAlignment = Alignment.CenterVertically,
 			) {
-				Row {
-					IconButton(
-						onClick = onMoveUpClick,
-						enabled = canMoveUp,
-						modifier = Modifier.testTag("$STEP_MOVE_UP_BUTTON_TAG_PREFIX$index"),
-					) {
-						Icon(
-							imageVector = AppIcons.KeyboardArrowUp,
-							contentDescription = moveUpLabel,
-						)
-					}
-					IconButton(
-						onClick = onMoveDownClick,
-						enabled = canMoveDown,
-						modifier = Modifier.testTag("$STEP_MOVE_DOWN_BUTTON_TAG_PREFIX$index"),
-					) {
-						Icon(
-							imageVector = AppIcons.KeyboardArrowDown,
-							contentDescription = moveDownLabel,
+				StepNumberBadge(stepNumber = stepNumber)
+				Column(modifier = Modifier.weight(1f)) {
+					Text(
+						text = "Step $stepNumber",
+						style = PurecipesTheme.typography.bodyLarge,
+					)
+					if (!expanded && headline != "Step $stepNumber") {
+						Text(
+							text = headline,
+							maxLines = 2,
+							overflow = TextOverflow.Ellipsis,
+							style = PurecipesTheme.typography.bodyMedium,
+							color = PurecipesTheme.colorScheme.onSurfaceVariant,
 						)
 					}
 				}
-				Column(
-					modifier = Modifier.bringIntoViewRequester(stepEditorBringIntoViewRequester),
-					verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.s),
+				Icon(
+					imageVector = AppIcons.ExpandMore,
+					contentDescription = expandToggleLabel,
+					modifier = Modifier.rotate(chevronRotation),
+				)
+			}
+			StepDragHandle(
+				index = index,
+				contentDescription = reorderLabel,
+				onDragStart = onDragStart,
+				onDrag = onDrag,
+				onDragEnd = onDragEnd,
+			)
+			if (canRemove) {
+				IconButton(
+					onClick = onRemoveClick,
+					modifier = Modifier.testTag("$STEP_REMOVE_BUTTON_TAG_PREFIX$index"),
 				) {
-					OutlinedTextField(
-						value = stepInput,
-						onValueChange = onStepChange,
-						modifier = Modifier
-							.fillMaxWidth()
-							.focusRequester(focusRequester)
-							.onFocusChanged { focusState ->
-								isStepFieldFocused = focusState.isFocused
-								if (isLastStep) {
-									onLastStepFieldFocusChange?.invoke(focusState.isFocused)
-								}
-							}
-							.semantics {
-								if (errorMessage != null) {
-									error(errorMessage)
-								}
-							}
-							.testTag("$STEP_FIELD_TAG_PREFIX$index"),
-						label = { Text(text = stepFieldLabel) },
-						placeholder = { Text(text = "Describe this step") },
-						isError = errorMessage != null,
-						supportingText = errorMessage?.let { message ->
-							{ Text(text = message) }
-						},
-						minLines = 2,
+					Icon(
+						imageVector = AppIcons.Delete,
+						contentDescription = removeLabel,
 					)
-					if (isStepFieldFocused) {
-						StepFieldActionChips(
-							isLastStep = isLastStep,
-							stepIndex = index,
-							onStepActionClick = onStepActionClick,
-							formActionChips = formActionChips,
-						)
-					}
 				}
 			}
 		}
-	} else {
-		SegmentedListItem(
-			onClick = onExpandToggle,
-			shapes = shapes,
-			modifier = modifier.then(
-				if (stepCustomActions.isNotEmpty()) {
-					Modifier.semantics { customActions = stepCustomActions }
-				} else {
-					Modifier
-				},
-			),
-			colors = colors,
-			leadingContent = { StepNumberBadge(stepNumber = stepNumber) },
-			trailingContent = {
-				Row(verticalAlignment = Alignment.CenterVertically) {
-					Icon(
-						imageVector = AppIcons.ExpandMore,
-						contentDescription = expandLabel,
-					)
-					StepDragHandle(
-						index = index,
-						contentDescription = reorderLabel,
-						onDragStart = onDragStart,
-						onDrag = onDrag,
-						onDragEnd = onDragEnd,
-					)
-					if (canRemove) {
+		AnimatedVisibility(
+			visible = expanded,
+			enter = fadeIn() + expandVertically(),
+			exit = fadeOut() + shrinkVertically(),
+		) {
+			Column {
+				HorizontalDivider()
+				Column(
+					modifier = Modifier.padding(
+						start = PurecipesTheme.space.m,
+						top = PurecipesTheme.space.s,
+						end = PurecipesTheme.space.m,
+						bottom = PurecipesTheme.space.s,
+					),
+					verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.s),
+				) {
+					Row {
 						IconButton(
-							onClick = onRemoveClick,
-							modifier = Modifier.testTag("$STEP_REMOVE_BUTTON_TAG_PREFIX$index"),
+							onClick = onMoveUpClick,
+							enabled = canMoveUp,
+							modifier = Modifier.testTag("$STEP_MOVE_UP_BUTTON_TAG_PREFIX$index"),
 						) {
 							Icon(
-								imageVector = AppIcons.Delete,
-								contentDescription = removeLabel,
+								imageVector = AppIcons.KeyboardArrowUp,
+								contentDescription = moveUpLabel,
+							)
+						}
+						IconButton(
+							onClick = onMoveDownClick,
+							enabled = canMoveDown,
+							modifier = Modifier.testTag("$STEP_MOVE_DOWN_BUTTON_TAG_PREFIX$index"),
+						) {
+							Icon(
+								imageVector = AppIcons.KeyboardArrowDown,
+								contentDescription = moveDownLabel,
+							)
+						}
+					}
+					Column(
+						modifier = Modifier.bringIntoViewRequester(stepEditorBringIntoViewRequester),
+						verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.s),
+					) {
+						OutlinedTextField(
+							value = stepInput,
+							onValueChange = onStepChange,
+							modifier = Modifier
+								.fillMaxWidth()
+								.focusRequester(focusRequester)
+								.onFocusChanged { focusState ->
+									isStepFieldFocused = focusState.isFocused
+									if (isLastStep) {
+										onLastStepFieldFocusChange?.invoke(focusState.isFocused)
+									}
+								}
+								.semantics {
+									if (errorMessage != null) {
+										error(errorMessage)
+									}
+								}
+								.testTag("$STEP_FIELD_TAG_PREFIX$index"),
+							label = { Text(text = stepFieldLabel) },
+							placeholder = { Text(text = "Describe this step") },
+							isError = errorMessage != null,
+							supportingText = errorMessage?.let { message ->
+								{ Text(text = message) }
+							},
+							minLines = 2,
+						)
+						if (isStepFieldFocused) {
+							StepFieldActionChips(
+								isLastStep = isLastStep,
+								stepIndex = index,
+								onStepActionClick = onStepActionClick,
+								formActionChips = formActionChips,
 							)
 						}
 					}
 				}
-			},
-			supportingContent = { Text(text = headline) },
-			content = { Text(text = "Step $stepNumber") },
-		)
+			}
+		}
 	}
 }
 
@@ -351,6 +355,43 @@ private fun StepFieldActionChips(
 }
 
 private const val STEP_FIELD_SCROLL_DELAY_MILLIS = 150L
+
+private fun stepCardCustomActions(
+	canMoveUp: Boolean,
+	canMoveDown: Boolean,
+	canRemove: Boolean,
+	moveUpLabel: String,
+	moveDownLabel: String,
+	removeLabel: String,
+	onMoveUpClick: () -> Unit,
+	onMoveDownClick: () -> Unit,
+	onRemoveClick: () -> Unit,
+): List<CustomAccessibilityAction> = buildList {
+	if (canMoveUp) {
+		add(
+			CustomAccessibilityAction(label = moveUpLabel) {
+				onMoveUpClick()
+				true
+			},
+		)
+	}
+	if (canMoveDown) {
+		add(
+			CustomAccessibilityAction(label = moveDownLabel) {
+				onMoveDownClick()
+				true
+			},
+		)
+	}
+	if (canRemove) {
+		add(
+			CustomAccessibilityAction(label = removeLabel) {
+				onRemoveClick()
+				true
+			},
+		)
+	}
+}
 
 @Composable
 private fun StepNumberBadge(stepNumber: Int) {
@@ -431,7 +472,6 @@ private fun CreateRecipeStepCardPreview() {
 			onDragEnd = {},
 			focusRequester = focusRequester,
 			onStepActionClick = {},
-			colors = createRecipeSegmentedListColors(),
 		)
 	}
 }

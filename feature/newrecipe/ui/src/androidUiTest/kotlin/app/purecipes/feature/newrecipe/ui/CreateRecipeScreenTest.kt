@@ -6,7 +6,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
@@ -60,7 +59,6 @@ private const val STEP_REORDER_DRAG_STEP_DISTANCE = -50f
 private const val STEP_REORDER_DRAG_FRAME_DELAY_MILLIS = 16L
 
 @RunWith(AndroidJUnit4::class)
-@OptIn(ExperimentalTestApi::class)
 @UiTestNewRecipe
 class CreateRecipeScreenTest {
 
@@ -496,6 +494,34 @@ class CreateRecipeScreenTest {
 	}
 
 	@Test
+	fun createRecipeScreenKeepsOptionalControlOnTheExpandedIngredient() = runRecompositionTrackingUiTest {
+		setTrackedContent {
+			PurecipesTheme {
+				CreateRecipeScreen(
+					canUploadRecipes = true,
+					viewModel = createRecipeViewModelForTest(),
+				)
+			}
+		}
+
+		selectCreateRecipeSection(CreateRecipeSection.Ingredients)
+		openIngredientEditor(index = 0)
+		onNodeWithTag("${INGREDIENT_NAME_FIELD_TAG_PREFIX}0").performTextInput("carrots")
+		onNodeWithTag("${INGREDIENT_OPTIONAL_TAG_PREFIX}0").performScrollTo().performClick()
+		onNodeWithText("carrots · Optional").assertIsDisplayed()
+		onNodeWithTag(INGREDIENTS_ADD_BUTTON_TAG).performScrollTo().performClick()
+		waitUntil(timeoutMillis = 5_000) {
+			onAllNodesWithTag("${INGREDIENT_OPTIONAL_TAG_PREFIX}0").fetchSemanticsNodes().isEmpty() &&
+				onAllNodesWithTag("${INGREDIENT_OPTIONAL_TAG_PREFIX}1").fetchSemanticsNodes().isNotEmpty()
+		}
+
+		onNodeWithText("carrots · Optional").performScrollTo().assertIsDisplayed()
+		onNodeWithTag("${INGREDIENT_OPTIONAL_TAG_PREFIX}0").assertDoesNotExist()
+		onNodeWithText("Ingredient 2").performScrollTo().assertIsDisplayed()
+		onNodeWithTag("${INGREDIENT_OPTIONAL_TAG_PREFIX}1").performScrollTo().assertIsDisplayed()
+	}
+
+	@Test
 	fun createRecipeScreenShowsUnitDropdownOptions() = runRecompositionTrackingUiTest {
 		setTrackedContent {
 			PurecipesTheme {
@@ -601,7 +627,6 @@ private fun createRecipeViewModelForTest(
 	),
 )
 
-@OptIn(ExperimentalTestApi::class)
 private fun ComposeUiTest.selectCreateRecipeSection(
 	section: CreateRecipeSection,
 ) {
@@ -615,7 +640,6 @@ private fun ComposeUiTest.selectCreateRecipeSection(
 	waitUntil(timeoutMillis = 5_000) { isCreateRecipeSectionShowing(section) }
 }
 
-@OptIn(ExperimentalTestApi::class)
 private fun ComposeUiTest.openIngredientEditor(index: Int) {
 	val nameTag = "$INGREDIENT_NAME_FIELD_TAG_PREFIX$index"
 	waitUntil(timeoutMillis = 5_000) {
@@ -633,7 +657,6 @@ private fun ComposeUiTest.openIngredientEditor(index: Int) {
 	}
 }
 
-@OptIn(ExperimentalTestApi::class)
 private fun ComposeUiTest.isCreateRecipeSectionShowing(section: CreateRecipeSection): Boolean =
 	when (section) {
 		CreateRecipeSection.About ->
