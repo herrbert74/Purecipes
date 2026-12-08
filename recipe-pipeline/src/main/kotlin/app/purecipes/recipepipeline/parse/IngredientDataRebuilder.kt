@@ -1,8 +1,10 @@
 package app.purecipes.recipepipeline.parse
 
+import app.purecipes.backend.feature.nutrition.CachedParsedIngredientLine
 import app.purecipes.backend.feature.nutrition.IngredientLineOverride
 import app.purecipes.backend.feature.nutrition.IngredientLineOverrideKey
 import app.purecipes.backend.feature.nutrition.IngredientLineOverridesLoader
+import app.purecipes.backend.feature.nutrition.ParsedIngredientLinesLoader
 import app.purecipes.backend.feature.nutrition.RecipeNutritionService
 import app.purecipes.recipepipeline.common.ProgressLogger
 import app.purecipes.recipepipeline.common.createNutritionProgressCallback
@@ -50,6 +52,7 @@ internal data class ScrapedRecipeProcessingContext(
 	val recipeTitle: String = "",
 	val recipeInstructions: String = "",
 	val lineOverridesByRawText: Map<String, IngredientLineOverride> = emptyMap(),
+	val parsedLinesByRawText: Map<String, List<CachedParsedIngredientLine>> = emptyMap(),
 )
 
 internal fun interface ScrapedIngredientGroupProcessor {
@@ -132,6 +135,8 @@ internal class IngredientDataRebuilder(
 		recalculateAllNutrition: Boolean = true,
 		lineOverrides: Map<IngredientLineOverrideKey, IngredientLineOverride> =
 			IngredientLineOverridesLoader.loadDefaultOverrides(),
+		parsedLines: Map<String, List<CachedParsedIngredientLine>> =
+			ParsedIngredientLinesLoader.loadDefaultParsedLines(),
 	): IngredientDataRebuildSummary {
 		val jsonEntriesBySourceUrl = loadJsonEntriesBySourceUrl(jsonArchiveDir)
 		val scrapedRecipes = loadScrapedRecipes()
@@ -164,6 +169,7 @@ internal class IngredientDataRebuilder(
 					recipeTitle = recipe.title,
 					recipeInstructions = recipe.instructions,
 					lineOverridesByRawText = recipeOverrides,
+					parsedLinesByRawText = parsedLines,
 				),
 			)
 			val shouldUpdateDb = reprocessedGroups.isNotEmpty() && (

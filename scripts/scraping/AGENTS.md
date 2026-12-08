@@ -73,7 +73,11 @@ The scraper supports two operating modes:
 
 Both modes share the same `saveRecipe()` insertion logic, so they must remain in sync regarding schema and duplicate detection.
 
-After a successful postgres import batch, web and json modes optionally invoke `./gradlew calculateRecipeNutrition -Pnutrition.recipeIds=...` (controlled by `--calculate-nutrition`, default `true`). The subprocess receives `PURECIPES_DB_URL`, `PURECIPES_DB_USER`, and `PURECIPES_DB_PASSWORD` derived from the same `--db-*` flags as the scraper import. Scraped website nutrient values are only written to `nutrition` when the JSON includes parseable numbers; calculated nutrition fills in or updates rows via the backend calculator.
+After a successful postgres import batch, web and json modes optionally invoke `./gradlew :recipe-pipeline:parse` (controlled by `--parse-nlp`, default `true`, using `ingredient-parser-nlp` to populate `backend/data/ingredients/parsed-lines.tsv`) and then `./gradlew :recipe-pipeline:calculateNutrition -Pnutrition.recipeIds=...` (controlled by `--calculate-nutrition`, default `true`). The nutrition subprocess receives `PURECIPES_DB_URL`, `PURECIPES_DB_USER`, and `PURECIPES_DB_PASSWORD` derived from the same `--db-*` flags as the scraper import. Scraped website nutrient values are only written to `nutrition` when the JSON includes parseable numbers; calculated nutrition fills in or updates rows via the backend calculator.
+
+## Rule: Legacy Regex Freeze (`ScrapedIngredientLines.kt`)
+
+New scraped ingredient parsing is handled by `ingredient-parser-nlp` via `:recipe-pipeline:parse` (`recipe-pipeline/python/parse_ingredients.py`) and cached deterministically in `backend/data/ingredients/parsed-lines.tsv`, with single-recipe exceptions in `line-overrides.tsv`. Treat `ScrapedIngredientLines.kt` as a legacy fallback for older uncached recipes and a slim pre-filter — do **not** add new ad-hoc alternative/prep/comma-splitting regexes to it.
 
 ## Rule: PostgreSQL CLI (local development)
 

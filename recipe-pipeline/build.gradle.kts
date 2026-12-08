@@ -31,19 +31,20 @@ tasks.register("jvmTest") {
 	dependsOn(tasks.test)
 }
 
-tasks.register<Exec>("scrape") {
+tasks.register<JavaExec>("scrape") {
 	group = "recipe pipeline"
 	description = "Step 1: Scrape recipe URLs via recipe-scrapers into local JSON and PostgreSQL"
 	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.scrape.RecipeSiteScraperMainKt")
 	val site = project.findProperty("scrape.site")?.toString().orEmpty()
 	val outputDir = project.findProperty("scrape.outputDir")?.toString().orEmpty()
 	val mode = project.findProperty("scrape.mode")?.toString().orEmpty().ifBlank { "web" }
 	val urlsFile = project.findProperty("scrape.urlsFile")?.toString().orEmpty()
 	val maxUrls = project.findProperty("scrape.maxUrls")?.toString().orEmpty()
+	val parseNlp = project.findProperty("scrape.parseNlp")?.toString().orEmpty()
 	val calculateNutrition = project.findProperty("scrape.calculateNutrition")?.toString().orEmpty()
-	val cmd = buildList {
-		add("kotlin")
-		add("scripts/scraping/recipe_site_scraper.main.kts")
+	val extraArgs = buildList {
 		if (site.isNotBlank()) {
 			add(site)
 		}
@@ -60,12 +61,16 @@ tasks.register<Exec>("scrape") {
 			add("--max-urls")
 			add(maxUrls)
 		}
+		if (parseNlp.isNotBlank()) {
+			add("--parse-nlp")
+			add(parseNlp)
+		}
 		if (calculateNutrition.isNotBlank()) {
 			add("--calculate-nutrition")
 			add(calculateNutrition)
 		}
 	}
-	commandLine(cmd)
+	args = extraArgs
 }
 
 tasks.register<JavaExec>("parse") {

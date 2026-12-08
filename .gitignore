@@ -35,3 +35,6 @@ xcuserdata
 /backend/uploads/
 /uploads/
 
+
+__pycache__/
+*.pyc

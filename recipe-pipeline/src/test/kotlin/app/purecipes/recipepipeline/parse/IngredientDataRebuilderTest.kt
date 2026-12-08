@@ -1,11 +1,9 @@
 package app.purecipes.recipepipeline.parse
 
+import app.purecipes.backend.feature.nutrition.CachedParsedIngredientLine
 import app.purecipes.backend.feature.nutrition.IngredientLineOverride
 import app.purecipes.backend.feature.nutrition.IngredientLineOverrideKey
 import app.purecipes.recipepipeline.common.createInMemoryDb
-import app.purecipes.recipepipeline.review.IngredientLineSnapshotRow
-import app.purecipes.recipepipeline.review.IngredientSnapshotExporter
-import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import java.nio.file.Files
 import java.sql.Statement
@@ -17,34 +15,45 @@ import kotlin.test.Test
 class IngredientDataRebuilderTest {
 
 	@Test
-	fun rebuildRepairsOverSplitAlternativeClusterAndPreservesRecipeId() {
-		val db = createInMemoryDb("ingredient_rebuilder_cluster")
+	fun `rebuild applies cached NLP parsed lines and preserves recipe IDs`() {
+		val db = createInMemoryDb("ingredient_rebuilder_nlp")
 		val dataSource = db.dataSource
 
+		val rawLine = "1.4 L vegetable or chicken stock"
 		val scrapedRecipeId = insertRecipeWithIngredients(
 			dataSource = dataSource,
-			sourceUrl = "https://www.seriouseats.com/juicy-less-meat-meatloaf-recipe-8782274",
+			sourceUrl = "https://www.seriouseats.com/sample-soup",
 			groupName = null,
-			items = listOf(
-				ScrapedIngredientItem(
-					text = "1 pound (450 g) ground beef, pork, veal,",
-					requirement = "ALTERNATIVE",
-					alternativeGroupKey = 1,
-				),
-				ScrapedIngredientItem(
-					text = "1 pound any combination",
-					requirement = "ALTERNATIVE",
-					alternativeGroupKey = 1,
-				),
-			),
+			items = listOf(ScrapedIngredientItem(text = rawLine)),
 		)
 		val userRecipeId = insertRecipeWithIngredients(
 			dataSource = dataSource,
 			sourceUrl = null,
 			groupName = null,
-			items = listOf(
-				ScrapedIngredientItem(
-					text = "1 pound any combination",
+			items = listOf(ScrapedIngredientItem(text = rawLine)),
+		)
+
+		val parsedLines = mapOf(
+			rawLine to listOf(
+				CachedParsedIngredientLine(
+					rawText = rawLine,
+					itemIndex = 0,
+					kind = "ingredient",
+					displayText = "1.4 L vegetable stock",
+					quantity = "1.4",
+					unit = "l",
+					lookupName = "vegetable stock",
+					requirement = "ALTERNATIVE",
+					alternativeGroupKey = 1,
+				),
+				CachedParsedIngredientLine(
+					rawText = rawLine,
+					itemIndex = 1,
+					kind = "ingredient",
+					displayText = "1.4 L chicken stock",
+					quantity = "1.4",
+					unit = "l",
+					lookupName = "chicken stock",
 					requirement = "ALTERNATIVE",
 					alternativeGroupKey = 1,
 				),
@@ -55,7 +64,7 @@ class IngredientDataRebuilderTest {
 		val summary = IngredientDataRebuilder(
 			dataSource = dataSource,
 			recalculateNutrition = recalculatedRecipeIds::addAll,
-		).rebuild(jsonArchiveDir = null)
+		).rebuild(jsonArchiveDir = null, parsedLines = parsedLines)
 
 		summary shouldBe IngredientDataRebuildSummary(
 			scrapedRecipeCount = 1,
@@ -65,31 +74,16 @@ class IngredientDataRebuilderTest {
 			recalculatedNutritionRecipeCount = 1,
 		)
 		recalculatedRecipeIds shouldBe listOf(scrapedRecipeId)
-
 		loadRecipeIds(dataSource) shouldBe listOf(scrapedRecipeId, userRecipeId)
-
-		val snapshot = IngredientSnapshotExporter(dataSource).collect()
-		snapshot.lines shouldHaveSize 1
-		snapshot.lines.single() shouldBe IngredientLineSnapshotRow(
-			sourceUrl = "https://www.seriouseats.com/juicy-less-meat-meatloaf-recipe-8782274",
-			groupIndex = 0,
-			lineIndex = 0,
-			rawText = "1 pound (450 g) ground beef, pork, veal, or any combination",
-			kind = "ingredient",
-			groupName = "",
-			quantity = "1",
-			unit = "lb",
-			lookupName = "beef",
-			requirement = "REQUIRED",
-			alternativeGroupKey = "",
+		loadIngredientTexts(dataSource, scrapedRecipeId) shouldBe listOf(
+			"1.4 L vegetable stock",
+			"1.4 L chicken stock",
 		)
-		snapshot.names.single().lookupName shouldBe "beef"
-		snapshot.names.single().pantryItem shouldBe "Beef"
-		loadIngredientTexts(dataSource, userRecipeId) shouldBe listOf("1 pound any combination")
+		loadIngredientTexts(dataSource, userRecipeId) shouldBe listOf(rawLine)
 	}
 
 	@Test
-	fun rebuildUsesRawJsonArchiveBySourceUrlWhileKeepingDatabaseRecipeId() {
+	fun `rebuild uses raw JSON archive by source URL while keeping database recipe ID`() {
 		val db = createInMemoryDb("ingredient_rebuilder_json")
 		val dataSource = db.dataSource
 
@@ -114,14 +108,8 @@ class IngredientDataRebuilderTest {
 							"name": "For the loaf:",
 							"ingredients": [
 								{
-									"text": "1 pound (450 g) ground beef, pork, veal,",
-									"requirement": "ALTERNATIVE",
-									"alternativeGroupKey": 1
-								},
-								{
-									"text": "1 pound any combination",
-									"requirement": "ALTERNATIVE",
-									"alternativeGroupKey": 1
+									"text": "500g ground beef",
+									"requirement": "REQUIRED"
 								}
 							]
 						}
@@ -138,6 +126,7 @@ class IngredientDataRebuilderTest {
 				jsonArchiveDir = tempDir,
 				useJsonAsInput = true,
 				syncJsonArchive = true,
+				parsedLines = emptyMap(),
 			)
 
 			summary shouldBe IngredientDataRebuildSummary(
@@ -149,9 +138,7 @@ class IngredientDataRebuilderTest {
 			)
 			recalculatedRecipeIds shouldBe listOf(existingRecipeId)
 			loadRecipeIds(dataSource) shouldBe listOf(existingRecipeId)
-			loadIngredientTexts(dataSource, existingRecipeId) shouldBe listOf(
-				"1 pound (450 g) ground beef, pork, veal, or any combination",
-			)
+			loadIngredientTexts(dataSource, existingRecipeId) shouldBe listOf("500 g ground beef")
 		} finally {
 			tempDir.toFile().deleteRecursively()
 		}

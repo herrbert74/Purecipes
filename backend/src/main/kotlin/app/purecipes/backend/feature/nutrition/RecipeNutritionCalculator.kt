@@ -38,10 +38,10 @@ class RecipeNutritionCalculator(
 				.resolveSingleLine(ingredient.rawText, parsedLines)
 				?.kind
 				.orEmpty()
-			val effectiveKind = overrideKind.ifBlank { cachedKind }
-			val isCountableLine = when (effectiveKind) {
-				"heading", "note", "equipment" -> false
-				"ingredient" -> true
+			val isCountableLine = when {
+				overrideKind in setOf("heading", "note", "equipment") -> false
+				overrideKind == "ingredient" -> true
+				cachedKind in setOf("heading", "note", "equipment") -> false
 				else -> !IngredientVocabulary.isIgnorableIngredientLine(result.parsed.rawText)
 			}
 			result.countsTowardTotals &&
@@ -155,14 +155,15 @@ class RecipeNutritionCalculator(
 
 			normalizedName.isBlank() -> IngredientLineParser.parse(rawText)
 			else -> {
-				val quantity = cached.quantity.toBigDecimalOrNull()
-				val unit = cached.unit.ifBlank { null }
+				val legacy = IngredientLineParser.parse(rawText)
+				val quantity = legacy.quantity ?: cached.quantity.toBigDecimalOrNull()
+				val unit = legacy.unit ?: cached.unit.ifBlank { null }
 				ParsedIngredientLine(
 					rawText = rawText,
 					quantity = quantity,
 					unit = unit,
 					parsedName = normalizedName,
-					isMeasurable = quantity != null && unit != null,
+					isMeasurable = legacy.isMeasurable || (quantity != null && unit != null),
 				)
 			}
 		}
