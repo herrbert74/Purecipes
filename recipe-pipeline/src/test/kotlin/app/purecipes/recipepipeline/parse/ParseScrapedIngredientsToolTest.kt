@@ -127,4 +127,54 @@ class ParseScrapedIngredientsToolTest {
 		invokedSentences shouldBe emptyList()
 		ParsedIngredientLinesLoader.loadParsedLines(outputPath).size shouldBe 2
 	}
+
+	@Test
+	fun `prefers non-singular total amount and scales singular container sizes`() {
+		val sampleJson = """
+			{
+			  "parser": "ingredient-parser-nlp",
+			  "version": "2.10.0",
+			  "results": [
+			    {
+			      "sentence": "⅓ 14-oz. package soft, medium, or firm tofu (about 4½ oz.), drained, diced",
+			      "names": [
+			        {"text": "soft tofu", "confidence": 0.937},
+			        {"text": "medium tofu", "confidence": 0.8349},
+			        {"text": "firm tofu", "confidence": 0.9218}
+			      ],
+			      "amounts": [
+			        {"composite": false, "text": "⅓ packages", "quantity": "1/3", "unit": "packages", "singular": false, "approximate": false},
+			        {"composite": false, "text": "14 oz", "quantity": "14", "unit": "oz", "singular": true, "approximate": false},
+			        {"composite": false, "text": "4½ oz", "quantity": "9/2", "unit": "oz", "singular": false, "approximate": true}
+			      ],
+			      "purpose": null,
+			      "comment": null
+			    },
+			    {
+			      "sentence": "2 (14-oz.) cans diced tomatoes",
+			      "names": [{"text": "diced tomatoes", "confidence": 0.99}],
+			      "amounts": [
+			        {"composite": false, "text": "2 cans", "quantity": "2", "unit": "cans", "singular": false, "approximate": false},
+			        {"composite": false, "text": "14 oz", "quantity": "14", "unit": "oz", "singular": true, "approximate": false}
+			      ],
+			      "purpose": null,
+			      "comment": null
+			    }
+			  ]
+			}
+		""".trimIndent()
+
+		val mapped = ParseScrapedIngredientsTool().mapBatchJsonOutput(sampleJson)
+
+		val tofu = mapped["⅓ 14-oz. package soft, medium, or firm tofu (about 4½ oz.), drained, diced"]!!
+		tofu shouldHaveSize 3
+		tofu.forEach { entry ->
+			entry.quantity shouldBe "4.5"
+			entry.unit shouldBe "oz"
+		}
+
+		val tomatoes = mapped["2 (14-oz.) cans diced tomatoes"]!!.single()
+		tomatoes.quantity shouldBe "28"
+		tomatoes.unit shouldBe "oz"
+	}
 }

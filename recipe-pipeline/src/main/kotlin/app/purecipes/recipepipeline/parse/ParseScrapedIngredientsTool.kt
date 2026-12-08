@@ -203,38 +203,76 @@ internal class ParseScrapedIngredientsTool(
 		}
 	}
 
+	private data class ParsedAmountCandidate(
+		val quantity: BigDecimal,
+		val unit: String,
+		val singular: Boolean,
+		val approximate: Boolean,
+	)
+
 	private fun extractPrimaryAmount(amounts: List<kotlinx.serialization.json.JsonElement>): Pair<String, String> {
 		val flattened = amounts.flatMap(::flattenAmount)
 		if (flattened.isEmpty()) {
 			return "" to ""
 		}
-		val preferred = flattened.firstOrNull { (_, unit) -> unit in PREFERRED_MEASURE_UNITS }
-			?: flattened.firstOrNull { (qty, unit) -> qty.isNotBlank() && unit.isNotBlank() }
-			?: flattened.first()
-		val resolvedUnit = preferred.second.ifBlank {
-			if (preferred.first.isNotBlank()) "piece" else ""
+		val nonSingularPreferred = flattened.firstOrNull {
+			!it.singular && !it.approximate && it.unit in PREFERRED_MEASURE_UNITS
+		} ?: flattened.firstOrNull {
+			!it.singular && it.unit in PREFERRED_MEASURE_UNITS
 		}
-		return preferred.first to resolvedUnit
+		val resolved = if (nonSingularPreferred != null) {
+			nonSingularPreferred.quantity to nonSingularPreferred.unit
+		} else {
+			resolveSingularOrFallbackAmount(flattened)
+		}
+		val resolvedUnit = resolved.second.ifBlank { "piece" }
+		return resolved.first.stripTrailingZeros().toPlainString() to resolvedUnit
 	}
 
-	private fun flattenAmount(element: kotlinx.serialization.json.JsonElement): List<Pair<String, String>> {
+	private fun resolveSingularOrFallbackAmount(flattened: List<ParsedAmountCandidate>): Pair<BigDecimal, String> {
+		val singularIndex = flattened.indexOfFirst { it.singular && it.unit in PREFERRED_MEASURE_UNITS }
+		if (singularIndex >= 0) {
+			val singular = flattened[singularIndex]
+			val multiplier = flattened
+				.take(singularIndex)
+				.lastOrNull { !it.singular && it.unit !in PREFERRED_MEASURE_UNITS }
+			val totalQuantity = if (multiplier != null) {
+				multiplier.quantity.multiply(singular.quantity).setScale(QUANTITY_SCALE, RoundingMode.HALF_UP)
+			} else {
+				singular.quantity
+			}
+			return totalQuantity to singular.unit
+		}
+		val fallback = flattened.firstOrNull { !it.singular && it.unit.isNotBlank() }
+			?: flattened.firstOrNull { it.unit.isNotBlank() }
+			?: flattened.first()
+		return fallback.quantity to fallback.unit
+	}
+
+	private fun flattenAmount(element: kotlinx.serialization.json.JsonElement): List<ParsedAmountCandidate> {
 		val obj = element.jsonObject
 		val isComposite = obj["composite"]?.jsonPrimitive?.contentOrNull == "true"
-		if (isComposite) {
-			return obj["amounts"]?.jsonArray.orEmpty().flatMap(::flattenAmount)
-		}
-		val rawQty = obj["quantity"]?.jsonPrimitive?.contentOrNull.orEmpty().trim()
-		val normalizedQty = parseQuantityString(rawQty)
-		val rawUnit = obj["unit"]?.jsonPrimitive?.contentOrNull.orEmpty().trim()
-		val normalizedUnit = normalizeNlpUnit(rawUnit)
-		return if (normalizedQty.isNotBlank()) {
-			listOf(normalizedQty to normalizedUnit)
+		return if (isComposite) {
+			obj["amounts"]?.jsonArray.orEmpty().flatMap(::flattenAmount)
 		} else {
-			emptyList()
+			val rawQty = obj["quantity"]?.jsonPrimitive?.contentOrNull.orEmpty().trim()
+			val parsedQty = parseQuantityDecimal(rawQty)
+			if (parsedQty == null) {
+				emptyList()
+			} else {
+				listOf(
+					ParsedAmountCandidate(
+						quantity = parsedQty,
+						unit = normalizeNlpUnit(obj["unit"]?.jsonPrimitive?.contentOrNull.orEmpty().trim()),
+						singular = obj["singular"]?.jsonPrimitive?.contentOrNull == "true",
+						approximate = obj["approximate"]?.jsonPrimitive?.contentOrNull == "true",
+					),
+				)
+			}
 		}
 	}
 
-	private fun parseQuantityString(raw: String): String {
+	private fun parseQuantityDecimal(raw: String): BigDecimal? {
 		val direct = raw.toBigDecimalOrNull()
 		val slashIndex = raw.indexOf('/')
 		val fraction = if (direct == null && slashIndex > 0) {
@@ -248,8 +286,7 @@ internal class ParseScrapedIngredientsTool(
 		} else {
 			null
 		}
-		val resolved = direct ?: fraction
-		return resolved?.stripTrailingZeros()?.toPlainString().orEmpty()
+		return direct ?: fraction
 	}
 
 	private fun normalizeNlpUnit(rawUnit: String): String {
