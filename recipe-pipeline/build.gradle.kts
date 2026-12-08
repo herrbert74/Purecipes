@@ -10,7 +10,7 @@ kotlin {
 }
 
 dependencies {
-	implementation(project(":backend"))
+	implementation(project(":backend-core"))
 	implementation(project(":shared:domain"))
 
 	implementation(libs.hikariCp)

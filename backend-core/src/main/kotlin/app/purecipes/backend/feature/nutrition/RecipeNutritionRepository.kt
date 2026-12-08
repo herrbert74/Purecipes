@@ -1,6 +1,5 @@
 package app.purecipes.backend.feature.nutrition
 
-import app.purecipes.backend.feature.recipe.getNullableString
 import java.math.BigDecimal
 import java.sql.Connection
 import javax.sql.DataSource
@@ -377,7 +376,7 @@ private fun Connection.readRecipeYields(recipeId: Int): String? =
 		statement.setInt(1, recipeId)
 		statement.executeQuery().use { resultSet ->
 			if (resultSet.next()) {
-				resultSet.getNullableString("yields")
+				resultSet.getString("yields")?.trim()?.takeIf { it.isNotEmpty() }
 			} else {
 				null
 			}

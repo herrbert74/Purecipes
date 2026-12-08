@@ -1,7 +1,7 @@
 #!/usr/bin/env kotlin
 
 @file:DependsOn("org.postgresql:postgresql:42.7.15")
-@file:Import("../ScrapedAppliances.kt")
+@file:Import("../../backend-core/src/main/kotlin/ScrapedAppliances.kt")
 
 import java.sql.Connection
 import java.sql.DriverManager

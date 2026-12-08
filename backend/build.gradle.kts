@@ -78,8 +78,6 @@ val toolsSourceSet = sourceSets.create("tools") {
 
 sourceSets {
 	main {
-		kotlin.srcDir(rootProject.file("scripts/scraping"))
-		kotlin.exclude("**/*.kts")
 		resources.srcDir(generatedBackendResourcesDir)
 	}
 }
@@ -103,6 +101,7 @@ kotlin {
 }
 
 dependencies {
+	implementation(project(":backend-core"))
 	implementation(project(":shared:domain"))
 
 	implementation(libs.hikariCp)

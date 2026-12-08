@@ -30,7 +30,7 @@ For selective Android UI tests (tags, PR labels, local `-PuiTestTags`), also fol
 
 For Compose preview screenshot tests (component and Play Store suites), also follow [`.agents/instructions/screenshot-testing.md`](.agents/instructions/screenshot-testing.md).
 
-For scraping, PostgreSQL maintenance, and deleting imported recipes by site, also follow [`scripts/scraping/AGENTS.md`](scripts/scraping/AGENTS.md) (including local `psql` via `sudo -u postgres`).
+For scraping, ingredient parsing, PostgreSQL maintenance, and deleting imported recipes by site, also follow [`recipe-pipeline/README.md`](recipe-pipeline/README.md) (including local `psql` via `sudo -u postgres`).
 
 ---
 

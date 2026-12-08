@@ -1,6 +1,6 @@
 package app.purecipes.backend.db
 
-internal const val APP_USERS_TABLE_SQL = """
+const val APP_USERS_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS app_users (
 		id BIGSERIAL PRIMARY KEY,
 		provider VARCHAR(32) NOT NULL,
@@ -17,11 +17,11 @@ internal const val APP_USERS_TABLE_SQL = """
 	)
 """
 
-internal const val APP_USERS_ADD_IS_PREMIUM_SQL = """
+const val APP_USERS_ADD_IS_PREMIUM_SQL = """
 	ALTER TABLE app_users ADD COLUMN IF NOT EXISTS is_premium BOOLEAN NOT NULL DEFAULT FALSE
 """
 
-internal const val AUTH_SESSIONS_TABLE_SQL = """
+const val AUTH_SESSIONS_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS auth_sessions (
 		id BIGSERIAL PRIMARY KEY,
 		user_id BIGINT NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
@@ -32,7 +32,7 @@ internal const val AUTH_SESSIONS_TABLE_SQL = """
 	)
 """
 
-internal const val FAVORITES_TABLE_SQL = """
+const val FAVORITES_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS favorites (
 		user_id BIGINT NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
 		recipe_id INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
@@ -41,7 +41,7 @@ internal const val FAVORITES_TABLE_SQL = """
 	)
 """
 
-internal const val MEASUREMENT_PREFERENCES_TABLE_SQL = """
+const val MEASUREMENT_PREFERENCES_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS measurement_preferences (
 		user_id BIGINT PRIMARY KEY REFERENCES app_users(id) ON DELETE CASCADE,
 		preferred_system VARCHAR(32) NOT NULL,
@@ -51,19 +51,19 @@ internal const val MEASUREMENT_PREFERENCES_TABLE_SQL = """
 	)
 """
 
-internal const val MEASUREMENT_PREFERENCES_ADD_PREFERRED_SYSTEM_SQL = """
+const val MEASUREMENT_PREFERENCES_ADD_PREFERRED_SYSTEM_SQL = """
 	ALTER TABLE measurement_preferences ADD COLUMN IF NOT EXISTS preferred_system VARCHAR(32)
 """
 
-internal const val MEASUREMENT_PREFERENCES_ADD_FORMAT_HANDLING_SQL = """
+const val MEASUREMENT_PREFERENCES_ADD_FORMAT_HANDLING_SQL = """
 	ALTER TABLE measurement_preferences ADD COLUMN IF NOT EXISTS format_handling VARCHAR(32)
 """
 
-internal const val MEASUREMENT_PREFERENCES_ADD_DETECTED_COUNTRY_CODE_SQL = """
+const val MEASUREMENT_PREFERENCES_ADD_DETECTED_COUNTRY_CODE_SQL = """
 	ALTER TABLE measurement_preferences ADD COLUMN IF NOT EXISTS detected_country_code VARCHAR(8)
 """
 
-internal const val MEASUREMENT_PREFERENCE_SEEN_RECIPES_TABLE_SQL = """
+const val MEASUREMENT_PREFERENCE_SEEN_RECIPES_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS measurement_preference_seen_recipes (
 		user_id BIGINT NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
 		recipe_id INTEGER NOT NULL,
@@ -71,7 +71,7 @@ internal const val MEASUREMENT_PREFERENCE_SEEN_RECIPES_TABLE_SQL = """
 	)
 """
 
-internal const val RECIPES_TABLE_SQL = """
+const val RECIPES_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS recipes (
 		id SERIAL PRIMARY KEY,
 		title VARCHAR(255) NOT NULL,
@@ -101,75 +101,75 @@ internal const val RECIPES_TABLE_SQL = """
 	)
 """
 
-internal const val RECIPES_ADD_DESCRIPTION_SQL = """
+const val RECIPES_ADD_DESCRIPTION_SQL = """
 	ALTER TABLE recipes ADD COLUMN IF NOT EXISTS description TEXT
 """
 
-internal const val RECIPES_ADD_CREATED_BY_USER_ID_SQL = """
+const val RECIPES_ADD_CREATED_BY_USER_ID_SQL = """
 	ALTER TABLE recipes ADD COLUMN IF NOT EXISTS created_by_user_id BIGINT REFERENCES app_users(id) ON DELETE SET NULL
 """
 
-internal const val RECIPES_ADD_IS_PRIVATE_SQL = """
+const val RECIPES_ADD_IS_PRIVATE_SQL = """
 	ALTER TABLE recipes ADD COLUMN IF NOT EXISTS is_private BOOLEAN NOT NULL DEFAULT FALSE
 """
 
-internal const val RECIPES_ADD_MEASUREMENT_SYSTEM_SQL = """
+const val RECIPES_ADD_MEASUREMENT_SYSTEM_SQL = """
 	ALTER TABLE recipes ADD COLUMN IF NOT EXISTS measurement_system VARCHAR(32)
 """
 
-internal const val RECIPES_ADD_PREP_TIME_SQL = """
+const val RECIPES_ADD_PREP_TIME_SQL = """
 	ALTER TABLE recipes ADD COLUMN IF NOT EXISTS prep_time INTEGER
 """
 
-internal const val RECIPES_ADD_COOK_TIME_SQL = """
+const val RECIPES_ADD_COOK_TIME_SQL = """
 	ALTER TABLE recipes ADD COLUMN IF NOT EXISTS cook_time INTEGER
 """
 
-internal const val RECIPES_ADD_LANGUAGE_SQL = """
+const val RECIPES_ADD_LANGUAGE_SQL = """
 	ALTER TABLE recipes ADD COLUMN IF NOT EXISTS language VARCHAR(10) DEFAULT 'en'
 """
 
-internal const val RECIPES_ADD_SOURCE_URL_SQL = """
+const val RECIPES_ADD_SOURCE_URL_SQL = """
 	ALTER TABLE recipes ADD COLUMN IF NOT EXISTS source_url TEXT UNIQUE
 """
 
-internal const val RECIPES_ADD_SCRAPED_AT_SQL = """
+const val RECIPES_ADD_SCRAPED_AT_SQL = """
 	ALTER TABLE recipes ADD COLUMN IF NOT EXISTS scraped_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 """
 
-internal const val RECIPES_ADD_MEAL_TYPE_SQL = """
+const val RECIPES_ADD_MEAL_TYPE_SQL = """
 	ALTER TABLE recipes ADD COLUMN IF NOT EXISTS meal_type TEXT
 """
 
-internal const val RECIPES_ADD_DIFFICULTY_SQL = """
+const val RECIPES_ADD_DIFFICULTY_SQL = """
 	ALTER TABLE recipes ADD COLUMN IF NOT EXISTS difficulty VARCHAR(20)
 """
 
-internal const val RECIPES_ADD_COOKING_METHOD_SQL = """
+const val RECIPES_ADD_COOKING_METHOD_SQL = """
 	ALTER TABLE recipes ADD COLUMN IF NOT EXISTS cooking_method VARCHAR(50)
 """
 
-internal const val RECIPES_ADD_CALORIE_RANGE_SQL = """
+const val RECIPES_ADD_CALORIE_RANGE_SQL = """
 	ALTER TABLE recipes ADD COLUMN IF NOT EXISTS calorie_range VARCHAR(20)
 """
 
-internal const val RECIPES_ADD_DIETARY_PREFERENCES_SQL = """
+const val RECIPES_ADD_DIETARY_PREFERENCES_SQL = """
 	ALTER TABLE recipes ADD COLUMN IF NOT EXISTS dietary_preferences TEXT ARRAY
 """
 
-internal const val RECIPES_ADD_TAGS_SQL = """
+const val RECIPES_ADD_TAGS_SQL = """
 	ALTER TABLE recipes ADD COLUMN IF NOT EXISTS tags TEXT ARRAY
 """
 
-internal const val RECIPES_ADD_CATALOG_RANK_SQL = """
+const val RECIPES_ADD_CATALOG_RANK_SQL = """
 	ALTER TABLE recipes ADD COLUMN IF NOT EXISTS catalog_rank INTEGER
 """
 
-internal const val RECIPES_ADD_APPLIANCES_SQL = """
+const val RECIPES_ADD_APPLIANCES_SQL = """
 	ALTER TABLE recipes ADD COLUMN IF NOT EXISTS appliances TEXT ARRAY
 """
 
-internal const val INGREDIENT_GROUPS_TABLE_SQL = """
+const val INGREDIENT_GROUPS_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS ingredient_groups (
 		id SERIAL PRIMARY KEY,
 		recipe_id INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
@@ -178,7 +178,7 @@ internal const val INGREDIENT_GROUPS_TABLE_SQL = """
 	)
 """
 
-internal const val INGREDIENTS_TABLE_SQL = """
+const val INGREDIENTS_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS ingredients (
 		id SERIAL PRIMARY KEY,
 		ingredient_group_id INTEGER NOT NULL REFERENCES ingredient_groups(id) ON DELETE CASCADE,
@@ -189,15 +189,15 @@ internal const val INGREDIENTS_TABLE_SQL = """
 	)
 """
 
-internal const val INGREDIENTS_ADD_REQUIREMENT_SQL = """
+const val INGREDIENTS_ADD_REQUIREMENT_SQL = """
 	ALTER TABLE ingredients ADD COLUMN IF NOT EXISTS requirement VARCHAR(20) NOT NULL DEFAULT 'REQUIRED'
 """
 
-internal const val INGREDIENTS_ADD_ALTERNATIVE_GROUP_KEY_SQL = """
+const val INGREDIENTS_ADD_ALTERNATIVE_GROUP_KEY_SQL = """
 	ALTER TABLE ingredients ADD COLUMN IF NOT EXISTS alternative_group_key INTEGER
 """
 
-internal const val INSTRUCTION_STEPS_TABLE_SQL = """
+const val INSTRUCTION_STEPS_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS instruction_steps (
 		id SERIAL PRIMARY KEY,
 		recipe_id INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
@@ -206,27 +206,27 @@ internal const val INSTRUCTION_STEPS_TABLE_SQL = """
 	)
 """
 
-internal const val INGREDIENT_GROUPS_RECIPE_INDEX_SQL = """
+const val INGREDIENT_GROUPS_RECIPE_INDEX_SQL = """
 	CREATE INDEX IF NOT EXISTS idx_ingredient_groups_recipe_id
 	ON ingredient_groups (recipe_id)
 """
 
-internal const val INGREDIENTS_GROUP_INDEX_SQL = """
+const val INGREDIENTS_GROUP_INDEX_SQL = """
 	CREATE INDEX IF NOT EXISTS idx_ingredients_ingredient_group_id
 	ON ingredients (ingredient_group_id)
 """
 
-internal const val INSTRUCTION_STEPS_RECIPE_INDEX_SQL = """
+const val INSTRUCTION_STEPS_RECIPE_INDEX_SQL = """
 	CREATE INDEX IF NOT EXISTS idx_instruction_steps_recipe_id
 	ON instruction_steps (recipe_id)
 """
 
-internal const val FAVORITES_USER_CREATED_AT_INDEX_SQL = """
+const val FAVORITES_USER_CREATED_AT_INDEX_SQL = """
 	CREATE INDEX IF NOT EXISTS idx_favorites_user_created_at
 	ON favorites (user_id, created_at DESC)
 """
 
-internal const val COOKBOOKS_TABLE_SQL = """
+const val COOKBOOKS_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS cookbooks (
 		id SERIAL PRIMARY KEY,
 		user_id BIGINT NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
@@ -236,12 +236,12 @@ internal const val COOKBOOKS_TABLE_SQL = """
 	)
 """
 
-internal const val COOKBOOKS_USER_CREATED_AT_INDEX_SQL = """
+const val COOKBOOKS_USER_CREATED_AT_INDEX_SQL = """
 	CREATE INDEX IF NOT EXISTS idx_cookbooks_user_created_at
 	ON cookbooks (user_id, created_at DESC)
 """
 
-internal const val COOKBOOK_RECIPES_TABLE_SQL = """
+const val COOKBOOK_RECIPES_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS cookbook_recipes (
 		cookbook_id INTEGER NOT NULL REFERENCES cookbooks(id) ON DELETE CASCADE,
 		recipe_id INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
@@ -250,12 +250,12 @@ internal const val COOKBOOK_RECIPES_TABLE_SQL = """
 	)
 """
 
-internal const val COOKBOOK_RECIPES_RECIPE_INDEX_SQL = """
+const val COOKBOOK_RECIPES_RECIPE_INDEX_SQL = """
 	CREATE INDEX IF NOT EXISTS idx_cookbook_recipes_recipe
 	ON cookbook_recipes (recipe_id)
 """
 
-internal const val COOKBOOK_SHARES_TABLE_SQL = """
+const val COOKBOOK_SHARES_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS cookbook_shares (
 		token TEXT PRIMARY KEY,
 		cookbook_id INTEGER NOT NULL REFERENCES cookbooks(id) ON DELETE CASCADE,
@@ -264,12 +264,12 @@ internal const val COOKBOOK_SHARES_TABLE_SQL = """
 	)
 """
 
-internal const val COOKBOOK_SHARES_COOKBOOK_INDEX_SQL = """
+const val COOKBOOK_SHARES_COOKBOOK_INDEX_SQL = """
 	CREATE INDEX IF NOT EXISTS idx_cookbook_shares_cookbook
 	ON cookbook_shares (cookbook_id)
 """
 
-internal const val COOKBOOK_SHARE_IMPORTS_TABLE_SQL = """
+const val COOKBOOK_SHARE_IMPORTS_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS cookbook_share_imports (
 		user_id BIGINT NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
 		share_token TEXT NOT NULL REFERENCES cookbook_shares(token) ON DELETE CASCADE,
@@ -279,7 +279,7 @@ internal const val COOKBOOK_SHARE_IMPORTS_TABLE_SQL = """
 	)
 """
 
-internal const val FEATURE_REQUESTS_TABLE_SQL = """
+const val FEATURE_REQUESTS_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS feature_requests (
 		id SERIAL PRIMARY KEY,
 		created_by_user_id BIGINT REFERENCES app_users(id) ON DELETE SET NULL,
@@ -291,12 +291,12 @@ internal const val FEATURE_REQUESTS_TABLE_SQL = """
 	)
 """
 
-internal const val FEATURE_REQUESTS_STATUS_CREATED_AT_INDEX_SQL = """
+const val FEATURE_REQUESTS_STATUS_CREATED_AT_INDEX_SQL = """
 	CREATE INDEX IF NOT EXISTS idx_feature_requests_status_created_at
 	ON feature_requests (status, created_at DESC)
 """
 
-internal const val FEATURE_REQUEST_VOTES_TABLE_SQL = """
+const val FEATURE_REQUEST_VOTES_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS feature_request_votes (
 		user_id BIGINT NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
 		request_id INTEGER NOT NULL REFERENCES feature_requests(id) ON DELETE CASCADE,
@@ -305,12 +305,12 @@ internal const val FEATURE_REQUEST_VOTES_TABLE_SQL = """
 	)
 """
 
-internal const val FEATURE_REQUEST_VOTES_REQUEST_INDEX_SQL = """
+const val FEATURE_REQUEST_VOTES_REQUEST_INDEX_SQL = """
 	CREATE INDEX IF NOT EXISTS idx_feature_request_votes_request
 	ON feature_request_votes (request_id)
 """
 
-internal const val FEATURE_REQUEST_COMMENTS_TABLE_SQL = """
+const val FEATURE_REQUEST_COMMENTS_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS feature_request_comments (
 		id SERIAL PRIMARY KEY,
 		request_id INTEGER NOT NULL REFERENCES feature_requests(id) ON DELETE CASCADE,
@@ -321,12 +321,12 @@ internal const val FEATURE_REQUEST_COMMENTS_TABLE_SQL = """
 	)
 """
 
-internal const val FEATURE_REQUEST_COMMENTS_REQUEST_INDEX_SQL = """
+const val FEATURE_REQUEST_COMMENTS_REQUEST_INDEX_SQL = """
 	CREATE INDEX IF NOT EXISTS idx_feature_request_comments_request
 	ON feature_request_comments (request_id, created_at)
 """
 
-internal const val NUTRITION_FOODS_TABLE_SQL = """
+const val NUTRITION_FOODS_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS nutrition_foods (
 		id SERIAL PRIMARY KEY,
 		source_name VARCHAR(32) NOT NULL,
@@ -346,12 +346,12 @@ internal const val NUTRITION_FOODS_TABLE_SQL = """
 	)
 """
 
-internal const val NUTRITION_FOODS_NORMALIZED_NAME_INDEX_SQL = """
+const val NUTRITION_FOODS_NORMALIZED_NAME_INDEX_SQL = """
 	CREATE INDEX IF NOT EXISTS idx_nutrition_foods_normalized_name
 	ON nutrition_foods (normalized_name)
 """
 
-internal const val NUTRITION_FOODS_SEED_CUSTOM_SQL = """
+const val NUTRITION_FOODS_SEED_CUSTOM_SQL = """
 	INSERT INTO nutrition_foods (
 		source_name,
 		source_id,
@@ -547,7 +547,7 @@ internal const val NUTRITION_FOODS_SEED_CUSTOM_SQL = """
 	)
 """
 
-internal const val NUTRITION_FOOD_ALIASES_TABLE_SQL = """
+const val NUTRITION_FOOD_ALIASES_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS nutrition_food_aliases (
 		id SERIAL PRIMARY KEY,
 		food_id INTEGER NOT NULL REFERENCES nutrition_foods(id) ON DELETE CASCADE,
@@ -557,7 +557,7 @@ internal const val NUTRITION_FOOD_ALIASES_TABLE_SQL = """
 	)
 """
 
-internal const val NUTRITION_FOOD_MEASURES_TABLE_SQL = """
+const val NUTRITION_FOOD_MEASURES_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS nutrition_food_measures (
 		id SERIAL PRIMARY KEY,
 		food_id INTEGER NOT NULL REFERENCES nutrition_foods(id) ON DELETE CASCADE,
@@ -567,7 +567,7 @@ internal const val NUTRITION_FOOD_MEASURES_TABLE_SQL = """
 	)
 """
 
-internal const val INGREDIENT_MEASUREMENTS_TABLE_SQL = """
+const val INGREDIENT_MEASUREMENTS_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS ingredient_measurements (
 		ingredient_id INTEGER PRIMARY KEY REFERENCES ingredients(id) ON DELETE CASCADE,
 		raw_text TEXT NOT NULL,
@@ -578,7 +578,7 @@ internal const val INGREDIENT_MEASUREMENTS_TABLE_SQL = """
 	)
 """
 
-internal const val NUTRITION_TABLE_SQL = """
+const val NUTRITION_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS nutrition (
 		id SERIAL PRIMARY KEY,
 		recipe_id INTEGER UNIQUE REFERENCES recipes(id) ON DELETE CASCADE,
@@ -592,39 +592,39 @@ internal const val NUTRITION_TABLE_SQL = """
 	)
 """
 
-internal const val NUTRITION_ADD_MATCHED_INGREDIENT_COUNT_SQL = """
+const val NUTRITION_ADD_MATCHED_INGREDIENT_COUNT_SQL = """
 	ALTER TABLE nutrition ADD COLUMN IF NOT EXISTS matched_ingredient_count INTEGER
 """
 
-internal const val NUTRITION_ADD_TOTAL_INGREDIENT_COUNT_SQL = """
+const val NUTRITION_ADD_TOTAL_INGREDIENT_COUNT_SQL = """
 	ALTER TABLE nutrition ADD COLUMN IF NOT EXISTS total_ingredient_count INTEGER
 """
 
-internal const val NUTRITION_ADD_CALCULATION_SOURCE_SQL = """
+const val NUTRITION_ADD_CALCULATION_SOURCE_SQL = """
 	ALTER TABLE nutrition ADD COLUMN IF NOT EXISTS calculation_source VARCHAR(32)
 """
 
-internal const val NUTRITION_ADD_CONFIDENCE_SQL = """
+const val NUTRITION_ADD_CONFIDENCE_SQL = """
 	ALTER TABLE nutrition ADD COLUMN IF NOT EXISTS confidence VARCHAR(32)
 """
 
-internal const val NUTRITION_ADD_IS_COMPLETE_SQL = """
+const val NUTRITION_ADD_IS_COMPLETE_SQL = """
 	ALTER TABLE nutrition ADD COLUMN IF NOT EXISTS is_complete BOOLEAN
 """
 
-internal const val NUTRITION_ADD_UPDATED_AT_SQL = """
+const val NUTRITION_ADD_UPDATED_AT_SQL = """
 	ALTER TABLE nutrition ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 """
 
-internal const val NUTRITION_ADD_TOTAL_WEIGHT_GRAMS_SQL = """
+const val NUTRITION_ADD_TOTAL_WEIGHT_GRAMS_SQL = """
 	ALTER TABLE nutrition ADD COLUMN IF NOT EXISTS total_weight_grams DECIMAL(12,4)
 """
 
-internal const val NUTRITION_ADD_SERVING_COUNT_SQL = """
+const val NUTRITION_ADD_SERVING_COUNT_SQL = """
 	ALTER TABLE nutrition ADD COLUMN IF NOT EXISTS serving_count DECIMAL(8,2)
 """
 
-internal const val INGREDIENT_NUTRITION_CONTRIBUTIONS_TABLE_SQL = """
+const val INGREDIENT_NUTRITION_CONTRIBUTIONS_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS ingredient_nutrition_contributions (
 		ingredient_id INTEGER PRIMARY KEY REFERENCES ingredients(id) ON DELETE CASCADE,
 		grams_resolved DECIMAL(12,4),
@@ -648,11 +648,11 @@ internal const val INGREDIENT_NUTRITION_CONTRIBUTIONS_TABLE_SQL = """
 	)
 """
 
-internal const val INGREDIENT_NUTRITION_CONTRIBUTIONS_ADD_GRAMS_SOURCE_SQL = """
+const val INGREDIENT_NUTRITION_CONTRIBUTIONS_ADD_GRAMS_SOURCE_SQL = """
 	ALTER TABLE ingredient_nutrition_contributions ADD COLUMN IF NOT EXISTS grams_source VARCHAR(32)
 """
 
-internal const val INGREDIENT_NUTRITION_MATCHES_TABLE_SQL = """
+const val INGREDIENT_NUTRITION_MATCHES_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS ingredient_nutrition_matches (
 		id SERIAL PRIMARY KEY,
 		ingredient_id INTEGER NOT NULL UNIQUE REFERENCES ingredients(id) ON DELETE CASCADE,
@@ -667,7 +667,7 @@ internal const val INGREDIENT_NUTRITION_MATCHES_TABLE_SQL = """
 	)
 """
 
-internal const val SEARCH_FILTERS_TABLE_SQL = """
+const val SEARCH_FILTERS_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS search_filters (
 		user_id BIGINT PRIMARY KEY REFERENCES app_users(id) ON DELETE CASCADE,
 		filters_json TEXT NOT NULL,
@@ -675,7 +675,7 @@ internal const val SEARCH_FILTERS_TABLE_SQL = """
 	)
 """
 
-internal const val USER_PANTRY_TABLE_SQL = """
+const val USER_PANTRY_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS user_pantry (
 		user_id BIGINT NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
 		ingredient TEXT NOT NULL,
@@ -683,7 +683,7 @@ internal const val USER_PANTRY_TABLE_SQL = """
 	)
 """
 
-internal const val USER_EXCLUDED_INGREDIENTS_TABLE_SQL = """
+const val USER_EXCLUDED_INGREDIENTS_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS user_excluded_ingredients (
 		user_id BIGINT NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
 		ingredient TEXT NOT NULL,
@@ -691,7 +691,7 @@ internal const val USER_EXCLUDED_INGREDIENTS_TABLE_SQL = """
 	)
 """
 
-internal const val HOME_COLLECTIONS_TABLE_SQL = """
+const val HOME_COLLECTIONS_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS home_collections (
 		id SERIAL PRIMARY KEY,
 		slug VARCHAR(64) NOT NULL UNIQUE,
@@ -706,12 +706,12 @@ internal const val HOME_COLLECTIONS_TABLE_SQL = """
 	)
 """
 
-internal const val HOME_COLLECTIONS_POSITION_INDEX_SQL = """
+const val HOME_COLLECTIONS_POSITION_INDEX_SQL = """
 	CREATE INDEX IF NOT EXISTS idx_home_collections_position
 	ON home_collections (enabled, position, id)
 """
 
-internal const val HOME_COLLECTION_RECIPES_TABLE_SQL = """
+const val HOME_COLLECTION_RECIPES_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS home_collection_recipes (
 		collection_id INTEGER NOT NULL REFERENCES home_collections(id) ON DELETE CASCADE,
 		recipe_id INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
@@ -720,12 +720,12 @@ internal const val HOME_COLLECTION_RECIPES_TABLE_SQL = """
 	)
 """
 
-internal const val HOME_COLLECTION_RECIPES_ORDER_INDEX_SQL = """
+const val HOME_COLLECTION_RECIPES_ORDER_INDEX_SQL = """
 	CREATE INDEX IF NOT EXISTS idx_home_collection_recipes_order
 	ON home_collection_recipes (collection_id, position, recipe_id)
 """
 
-internal const val RECIPE_ACTIVITY_TABLE_SQL = """
+const val RECIPE_ACTIVITY_TABLE_SQL = """
 	CREATE TABLE IF NOT EXISTS recipe_activity (
 		id BIGSERIAL PRIMARY KEY,
 		user_id BIGINT NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
@@ -735,7 +735,7 @@ internal const val RECIPE_ACTIVITY_TABLE_SQL = """
 	)
 """
 
-internal const val RECIPE_ACTIVITY_USER_CREATED_INDEX_SQL = """
+const val RECIPE_ACTIVITY_USER_CREATED_INDEX_SQL = """
 	CREATE INDEX IF NOT EXISTS idx_recipe_activity_user_created
 	ON recipe_activity (user_id, created_at)
 """
