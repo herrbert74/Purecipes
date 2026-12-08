@@ -314,6 +314,24 @@ private val quantifiedPlusAlternativeSplitRegex = Regex(
 	options = setOf(RegexOption.IGNORE_CASE),
 )
 
+private val simpleToServeAndSplitRegex = Regex(
+	pattern = """^([a-zA-Z]+(?:\s+[a-zA-Z]+){0,2})\s+and\s+([a-zA-Z]+(?:\s+[a-zA-Z]+){0,2})\s+to\s+serve$""",
+	options = setOf(RegexOption.IGNORE_CASE),
+)
+
+private fun splitSimpleToServeAndLine(line: String): List<String> {
+	val match = simpleToServeAndSplitRegex.matchEntire(line.trim()) ?: return listOf(line)
+	val left = match.groupValues[1].trim()
+	val right = match.groupValues[2].trim()
+	val leftIncomplete = isIncompleteAlternativeFoodName(left)
+	val rightIncomplete = isIncompleteAlternativeFoodName(right)
+	return if (!leftIncomplete && !rightIncomplete) {
+		listOf("$left, to serve", "$right, to serve")
+	} else {
+		listOf(line)
+	}
+}
+
 private fun splitQuantifiedPlusAlternativeLine(line: String): List<String> {
 	val match = quantifiedPlusAlternativeSplitRegex.find(line) ?: return listOf(line)
 	val left = line.substring(0, match.range.first).trim()
@@ -350,7 +368,9 @@ fun splitIngredientLine(raw: String): List<String> {
 			} else {
 				listOf(trimmedLine)
 			}
-			baseParts.flatMap(::splitQuantifiedPlusAlternativeLine)
+			baseParts
+				.flatMap(::splitQuantifiedPlusAlternativeLine)
+				.flatMap(::splitSimpleToServeAndLine)
 		}
 	}
 }
@@ -1199,6 +1219,7 @@ private val incompleteAlternativeTokens = setOf(
 	"boxes",
 	"broken",
 	"brown",
+	"brunoise",
 	"buttered",
 	"can",
 	"canned",
@@ -1223,6 +1244,7 @@ private val incompleteAlternativeTokens = setOf(
 	"dark",
 	"dash",
 	"dashes",
+	"dice",
 	"diced",
 	"distilled",
 	"dried",
@@ -1327,6 +1349,7 @@ private val incompleteAlternativeTokens = setOf(
 	"salted",
 	"serving",
 	"sharp",
+	"shop",
 	"shredded",
 	"sifted",
 	"similar",

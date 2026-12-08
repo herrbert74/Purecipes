@@ -2,7 +2,7 @@
 
 @file:Import("ScrapedIngredientLines.kt")
 
-// cache-bust: contextual-headings-v36
+// cache-bust: contextual-headings-v37
 
 data class IngredientTestCase(
 	val description: String,
@@ -589,6 +589,19 @@ val alternativeCases = listOf(
 			"6 ounces curly kale, stemmed and cut or torn into roughly 2-inch pieces",
 		),
 	),
+	AlternativeTestCase(
+		description = "keeps brunoise or small dice as a single ingredient line",
+		input = "6 large tomatoes, brunoise or small dice",
+		expected = listOf("6 large tomatoes, brunoise or small dice"),
+	),
+	AlternativeTestCase(
+		description = "does not split shop bought into a standalone alternative",
+		input = "250 g caramel sauce - homemade, shop bought or Dulce de Leche",
+		expected = listOf(
+			"250 g caramel sauce - homemade, shop bought",
+			"250 g Dulce de Leche",
+		),
+	),
 )
 
 val normalizeTextCases = listOf(
@@ -640,6 +653,14 @@ val normalizeTextCases = listOf(
 )
 
 val splitCases = listOf(
+	SplitTestCase(
+		description = "splits simple unquantified garnish and-pair to serve",
+		input = "Fresh coriander and poppadoms to serve",
+		expected = listOf(
+			"Fresh coriander, to serve",
+			"poppadoms, to serve",
+		),
+	),
 	SplitTestCase(
 		description = "splits concatenated ingredients after parenthetical note",
 		input = "2 to 4 thick slices ripe tomato (see note)2 oil-packed anchovy fillets",

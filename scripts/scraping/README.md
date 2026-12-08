@@ -6,6 +6,54 @@ Agent maintenance rules (schema sync, site patterns, validation) live in [`AGENT
 
 ---
 
+## End-to-end scraping workflow (cheat sheet)
+
+Run these phases **in order**. Ingredient matching and nutrition must finish before metadata enrichment (`enrichRecipes` derives `calorie_range` from the `nutrition` table), and local pinning must finish before syncing to production.
+
+1. **Scrape recipes into local PostgreSQL** (saves `{id}-{slug}.json` + inserts rows + calculates initial nutrition):
+   ```bash
+   kotlin scripts/scraping/recipe_site_scraper.main.kts <site> <output_dir> \
+     --mode web --urls-file <urls.txt> --max-urls 50
+   ```
+2. **Generate candidate matches for unmatched (and optionally token-guessed) ingredients** ([`backend/INGREDIENTS.md`](../../backend/INGREDIENTS.md)):
+   ```bash
+   ./gradlew suggestIngredientMatches -Psuggest.scope=unmatched
+   # Optional: also check lower-confidence token-guessed matches
+   ./gradlew suggestIngredientMatches -Psuggest.scope=tokens
+   ```
+   *(Uses the local `.use_v4/` model + pinned k-NN index from `names.tsv` to populate `backend/data/ingredients/suggestions.tsv`.)*
+3. **Review and pin `backend/data/ingredients/suggestions.tsv`** (manually or with an AI agent using [`.agents/skills/ingredient-matching/SKILL.md`](../../.agents/skills/ingredient-matching/SKILL.md)):
+   - Verify `pantry_item`, `fdc_source`, `fdc_id`, and `fdc_description`; set `status` and `match_source` to `pinned` on verified rows.
+   - Put single-recipe broken lines (headings, notes, equipment) in `backend/data/ingredients/line-overrides.tsv` instead of changing global parser rules.
+   - Promote accepted pins into `names.tsv`:
+     ```bash
+     ./gradlew suggestIngredientMatches -Psuggest.accept=true
+     ```
+4. **Recalculate nutrition, update local snapshots, and commit the private data repo:**
+   ```bash
+   # Only needed if you edited line-overrides.tsv:
+   ./gradlew rebuildIngredientData -Prebuild.onlyChangedLines=true
+
+   ./gradlew calculateRecipeNutrition -Pnutrition.allRecipes=true
+   ./gradlew snapshotIngredients
+   ./gradlew diffIngredientSnapshot   # must exit 0 with +0/-0/~0
+   ```
+   Then commit and push `names.tsv`, `lines.tsv`, and `line-overrides.tsv` inside `backend/data/ingredients/`.
+5. **Run metadata enrichment locally** (optional if you only care about release, or run in both — see [`backend/ENRICHMENT.md`](../../backend/ENRICHMENT.md)):
+   ```bash
+   ./gradlew enrichRecipes
+   ```
+   Fills missing `cuisine`, `meal_type`, `difficulty`, `cooking_method`, `calorie_range`, and `dietary_preferences` without overwriting existing values.
+6. **Replicate local results to the production/release database** — follow [`backend/RELEASE-DATA-SYNC.md`](../../backend/RELEASE-DATA-SYNC.md):
+   1. Open the SSH tunnel (`ssh -N -L 15432:localhost:5432 ...`) and export `PURECIPES_DB_*` + `PGPASSWORD`.
+   2. Back up the release database (`pg_dump`).
+   3. `./gradlew syncNutritionCatalogue` (syncs USDA foods, aliases, and household measures).
+   4. `./gradlew importScrapedJson` (imports new JSON files from `~/Purecipes/recipeoutput/recipes`, skipping existing `source_url`s).
+   5. `./gradlew rebuildIngredientData` and verify `./gradlew diffIngredientSnapshot` exits `0`.
+   6. `./gradlew enrichRecipes` (fills missing metadata on newly imported release recipes).
+
+---
+
 ## Overview: what lives here
 
 ```
