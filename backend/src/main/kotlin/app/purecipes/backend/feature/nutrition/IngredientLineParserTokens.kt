@@ -2,7 +2,7 @@ package app.purecipes.backend.feature.nutrition
 
 import java.math.BigDecimal
 
-internal object IngredientLineParserTokens {
+object IngredientLineParserTokens {
 
 	val extraWordQuantities = mapOf(
 		"three" to BigDecimal("3"),

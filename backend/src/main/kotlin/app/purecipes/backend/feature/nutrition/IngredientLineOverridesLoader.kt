@@ -7,12 +7,12 @@ import kotlin.io.path.isRegularFile
 import kotlin.io.path.readLines
 import kotlin.io.path.writeText
 
-internal data class IngredientLineOverrideKey(
+data class IngredientLineOverrideKey(
 	val sourceUrl: String,
 	val rawText: String,
 )
 
-internal data class IngredientLineOverride(
+data class IngredientLineOverride(
 	val sourceUrl: String,
 	val rawText: String,
 	val kind: String = "",
@@ -22,7 +22,7 @@ internal data class IngredientLineOverride(
 	val lookupName: String = "",
 )
 
-internal object IngredientLineOverridesLoader {
+object IngredientLineOverridesLoader {
 
 	const val LINE_OVERRIDES_FILE_NAME = "line-overrides.tsv"
 

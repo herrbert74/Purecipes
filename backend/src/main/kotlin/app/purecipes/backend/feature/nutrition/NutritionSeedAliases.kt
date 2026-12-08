@@ -1,6 +1,6 @@
 package app.purecipes.backend.feature.nutrition
 
-internal data class NutritionSeedAlias(
+data class NutritionSeedAlias(
 	val alias: String,
 	val preferredDescriptions: List<String>,
 ) {
@@ -11,7 +11,7 @@ internal data class NutritionSeedAlias(
 	)
 }
 
-internal object NutritionSeedAliases {
+object NutritionSeedAliases {
 
 	val aliases: List<NutritionSeedAlias> =
 		NutritionSeedAliasesPart1.aliases + NutritionSeedAliasesPart2.aliases +

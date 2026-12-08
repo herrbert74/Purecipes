@@ -1,6 +1,6 @@
 package app.purecipes.backend.feature.nutrition
 
-internal object NutritionGrainFlourRules {
+object NutritionGrainFlourRules {
 
 	private val flourEndings = setOf("flour", "flours", "meal")
 

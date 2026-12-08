@@ -3,7 +3,7 @@ package app.purecipes.backend.feature.nutrition
 import java.io.File
 import java.io.Reader
 
-internal object FdcJsonRootArrayReader {
+object FdcJsonRootArrayReader {
 
 	fun forEachObject(file: File, rootKey: String, action: (String) -> Unit): Int =
 		file.reader(Charsets.UTF_8).buffered(BUFFER_SIZE).use { reader ->

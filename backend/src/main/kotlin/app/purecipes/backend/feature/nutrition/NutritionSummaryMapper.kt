@@ -6,7 +6,7 @@ import app.purecipes.shared.domain.model.NutritionConfidence
 import app.purecipes.shared.domain.model.NutritionSummary
 import java.math.BigDecimal
 
-internal fun CalculatedNutritionTotals.toNutritionSummary(
+fun CalculatedNutritionTotals.toNutritionSummary(
 	calculationSource: NutritionCalculationSource = NutritionCalculationSource.CALCULATED,
 ): NutritionSummary {
 	val confidence = when {
@@ -31,7 +31,7 @@ internal fun CalculatedNutritionTotals.toNutritionSummary(
 	)
 }
 
-internal fun RecipeNutritionCalculationResult.toNutritionSummary(): NutritionSummary? {
+fun RecipeNutritionCalculationResult.toNutritionSummary(): NutritionSummary? {
 	val countableResults = ingredientResults.filter { result ->
 		!IngredientVocabulary.isIgnorableIngredientLine(result.parsed.rawText)
 	}

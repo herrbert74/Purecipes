@@ -2,20 +2,20 @@ package app.purecipes.backend.feature.nutrition
 
 import app.purecipes.backend.feature.search.IngredientVocabulary
 
-internal enum class IngredientNutritionIssueKind {
+enum class IngredientNutritionIssueKind {
 	NOT_MEASURABLE,
 	NO_FOOD_MATCH,
 	UNRESOLVED_GRAMS,
 }
 
-internal data class IngredientNutritionIssue(
+data class IngredientNutritionIssue(
 	val ingredientId: Int,
 	val rawText: String,
 	val parsedName: String,
 	val kind: IngredientNutritionIssueKind,
 )
 
-internal fun RecipeNutritionCalculationResult.collectIngredientIssues(
+fun RecipeNutritionCalculationResult.collectIngredientIssues(
 	onlyCountableTowardsTotals: Boolean = true,
 ): List<IngredientNutritionIssue> =
 	ingredientResults.mapNotNull { result ->

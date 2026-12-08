@@ -12,7 +12,7 @@ class Db private constructor(
 
 	companion object {
 
-		internal fun fromDataSource(dataSource: DataSource): Db {
+		fun fromDataSource(dataSource: DataSource): Db {
 			ensureSchema(dataSource)
 			return Db(dataSource)
 		}

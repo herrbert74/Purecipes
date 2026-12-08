@@ -33,7 +33,7 @@ private object UpsertMeasureBindIndex {
 	const val GRAMS_PER_MEASURE = 3
 }
 
-internal class NutritionFoodSeedRepository(
+class NutritionFoodSeedRepository(
 	private val dataSource: DataSource,
 ) {
 

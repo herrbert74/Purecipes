@@ -1,11 +1,11 @@
 package app.purecipes.backend.feature.nutrition
 
-internal data class ParsedServings(
+data class ParsedServings(
 	val count: Double,
 	val description: String,
 )
 
-internal object ServingsParser {
+object ServingsParser {
 
 	private val SERVING_COUNT_REGEX = Regex(
 		pattern = """(\d+(?:\.\d+)?)\s*(?:servings?|serves|portions?|people|items?|pieces?|pancakes?|""" +

@@ -1,6 +1,6 @@
 package app.purecipes.backend.feature.nutrition
 
-internal object FdcFoodMatcher {
+object FdcFoodMatcher {
 
 	fun matchCatalogueName(
 		catalogueName: String,

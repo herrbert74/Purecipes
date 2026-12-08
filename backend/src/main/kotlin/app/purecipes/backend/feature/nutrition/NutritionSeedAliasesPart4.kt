@@ -241,7 +241,7 @@ import app.purecipes.backend.feature.nutrition.NutritionSeedAliasDescriptions.WO
 import app.purecipes.backend.feature.nutrition.NutritionSeedAliasDescriptions.WORCESTERSHIRE_DESCRIPTION
 import app.purecipes.backend.feature.nutrition.NutritionSeedAliasDescriptions.YOGURT_DESCRIPTION
 
-internal object NutritionSeedAliasesPart4 {
+object NutritionSeedAliasesPart4 {
 
 	val aliases: List<NutritionSeedAlias> = listOf(
 		NutritionSeedAlias("acorn squash seeds", PUMPKIN_SEED_DESCRIPTION),

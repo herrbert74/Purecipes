@@ -1,0 +1,370 @@
+plugins {
+	kotlin("jvm")
+	alias(libs.plugins.kotlin.serialization)
+}
+
+kotlin {
+	jvmToolchain {
+		languageVersion.set(JavaLanguageVersion.of(libs.versions.jdk.get()))
+	}
+}
+
+dependencies {
+	implementation(project(":backend"))
+	implementation(project(":shared:domain"))
+
+	implementation(libs.hikariCp)
+	implementation(libs.kotlinx.serializationJson)
+	implementation(libs.postgresql)
+	implementation(libs.tensorflowJava)
+
+	testImplementation(kotlin("test"))
+	testImplementation(libs.h2)
+	testImplementation(libs.kotest.assertionsCore)
+	testImplementation(libs.testcontainers)
+	testImplementation(libs.testcontainers.postgresql)
+}
+
+tasks.register("jvmTest") {
+	group = "verification"
+	description = "Runs JVM unit tests."
+	dependsOn(tasks.test)
+}
+
+tasks.register<Exec>("scrape") {
+	group = "recipe pipeline"
+	description = "Step 1: Scrape recipe URLs via recipe-scrapers into local JSON and PostgreSQL"
+	workingDir = rootProject.projectDir
+	val site = project.findProperty("scrape.site")?.toString().orEmpty()
+	val outputDir = project.findProperty("scrape.outputDir")?.toString().orEmpty()
+	val mode = project.findProperty("scrape.mode")?.toString().orEmpty().ifBlank { "web" }
+	val urlsFile = project.findProperty("scrape.urlsFile")?.toString().orEmpty()
+	val maxUrls = project.findProperty("scrape.maxUrls")?.toString().orEmpty()
+	val calculateNutrition = project.findProperty("scrape.calculateNutrition")?.toString().orEmpty()
+	val cmd = buildList {
+		add("kotlin")
+		add("scripts/scraping/recipe_site_scraper.main.kts")
+		if (site.isNotBlank()) {
+			add(site)
+		}
+		if (outputDir.isNotBlank()) {
+			add(outputDir)
+		}
+		add("--mode")
+		add(mode)
+		if (urlsFile.isNotBlank()) {
+			add("--urls-file")
+			add(urlsFile)
+		}
+		if (maxUrls.isNotBlank()) {
+			add("--max-urls")
+			add(maxUrls)
+		}
+		if (calculateNutrition.isNotBlank()) {
+			add("--calculate-nutrition")
+			add(calculateNutrition)
+		}
+	}
+	commandLine(cmd)
+}
+
+tasks.register<JavaExec>("parse") {
+	group = "recipe pipeline"
+	description = "Step 2: Parse uncached scraped ingredient lines via ingredient-parser-nlp into parsed-lines.tsv"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.parse.ParseScrapedIngredientsMainKt")
+	val jsonDir = project.findProperty("parse.jsonDir")?.toString().orEmpty()
+	val outputPath = project.findProperty("parse.output")?.toString().orEmpty()
+	val minRecipeId = project.findProperty("parse.minRecipeId")?.toString().orEmpty()
+	val maxRecipeId = project.findProperty("parse.maxRecipeId")?.toString().orEmpty()
+	val extraArgs = buildList {
+		if (jsonDir.isNotBlank()) {
+			add("--json-dir=$jsonDir")
+		}
+		if (outputPath.isNotBlank()) {
+			add("--output=$outputPath")
+		}
+		if (minRecipeId.isNotBlank()) {
+			add("--min-recipe-id=$minRecipeId")
+		}
+		if (maxRecipeId.isNotBlank()) {
+			add("--max-recipe-id=$maxRecipeId")
+		}
+		if (project.findProperty("parse.force")?.toString() == "true") {
+			add("--force")
+		}
+		if (project.findProperty("parse.dryRun")?.toString() == "true") {
+			add("--dry-run")
+		}
+	}
+	args = extraArgs
+}
+
+tasks.register<JavaExec>("suggest") {
+	group = "recipe pipeline"
+	description = "Step 3a: Generate candidate USDA + pantry matches into suggestions.tsv"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.review.IngredientSuggestionMainKt")
+	val suggestDir = project.findProperty("suggest.dir")?.toString().orEmpty()
+	val suggestScope = project.findProperty("suggest.scope")?.toString().orEmpty()
+	val suggestQuery = project.findProperty("suggest.query")?.toString().orEmpty()
+	val suggestLimit = project.findProperty("suggest.limit")?.toString().orEmpty()
+	val modelPath = project.findProperty("suggest.modelPath")?.toString().orEmpty()
+		.ifBlank {
+			val rootModel = rootProject.file(".use_v4")
+			if (rootModel.isDirectory) rootModel.absolutePath else ""
+		}
+	val extraArgs = buildList {
+		if (suggestDir.isNotBlank()) {
+			add("--dir=$suggestDir")
+		}
+		if (suggestScope.isNotBlank()) {
+			add("--scope=$suggestScope")
+		}
+		if (suggestQuery.isNotBlank()) {
+			add("--query=$suggestQuery")
+		}
+		if (suggestLimit.isNotBlank()) {
+			add("--limit=$suggestLimit")
+		}
+		if (modelPath.isNotBlank()) {
+			add("--model-path=$modelPath")
+		}
+		if (project.findProperty("suggest.accept")?.toString() == "true") {
+			add("--accept")
+		}
+	}
+	args = extraArgs
+}
+
+tasks.register<JavaExec>("calculateNutrition") {
+	group = "recipe pipeline"
+	description = "Step 3b: Recalculate recipe nutrition using line-overrides.tsv, parsed-lines.tsv, and names.tsv"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.review.CalculateRecipeNutritionMainKt")
+	val recipeId = project.findProperty("nutrition.recipeId")?.toString().orEmpty()
+	val recipeIds = project.findProperty("nutrition.recipeIds")?.toString().orEmpty()
+	val extraArgs = buildList {
+		if (recipeId.isNotBlank()) {
+			add("--recipe-id=$recipeId")
+		} else if (recipeIds.isNotBlank()) {
+			add("--recipe-ids=$recipeIds")
+		}
+		if (project.findProperty("nutrition.allRecipes")?.toString() == "true") {
+			add("--all-recipes")
+		}
+		if (project.findProperty("nutrition.verbose")?.toString() == "true") {
+			add("--verbose")
+		}
+		if (project.findProperty("nutrition.reportUnmatched")?.toString() == "true") {
+			add("--report-unmatched")
+		}
+	}
+	args = extraArgs
+}
+
+tasks.register<JavaExec>("snapshot") {
+	group = "recipe pipeline"
+	description = "Step 3c: Export names.tsv and lines.tsv ingredient snapshots from the database"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.review.IngredientSnapshotMainKt")
+	val snapshotDir = project.findProperty("snapshot.dir")?.toString().orEmpty()
+	val snapshotMode = project.findProperty("snapshot.mode")?.toString().orEmpty().ifBlank { "write" }
+	val extraArgs = buildList {
+		add("--mode=$snapshotMode")
+		if (snapshotDir.isNotBlank()) {
+			add("--dir=$snapshotDir")
+		}
+		if (project.findProperty("snapshot.failOnDiff")?.toString() == "true") {
+			add("--fail-on-diff")
+		}
+		if (project.findProperty("snapshot.seedPins")?.toString() == "true") {
+			add("--seed-pins")
+		}
+	}
+	args = extraArgs
+}
+
+tasks.register<JavaExec>("diffSnapshot") {
+	group = "recipe pipeline"
+	description = "Step 3d: Verify database matches committed names.tsv and lines.tsv with 0 diff"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.review.IngredientSnapshotMainKt")
+	val snapshotDir = project.findProperty("snapshot.dir")?.toString().orEmpty()
+	val failOnDiff = project.findProperty("snapshot.failOnDiff")?.toString() != "false"
+	val extraArgs = buildList {
+		add("--mode=diff")
+		if (snapshotDir.isNotBlank()) {
+			add("--dir=$snapshotDir")
+		}
+		if (failOnDiff) {
+			add("--fail-on-diff")
+		}
+		if (project.findProperty("snapshot.seedPins")?.toString() == "true") {
+			add("--seed-pins")
+		}
+	}
+	args = extraArgs
+}
+
+tasks.register<JavaExec>("importNutritionSeed") {
+	group = "recipe pipeline"
+	description = "Imports USDA FoodData Central foods into nutrition tables"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.review.NutritionSeedImporterMainKt")
+	val fdcJsonPath = project.findProperty("nutrition.fdcJson")?.toString().orEmpty()
+	val extraArgs = buildList {
+		if (fdcJsonPath.isNotBlank()) {
+			add("--fdc-json=$fdcJsonPath")
+		}
+		if (project.findProperty("nutrition.dryRun")?.toString() == "true") {
+			add("--dry-run")
+		}
+		if (project.findProperty("nutrition.replace")?.toString() == "true") {
+			add("--replace")
+		}
+		if (project.findProperty("nutrition.skipAliases")?.toString() == "true") {
+			add("--skip-aliases")
+		}
+	}
+	args = extraArgs
+}
+
+tasks.register<JavaExec>("reportIngredientFoodMatches") {
+	group = "recipe pipeline"
+	description = "Diagnostic report: ingredient lines missing USDA food matches or gram weights"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.review.report.IngredientFoodMatchReportKt")
+	val extraArgs = buildList {
+		project.findProperty("report.output")?.toString()?.let {
+			add("--output")
+			add(it)
+		}
+		if (project.findProperty("report.includeScraped")?.toString() == "true") {
+			add("--include-scraped")
+		}
+	}
+	args = extraArgs
+}
+
+tasks.register<JavaExec>("reportUnmatchedPantryIngredients") {
+	group = "recipe pipeline"
+	description = "Diagnostic report: recipe ingredients that do not match any pantry catalogue item"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.review.report.UnmatchedPantryIngredientsReportKt")
+	args = project.findProperty("report.output")?.toString()?.let { listOf("--output", it) }.orEmpty()
+}
+
+tasks.register<JavaExec>("reportPantrySearchVisibility") {
+	group = "recipe pipeline"
+	description = "Diagnostic report: recipe pantry-search visibility buckets by source domain"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.review.report.PantrySearchVisibilityReportKt")
+	args = project.findProperty("report.output")?.toString()?.let { listOf("--output", it) }.orEmpty()
+}
+
+tasks.register<JavaExec>("enrich") {
+	group = "recipe pipeline"
+	description = "Step 4: Fill missing recipe metadata (cuisine, meal_type, difficulty, cooking_method, dietary)"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.enrich.EnrichRecipesMainKt")
+	val modelPath = project.findProperty("enrich.modelPath")?.toString().orEmpty()
+		.ifBlank {
+			System.getenv("USE_MODEL_PATH")?.takeIf(String::isNotBlank)
+				?: rootProject.file(".use_v4").takeIf { it.isDirectory }?.absolutePath.orEmpty()
+		}
+	val extraArgs = buildList {
+		if (modelPath.isNotBlank()) {
+			add("--model-path=$modelPath")
+		}
+	}
+	args = extraArgs
+}
+
+tasks.register<JavaExec>("syncCatalogue") {
+	group = "recipe pipeline"
+	description = "Step 5a: Sync nutrition_foods, aliases, and household measures to target release DB"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.release.SyncNutritionCatalogueMainKt")
+	val sourceUrl = project.findProperty("nutritionSync.sourceUrl")?.toString().orEmpty()
+	val sourceUser = project.findProperty("nutritionSync.sourceUser")?.toString().orEmpty()
+	val sourcePassword = project.findProperty("nutritionSync.sourcePassword")?.toString().orEmpty()
+	val extraArgs = buildList {
+		if (sourceUrl.isNotBlank()) {
+			add("--source-url=$sourceUrl")
+		}
+		if (sourceUser.isNotBlank()) {
+			add("--source-user=$sourceUser")
+		}
+		if (sourcePassword.isNotBlank()) {
+			add("--source-password=$sourcePassword")
+		}
+		if (project.findProperty("nutritionSync.dryRun")?.toString() == "true") {
+			add("--dry-run")
+		}
+	}
+	args = extraArgs
+}
+
+tasks.register<JavaExec>("importJson") {
+	group = "recipe pipeline"
+	description = "Step 5b: Import newly scraped JSON files into target release DB"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.release.ImportScrapedJsonMainKt")
+	val jsonDir = project.findProperty("importJson.dir")?.toString().orEmpty()
+	val extraArgs = buildList {
+		if (jsonDir.isNotBlank()) {
+			add("--json-dir=$jsonDir")
+		}
+		if (project.findProperty("importJson.upsertExisting")?.toString() == "true") {
+			add("--upsert-existing")
+		}
+		if (project.findProperty("importJson.calculateNutrition")?.toString() == "true") {
+			add("--calculate-nutrition")
+		}
+	}
+	args = extraArgs
+}
+
+tasks.register<JavaExec>("rebuild") {
+	group = "recipe pipeline"
+	description = "Step 5c: Rebuild derived ingredient rows and nutrition deterministically on target DB"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.parse.RebuildIngredientDataMainKt")
+	val jsonDir = project.findProperty("rebuild.jsonDir")?.toString().orEmpty()
+	val restoreLinesTsv = project.findProperty("rebuild.restoreLinesTsv")?.toString().orEmpty()
+	val extraArgs = buildList {
+		if (jsonDir.isNotBlank()) {
+			add("--json-dir=$jsonDir")
+		}
+		if (restoreLinesTsv.isNotBlank()) {
+			add("--restore-lines-tsv=$restoreLinesTsv")
+		}
+		if (project.findProperty("rebuild.fromJson")?.toString() == "true") {
+			add("--from-json")
+		}
+		if (project.findProperty("rebuild.noSyncJson")?.toString() == "true") {
+			add("--no-sync-json")
+		}
+		if (project.findProperty("rebuild.noJson")?.toString() == "true") {
+			add("--no-json")
+		}
+		if (project.findProperty("rebuild.onlyChangedLines")?.toString() == "true") {
+			add("--only-changed-lines")
+		}
+	}
+	args = extraArgs
+}

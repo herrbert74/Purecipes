@@ -3,7 +3,7 @@ package app.purecipes.backend.feature.nutrition
 import java.math.BigDecimal
 import java.math.RoundingMode
 
-internal object NutritionMeasureNames {
+object NutritionMeasureNames {
 
 	private const val UNDETERMINED = "undetermined"
 	private const val GRAMS_SCALE = 4

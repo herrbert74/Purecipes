@@ -9,7 +9,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.math.BigDecimal
 
-internal object FdcFoodDataJsonParser {
+object FdcFoodDataJsonParser {
 
 	private val json = Json {
 		ignoreUnknownKeys = true

@@ -4,12 +4,12 @@ import app.purecipes.backend.feature.search.IngredientVocabulary
 import java.math.BigDecimal
 import java.math.RoundingMode
 
-internal data class RecipeNutritionCalculationResult(
+data class RecipeNutritionCalculationResult(
 	val totals: CalculatedNutritionTotals?,
 	val ingredientResults: List<IngredientNutritionCalculationResult>,
 )
 
-internal data class IngredientNutritionCalculationResult(
+data class IngredientNutritionCalculationResult(
 	val ingredientId: Int,
 	val parsed: ParsedIngredientLine,
 	val foodMatch: NutritionFoodMatch?,
@@ -18,7 +18,7 @@ internal data class IngredientNutritionCalculationResult(
 	val countsTowardTotals: Boolean = true,
 )
 
-internal class RecipeNutritionCalculator(
+class RecipeNutritionCalculator(
 	private val lookupIndex: NutritionLookupIndex,
 	private val lineOverrides: Map<IngredientLineOverrideKey, IngredientLineOverride> = emptyMap(),
 	private val parsedLines: Map<String, List<CachedParsedIngredientLine>> = emptyMap(),

@@ -2,7 +2,7 @@ package app.purecipes.backend.feature.nutrition
 
 import java.math.BigDecimal
 
-internal data class NutritionFoodRecord(
+data class NutritionFoodRecord(
 	val id: Int,
 	val displayName: String,
 	val normalizedName: String,
@@ -11,15 +11,15 @@ internal data class NutritionFoodRecord(
 	val sourceId: String = "",
 )
 
-internal data class NutritionFoodMatch(
+data class NutritionFoodMatch(
 	val foodId: Int,
 	val matchSource: String,
 	val confidence: BigDecimal,
 )
 
-internal class NutritionLookupIndex(
-	internal val foodById: Map<Int, NutritionFoodRecord>,
-	internal val foodIdByNormalizedAlias: Map<String, Int>,
+class NutritionLookupIndex(
+	val foodById: Map<Int, NutritionFoodRecord>,
+	val foodIdByNormalizedAlias: Map<String, Int>,
 	private val measuresByFoodId: Map<Int, Map<String, BigDecimal>>,
 	private val pinnedFoodIdByLookupName: Map<String, Int> = emptyMap(),
 ) {

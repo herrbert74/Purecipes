@@ -207,7 +207,7 @@ import app.purecipes.backend.feature.nutrition.NutritionSeedAliasDescriptions.WO
 import app.purecipes.backend.feature.nutrition.NutritionSeedAliasDescriptions.YELLOW_BELL_PEPPER_DESCRIPTION
 import app.purecipes.backend.feature.nutrition.NutritionSeedAliasDescriptions.ZUCCHINI_DESCRIPTION
 
-internal object NutritionSeedAliasesPart3 {
+object NutritionSeedAliasesPart3 {
 
 	val aliases: List<NutritionSeedAlias> = listOf(
 		NutritionSeedAlias(

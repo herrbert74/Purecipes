@@ -1,6 +1,6 @@
 package app.purecipes.backend.feature.nutrition
 
-internal object NutritionNameNormalizerTokens {
+object NutritionNameNormalizerTokens {
 
 	val preparationTokens = setOf(
 		"batons",

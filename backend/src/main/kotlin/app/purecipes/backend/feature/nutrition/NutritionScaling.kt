@@ -4,7 +4,7 @@ import app.purecipes.shared.domain.model.NutritionSummary
 import java.math.BigDecimal
 import java.math.RoundingMode
 
-internal fun NutritionSummary.scale(factor: Double): NutritionSummary {
+fun NutritionSummary.scale(factor: Double): NutritionSummary {
 	if (factor <= 0.0 || !factor.isFinite()) {
 		return NutritionSummary(
 			matchedIngredientCount = matchedIngredientCount,
@@ -32,7 +32,7 @@ internal fun NutritionSummary.scale(factor: Double): NutritionSummary {
 	)
 }
 
-internal fun computeStoredIngredientNutrition(
+fun computeStoredIngredientNutrition(
 	food: NutritionFoodRecord,
 	grams: BigDecimal,
 	gramsSource: String,
@@ -52,7 +52,7 @@ internal fun computeStoredIngredientNutrition(
 	)
 }
 
-internal fun computeNutrientsForGrams(
+fun computeNutrientsForGrams(
 	food: NutritionFoodRecord,
 	grams: BigDecimal,
 ): NutritionSummary {
@@ -69,7 +69,7 @@ internal fun computeNutrientsForGrams(
 	)
 }
 
-internal fun NutritionFoodRecord.nutrientsPer100Grams(): NutritionSummary {
+fun NutritionFoodRecord.nutrientsPer100Grams(): NutritionSummary {
 	val nutrients = nutrients
 	return NutritionSummary(
 		calories = nutrients.calories.toDouble(),

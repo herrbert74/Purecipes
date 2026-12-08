@@ -1,11 +1,11 @@
 package app.purecipes.backend.feature.nutrition
 
-internal data class NutritionFoodNameScore(
+data class NutritionFoodNameScore(
 	val score: Int,
 	val extraTokenCount: Int,
 )
 
-internal object NutritionFoodNameScorer {
+object NutritionFoodNameScorer {
 
 	private val penaltyTerms = setOf(
 		"restaurant",

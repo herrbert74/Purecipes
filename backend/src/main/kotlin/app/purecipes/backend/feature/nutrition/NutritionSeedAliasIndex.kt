@@ -1,6 +1,6 @@
 package app.purecipes.backend.feature.nutrition
 
-internal object NutritionSeedAliasIndex {
+object NutritionSeedAliasIndex {
 
 	fun merge(
 		foods: Collection<NutritionFoodRecord>,

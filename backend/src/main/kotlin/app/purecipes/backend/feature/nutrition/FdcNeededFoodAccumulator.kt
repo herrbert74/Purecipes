@@ -1,6 +1,6 @@
 package app.purecipes.backend.feature.nutrition
 
-internal class FdcNeededFoodAccumulator(
+class FdcNeededFoodAccumulator(
 	private val neededQueries: Set<String>?,
 ) {
 

@@ -1,6 +1,6 @@
 package app.purecipes.backend.feature.nutrition
 
-internal object IngredientLinePhraseRewrites {
+object IngredientLinePhraseRewrites {
 
 	private const val REGEX_GROUP_FIRST = 1
 	private const val REGEX_GROUP_SECOND = 2

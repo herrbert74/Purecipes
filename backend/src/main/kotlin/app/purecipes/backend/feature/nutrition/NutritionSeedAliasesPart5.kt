@@ -247,7 +247,7 @@ import app.purecipes.backend.feature.nutrition.NutritionSeedAliasDescriptions.WI
 import app.purecipes.backend.feature.nutrition.NutritionSeedAliasDescriptions.WORCESTERSHIRE_DESCRIPTION
 import app.purecipes.backend.feature.nutrition.NutritionSeedAliasDescriptions.YOGURT_DESCRIPTION
 
-internal object NutritionSeedAliasesPart5 {
+object NutritionSeedAliasesPart5 {
 
 	val aliases: List<NutritionSeedAlias> = listOf(
 		NutritionSeedAlias("another flour of your choosing", FLOUR_DESCRIPTION),

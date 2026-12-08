@@ -1,6 +1,6 @@
 package app.purecipes.backend.feature.nutrition
 
-internal object NutritionSeedOverrides {
+object NutritionSeedOverrides {
 
 	val preferredDescriptionByCatalogueName: Map<String, String> = mapOf(
 		"Flour" to "Flour, wheat, all-purpose, enriched, unbleached",

@@ -296,7 +296,7 @@ import app.purecipes.backend.feature.nutrition.NutritionSeedAliasDescriptions.YE
 import app.purecipes.backend.feature.nutrition.NutritionSeedAliasDescriptions.YOGURT_DESCRIPTION
 import app.purecipes.backend.feature.nutrition.NutritionSeedAliasDescriptions.ZUCCHINI_DESCRIPTION
 
-internal object NutritionSeedAliasesPart1 {
+object NutritionSeedAliasesPart1 {
 
 	val aliases: List<NutritionSeedAlias> = listOf(
 		NutritionSeedAlias("achiote paste", PAPRIKA_DESCRIPTION),

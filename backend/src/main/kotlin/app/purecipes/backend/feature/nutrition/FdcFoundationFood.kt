@@ -2,12 +2,12 @@ package app.purecipes.backend.feature.nutrition
 
 import java.math.BigDecimal
 
-internal const val FDC_FOUNDATION_SOURCE_NAME = "fdc_foundation"
-internal const val FDC_SR_LEGACY_SOURCE_NAME = "fdc_sr_legacy"
-internal const val FDC_SURVEY_SOURCE_NAME = "fdc_survey"
-internal const val FDC_BRANDED_SOURCE_NAME = "fdc_branded"
+const val FDC_FOUNDATION_SOURCE_NAME = "fdc_foundation"
+const val FDC_SR_LEGACY_SOURCE_NAME = "fdc_sr_legacy"
+const val FDC_SURVEY_SOURCE_NAME = "fdc_survey"
+const val FDC_BRANDED_SOURCE_NAME = "fdc_branded"
 
-internal enum class FdcFoodDataset(
+enum class FdcFoodDataset(
 	val jsonRootKey: String,
 	val sourceName: String,
 	val sourceMetadata: String,
@@ -35,17 +35,17 @@ internal enum class FdcFoodDataset(
 	),
 }
 
-internal data class FdcNutrientAmount(
+data class FdcNutrientAmount(
 	val nutrientId: Int,
 	val amount: BigDecimal,
 )
 
-internal data class FdcFoodPortion(
+data class FdcFoodPortion(
 	val measureName: String,
 	val gramsPerMeasure: BigDecimal,
 )
 
-internal data class FdcFoundationFood(
+data class FdcFoundationFood(
 	val sourceName: String,
 	val fdcId: Long,
 	val description: String,
@@ -70,7 +70,7 @@ internal data class FdcFoundationFood(
 	}
 }
 
-internal data class FdcNutrientsPer100g(
+data class FdcNutrientsPer100g(
 	val calories: BigDecimal,
 	val protein: BigDecimal?,
 	val carbohydrates: BigDecimal?,
@@ -80,7 +80,7 @@ internal data class FdcNutrientsPer100g(
 	val sodium: BigDecimal?,
 )
 
-internal data class FdcFoodDataParseResult(
+data class FdcFoodDataParseResult(
 	val dataset: FdcFoodDataset,
 	val foods: List<FdcFoundationFood>,
 	val foodsScanned: Int = foods.size,

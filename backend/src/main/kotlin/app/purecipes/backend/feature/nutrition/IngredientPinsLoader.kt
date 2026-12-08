@@ -2,13 +2,13 @@ package app.purecipes.backend.feature.nutrition
 
 import java.io.File
 
-internal data class NutritionFoodPin(
+data class NutritionFoodPin(
 	val lookupName: String,
 	val fdcSource: String,
 	val fdcId: String,
 )
 
-internal data class IngredientNamePins(
+data class IngredientNamePins(
 	val foodPinsByLookupName: Map<String, NutritionFoodPin>,
 	val pantryPinsByLookupName: Map<String, String>,
 ) {
@@ -22,7 +22,7 @@ internal data class IngredientNamePins(
 	}
 }
 
-internal object IngredientPinsLoader {
+object IngredientPinsLoader {
 
 	private const val NAMES_TSV_PROPERTY = "purecipes.ingredients.namesTsv"
 	private const val STATUS_PINNED = "pinned"

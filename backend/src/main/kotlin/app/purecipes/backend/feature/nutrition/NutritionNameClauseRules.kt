@@ -1,6 +1,6 @@
 package app.purecipes.backend.feature.nutrition
 
-internal object NutritionNameClauseRules {
+object NutritionNameClauseRules {
 
 	private val asteriskClause = Regex("""\s*\*.*$""")
 

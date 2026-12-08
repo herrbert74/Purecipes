@@ -216,7 +216,7 @@ import app.purecipes.backend.feature.nutrition.NutritionSeedAliasDescriptions.YE
 import app.purecipes.backend.feature.nutrition.NutritionSeedAliasDescriptions.YOGURT_DESCRIPTION
 import app.purecipes.backend.feature.nutrition.NutritionSeedAliasDescriptions.ZUCCHINI_DESCRIPTION
 
-internal object NutritionSeedAliasesPart2 {
+object NutritionSeedAliasesPart2 {
 
 	val aliases: List<NutritionSeedAlias> = listOf(
 		NutritionSeedAlias("block halloumi", HALLOUMI_DESCRIPTION),

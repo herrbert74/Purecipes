@@ -2,7 +2,7 @@ package app.purecipes.backend.feature.nutrition
 
 import java.math.BigDecimal
 
-internal data class ParsedIngredientLine(
+data class ParsedIngredientLine(
 	val rawText: String,
 	val quantity: BigDecimal?,
 	val unit: String?,
@@ -10,14 +10,14 @@ internal data class ParsedIngredientLine(
 	val isMeasurable: Boolean,
 )
 
-internal data class IngredientNutritionContribution(
+data class IngredientNutritionContribution(
 	val foodId: Int,
 	val grams: BigDecimal,
 	val matchSource: String,
 	val confidence: BigDecimal,
 )
 
-internal data class StoredIngredientNutrition(
+data class StoredIngredientNutrition(
 	val grams: BigDecimal,
 	val gramsSource: String,
 	val calories: BigDecimal,
@@ -29,7 +29,7 @@ internal data class StoredIngredientNutrition(
 	val sodium: BigDecimal?,
 )
 
-internal data class CalculatedNutritionTotals(
+data class CalculatedNutritionTotals(
 	val calories: BigDecimal,
 	val protein: BigDecimal?,
 	val carbohydrates: BigDecimal?,

@@ -1,6 +1,6 @@
 package app.purecipes.backend.feature.nutrition
 
-internal object BrandedFoodNeedCollector {
+object BrandedFoodNeedCollector {
 
 	fun collect(repository: NutritionFoodSeedRepository): Set<String> {
 		val storedFoods = repository.loadFoodsForMatching()

@@ -2,7 +2,7 @@ package app.purecipes.backend.feature.nutrition
 
 import java.text.Normalizer
 
-internal object NutritionNameNormalizer {
+object NutritionNameNormalizer {
 
 	private val NON_ALPHANUMERIC = Regex("[^a-z0-9]+")
 

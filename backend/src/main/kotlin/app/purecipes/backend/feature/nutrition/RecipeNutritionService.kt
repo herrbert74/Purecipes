@@ -3,7 +3,7 @@ package app.purecipes.backend.feature.nutrition
 import java.math.BigDecimal
 import javax.sql.DataSource
 
-internal data class RecipeNutritionPersistResult(
+data class RecipeNutritionPersistResult(
 	val recipeId: Int,
 	val totals: CalculatedNutritionTotals?,
 	val ingredientCount: Int,
@@ -13,7 +13,7 @@ internal data class RecipeNutritionPersistResult(
 
 private const val SCRAPED_CALCULATION_SOURCE = "scraped"
 
-internal class RecipeNutritionService(
+class RecipeNutritionService(
 	private val recipeNutritionRepository: RecipeNutritionRepository,
 	private val lookupRepository: NutritionLookupRepository,
 	private val lineOverridesProvider: () -> Map<IngredientLineOverrideKey, IngredientLineOverride> =

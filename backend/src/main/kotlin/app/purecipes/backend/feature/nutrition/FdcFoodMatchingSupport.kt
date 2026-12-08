@@ -1,6 +1,6 @@
 package app.purecipes.backend.feature.nutrition
 
-internal object FdcFoodMatchingSupport {
+object FdcFoodMatchingSupport {
 
 	fun mergeForMatching(
 		storedFoods: List<FdcFoundationFood>,

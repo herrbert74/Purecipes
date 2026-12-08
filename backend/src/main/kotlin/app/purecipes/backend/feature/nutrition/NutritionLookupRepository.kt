@@ -3,7 +3,7 @@ package app.purecipes.backend.feature.nutrition
 import java.math.BigDecimal
 import javax.sql.DataSource
 
-internal class NutritionLookupRepository(
+class NutritionLookupRepository(
 	private val dataSource: DataSource,
 	private val foodPinsProvider: () -> Map<String, NutritionFoodPin> = { emptyMap() },
 ) {

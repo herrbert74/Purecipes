@@ -2,7 +2,7 @@ package app.purecipes.backend.feature.nutrition
 
 import java.math.BigDecimal
 
-internal object IngredientGramWeightResolver {
+object IngredientGramWeightResolver {
 
 	private val gramsPerOunce = BigDecimal("28.3495")
 	private val gramsPerPound = BigDecimal("453.592")

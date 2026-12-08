@@ -4,7 +4,7 @@ import app.purecipes.backend.feature.search.IngredientVocabulary
 import java.math.BigDecimal
 import java.math.RoundingMode
 
-internal object IngredientLineParser {
+object IngredientLineParser {
 
 	private const val QUANTITY_PATTERN = """\d+\s+\d+\s*/\s*\d+|\d+\s*/\s*\d+|\d+(?:\.\d+)?|\.\d+"""
 	private const val QUANTITY_SCALE = 4

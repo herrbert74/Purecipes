@@ -2,7 +2,7 @@ package app.purecipes.backend.feature.nutrition
 
 import java.math.BigDecimal
 
-internal object IngredientLineParserLexicon {
+object IngredientLineParserLexicon {
 
 	const val TRAILING_MASS_UNITS =
 		"g|kg|ml|l|oz|lb|grams?|kilograms?|milliliters?|millilitres?|liters?|litres?|ounces?|pounds?"

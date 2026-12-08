@@ -1,6 +1,6 @@
 package app.purecipes.backend.feature.nutrition
 
-internal object FdcNutrientIds {
+object FdcNutrientIds {
 	const val ENERGY_KCAL = 1008
 	const val PROTEIN = 1003
 	const val CARBOHYDRATES = 1005

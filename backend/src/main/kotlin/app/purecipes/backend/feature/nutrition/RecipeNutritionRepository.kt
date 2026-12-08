@@ -60,7 +60,7 @@ private object IngredientContributionBindIndex {
 	const val SODIUM = 10
 }
 
-internal data class RecipeIngredientRow(
+data class RecipeIngredientRow(
 	val ingredientId: Int,
 	val rawText: String,
 	val requirement: String = "REQUIRED",
@@ -68,7 +68,7 @@ internal data class RecipeIngredientRow(
 	val sourceUrl: String = "",
 )
 
-internal class RecipeNutritionRepository(
+class RecipeNutritionRepository(
 	private val dataSource: DataSource,
 ) {
 

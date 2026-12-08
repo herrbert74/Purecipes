@@ -1,6 +1,6 @@
 package app.purecipes.backend.feature.nutrition
 
-internal object NutritionSeedAliasDescriptions {
+object NutritionSeedAliasDescriptions {
 
 	internal const val ALMOND_DESCRIPTION = "Nuts, almonds"
 	internal const val AGAVE_SYRUP_DESCRIPTION = "Sweetener, syrup, agave"

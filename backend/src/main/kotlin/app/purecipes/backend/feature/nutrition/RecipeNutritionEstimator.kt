@@ -3,7 +3,7 @@ package app.purecipes.backend.feature.nutrition
 import app.purecipes.shared.domain.model.NutritionSummary
 import javax.sql.DataSource
 
-internal class RecipeNutritionEstimator(
+class RecipeNutritionEstimator(
 	private val lookupRepository: NutritionLookupRepository,
 ) {
 	constructor(dataSource: DataSource) : this(NutritionLookupRepository(dataSource))

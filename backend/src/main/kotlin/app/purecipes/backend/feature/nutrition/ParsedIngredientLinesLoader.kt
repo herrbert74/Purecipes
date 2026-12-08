@@ -7,7 +7,7 @@ import kotlin.io.path.isRegularFile
 import kotlin.io.path.readLines
 import kotlin.io.path.writeText
 
-internal data class CachedParsedIngredientLine(
+data class CachedParsedIngredientLine(
 	val rawText: String,
 	val itemIndex: Int = 0,
 	val kind: String = "ingredient",
@@ -21,7 +21,7 @@ internal data class CachedParsedIngredientLine(
 	val parserVersion: String = "",
 )
 
-internal object ParsedIngredientLinesLoader {
+object ParsedIngredientLinesLoader {
 
 	const val PARSED_LINES_FILE_NAME = "parsed-lines.tsv"
 

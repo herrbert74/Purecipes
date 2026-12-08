@@ -3,7 +3,7 @@ package app.purecipes.backend.feature.nutrition
 import app.purecipes.shared.domain.model.IngredientCatalogue
 import java.io.File
 
-internal data class NutritionSeedImportResult(
+data class NutritionSeedImportResult(
 	val dataset: FdcFoodDataset,
 	val foodsImported: Int,
 	val foodsSkipped: Int,
@@ -15,7 +15,7 @@ internal data class NutritionSeedImportResult(
 	val neededNameMatches: Map<String, String> = emptyMap(),
 )
 
-internal class NutritionSeedImporter(
+class NutritionSeedImporter(
 	private val repository: NutritionFoodSeedRepository,
 ) {
 

@@ -2,12 +2,12 @@ package app.purecipes.backend.feature.nutrition
 
 import java.math.BigDecimal
 
-internal data class SupplementalMeasure(
+data class SupplementalMeasure(
 	val measureName: String,
 	val gramsPerMeasure: BigDecimal,
 )
 
-internal object NutritionSupplementalMeasures {
+object NutritionSupplementalMeasures {
 
 	private const val BROCCOLI_FDC_ID = 170379L
 	private const val CABBAGE_FDC_ID = 169975L

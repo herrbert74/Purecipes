@@ -2,7 +2,7 @@
 
 Kotlin scripts for importing recipes from external websites into the Purecipes PostgreSQL database. Implements [Feature 001](../../docs/features/001_recipe-website-scraping.md).
 
-Agent maintenance rules (schema sync, site patterns, validation) live in [`AGENTS.md`](AGENTS.md). End-to-end ingredient rebuilding, snapshots (`names.tsv` / `lines.tsv`), and USDA/pantry pinning live in [`../../backend/INGREDIENTS.md`](../../backend/INGREDIENTS.md).
+Agent maintenance rules (schema sync, site patterns, validation) live in [`AGENTS.md`](AGENTS.md). The unified 5-step pipeline (`:recipe-pipeline`) lives in [`../../recipe-pipeline/README.md`](../../recipe-pipeline/README.md), and ingredient snapshots/pinning details live in [`../../backend/INGREDIENTS.md`](../../backend/INGREDIENTS.md).
 
 ---
 

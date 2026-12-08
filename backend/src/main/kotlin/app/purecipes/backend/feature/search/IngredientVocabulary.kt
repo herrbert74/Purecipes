@@ -4,7 +4,7 @@ import app.purecipes.backend.feature.nutrition.NutritionNameNormalizer
 import app.purecipes.shared.domain.ingredient.CompiledIngredientMatcher
 import app.purecipes.shared.domain.ingredient.IngredientNameMatching
 
-internal object IngredientVocabulary {
+object IngredientVocabulary {
 
 	private val ignorableLinePrefixFilters = listOf(
 		"for ",
