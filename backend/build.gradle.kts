@@ -427,6 +427,38 @@ tasks.register<JavaExec>("enrichRecipes") {
 	args = extraArgs
 }
 
+tasks.register<JavaExec>("parseScrapedIngredients") {
+	group = "application"
+	description = "Parses uncached scraped ingredient lines via ingredient-parser-nlp into parsed-lines.tsv"
+	classpath = toolsSourceSet.runtimeClasspath
+	mainClass.set("app.purecipes.backend.tools.ParseScrapedIngredientsMainKt")
+	val jsonDir = project.findProperty("parse.jsonDir")?.toString().orEmpty()
+	val outputPath = project.findProperty("parse.output")?.toString().orEmpty()
+	val minRecipeId = project.findProperty("parse.minRecipeId")?.toString().orEmpty()
+	val maxRecipeId = project.findProperty("parse.maxRecipeId")?.toString().orEmpty()
+	val extraArgs = buildList {
+		if (jsonDir.isNotBlank()) {
+			add("--json-dir=$jsonDir")
+		}
+		if (outputPath.isNotBlank()) {
+			add("--output=$outputPath")
+		}
+		if (minRecipeId.isNotBlank()) {
+			add("--min-recipe-id=$minRecipeId")
+		}
+		if (maxRecipeId.isNotBlank()) {
+			add("--max-recipe-id=$maxRecipeId")
+		}
+		if (project.findProperty("parse.force")?.toString() == "true") {
+			add("--force")
+		}
+		if (project.findProperty("parse.dryRun")?.toString() == "true") {
+			add("--dry-run")
+		}
+	}
+	args = extraArgs
+}
+
 tasks.register<JavaExec>("deleteAccount") {
 	group = "application"
 	description = "Deletes a user account for a verified email deletion request, dry run unless deleteAccount" +

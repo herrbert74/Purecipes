@@ -18,6 +18,8 @@ internal class RecipeNutritionService(
 	private val lookupRepository: NutritionLookupRepository,
 	private val lineOverridesProvider: () -> Map<IngredientLineOverrideKey, IngredientLineOverride> =
 		IngredientLineOverridesLoader::loadDefaultOverrides,
+	private val parsedLinesProvider: () -> Map<String, List<CachedParsedIngredientLine>> =
+		ParsedIngredientLinesLoader::loadDefaultParsedLines,
 ) {
 
 	constructor(dataSource: DataSource) : this(
@@ -32,9 +34,10 @@ internal class RecipeNutritionService(
 		recipeId: Int,
 		lookupIndex: NutritionLookupIndex = lookupRepository.loadIndex(),
 		lineOverrides: Map<IngredientLineOverrideKey, IngredientLineOverride> = lineOverridesProvider(),
+		parsedLines: Map<String, List<CachedParsedIngredientLine>> = parsedLinesProvider(),
 	): RecipeNutritionPersistResult {
 		val ingredients = recipeNutritionRepository.loadRecipeIngredients(recipeId)
-		val calculation = RecipeNutritionCalculator(lookupIndex, lineOverrides).calculate(ingredients)
+		val calculation = RecipeNutritionCalculator(lookupIndex, lineOverrides, parsedLines).calculate(ingredients)
 		persist(recipeId, calculation, lookupIndex)
 		return RecipeNutritionPersistResult(
 			recipeId = recipeId,
@@ -59,9 +62,10 @@ internal class RecipeNutritionService(
 		}
 		val lookupIndex = lookupRepository.loadIndex()
 		val lineOverrides = lineOverridesProvider()
+		val parsedLines = parsedLinesProvider()
 		val total = recipeIds.size
 		return recipeIds.mapIndexed { index, recipeId ->
-			val result = calculateAndPersist(recipeId, lookupIndex, lineOverrides)
+			val result = calculateAndPersist(recipeId, lookupIndex, lineOverrides, parsedLines)
 			onProgress(index + 1, total)
 			result
 		}

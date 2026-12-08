@@ -1,11 +1,13 @@
 package app.purecipes.backend.tools
 
+import app.purecipes.backend.feature.nutrition.CachedParsedIngredientLine
 import app.purecipes.backend.feature.nutrition.FdcFoodMatchingSupport
 import app.purecipes.backend.feature.nutrition.IngredientLineOverride
 import app.purecipes.backend.feature.nutrition.IngredientLineOverrideKey
 import app.purecipes.backend.feature.nutrition.IngredientLineOverridesLoader
 import app.purecipes.backend.feature.nutrition.IngredientLineParser
 import app.purecipes.backend.feature.nutrition.NutritionNameNormalizer
+import app.purecipes.backend.feature.nutrition.ParsedIngredientLinesLoader
 import java.math.BigDecimal
 import java.sql.ResultSet
 import javax.sql.DataSource
@@ -20,9 +22,11 @@ internal class IngredientSnapshotExporter(
 		verifyPinnedMatchesAgainstDb: Boolean = false,
 		lineOverrides: Map<IngredientLineOverrideKey, IngredientLineOverride> =
 			IngredientLineOverridesLoader.loadDefaultOverrides(),
+		parsedLines: Map<String, List<CachedParsedIngredientLine>> =
+			ParsedIngredientLinesLoader.loadDefaultParsedLines(),
 	): IngredientSnapshotData {
 		val dbRows = loadDbRows()
-		val lineRows = buildLineSnapshotRows(dbRows, lineOverrides)
+		val lineRows = buildLineSnapshotRows(dbRows, lineOverrides, parsedLines)
 		val nameRows = buildNameSnapshotRows(
 			dbRows = dbRows,
 			lineRows = lineRows,
@@ -40,6 +44,7 @@ internal class IngredientSnapshotExporter(
 	private fun buildLineSnapshotRows(
 		dbRows: List<DbIngredientSnapshotRow>,
 		lineOverrides: Map<IngredientLineOverrideKey, IngredientLineOverride>,
+		parsedLines: Map<String, List<CachedParsedIngredientLine>>,
 	): List<IngredientLineSnapshotRow> =
 		dbRows
 			.groupBy(DbIngredientSnapshotRow::sourceUrl)
@@ -67,6 +72,10 @@ internal class IngredientSnapshotExporter(
 									override = lineOverrides[
 										IngredientLineOverrideKey(row.sourceUrl, row.rawText.trim()),
 									],
+									cachedParse = ParsedIngredientLinesLoader.resolveSingleLine(
+										rawText = row.rawText,
+										parsedLines = parsedLines,
+									),
 								)
 							}
 					}
@@ -85,39 +94,44 @@ internal class IngredientSnapshotExporter(
 			}
 		}
 
+	private fun firstNonBlank(vararg values: String?): String =
+		values.firstOrNull { !it.isNullOrBlank() }.orEmpty()
+
 	private fun toLineSnapshotRow(
 		row: DbIngredientSnapshotRow,
 		override: IngredientLineOverride? = null,
+		cachedParse: CachedParsedIngredientLine? = null,
 	): IngredientLineSnapshotRow {
-		val parsedFallback = if (row.parsedName == null) {
+		val parsedFallback = if (row.parsedName == null && cachedParse == null) {
 			IngredientLineParser.parse(row.rawText)
 		} else {
 			null
 		}
-		val parsedName = override?.lookupName?.ifBlank { null }
-			?: row.parsedName
-			?: parsedFallback?.parsedName.orEmpty()
-		val kind = override?.kind?.ifBlank { null }
-			?: IngredientSnapshotClassifier.classifyLineKind(row.rawText, parsedName)
+		val parsedName = firstNonBlank(
+			override?.lookupName,
+			cachedParse?.lookupName,
+			row.parsedName,
+			parsedFallback?.parsedName,
+		)
+		val kind = firstNonBlank(override?.kind, cachedParse?.kind)
+			.ifBlank { IngredientSnapshotClassifier.classifyLineKind(row.rawText, parsedName) }
 		val isIngredient = kind == IngredientSnapshotClassifier.KIND_INGREDIENT
 		val quantity = if (isIngredient) {
-			override?.quantity?.ifBlank { null }
-				?: formatQuantity(row.quantity ?: parsedFallback?.quantity)
+			firstNonBlank(
+				override?.quantity,
+				cachedParse?.quantity,
+				formatQuantity(row.quantity ?: parsedFallback?.quantity),
+			)
 		} else {
 			""
 		}
 		val unit = if (isIngredient) {
-			override?.unit?.ifBlank { null }
-				?: (row.unit ?: parsedFallback?.unit).orEmpty()
+			firstNonBlank(override?.unit, cachedParse?.unit, row.unit, parsedFallback?.unit)
 		} else {
 			""
 		}
-		val lookupName = if (isIngredient) {
-			resolveLookupName(parsedName)
-		} else {
-			""
-		}
-		val groupName = override?.groupName?.ifBlank { null } ?: row.groupName.orEmpty()
+		val lookupName = if (isIngredient) resolveLookupName(parsedName) else ""
+		val groupName = firstNonBlank(override?.groupName, row.groupName)
 		return IngredientLineSnapshotRow(
 			sourceUrl = sanitizeTsvField(row.sourceUrl),
 			groupIndex = row.groupIndex,

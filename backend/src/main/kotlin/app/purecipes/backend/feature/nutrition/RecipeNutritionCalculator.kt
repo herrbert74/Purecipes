@@ -21,6 +21,7 @@ internal data class IngredientNutritionCalculationResult(
 internal class RecipeNutritionCalculator(
 	private val lookupIndex: NutritionLookupIndex,
 	private val lineOverrides: Map<IngredientLineOverrideKey, IngredientLineOverride> = emptyMap(),
+	private val parsedLines: Map<String, List<CachedParsedIngredientLine>> = emptyMap(),
 ) {
 
 	fun calculate(ingredients: List<RecipeIngredientRow>): RecipeNutritionCalculationResult {
@@ -33,7 +34,12 @@ internal class RecipeNutritionCalculator(
 		val countableResults = flaggedResults.filterIndexed { index, result ->
 			val ingredient = ingredients[index]
 			val overrideKind = lineOverrideFor(ingredient)?.kind.orEmpty()
-			val isCountableLine = when (overrideKind) {
+			val cachedKind = ParsedIngredientLinesLoader
+				.resolveSingleLine(ingredient.rawText, parsedLines)
+				?.kind
+				.orEmpty()
+			val effectiveKind = overrideKind.ifBlank { cachedKind }
+			val isCountableLine = when (effectiveKind) {
 				"heading", "note", "equipment" -> false
 				"ingredient" -> true
 				else -> !IngredientVocabulary.isIgnorableIngredientLine(result.parsed.rawText)
@@ -134,9 +140,37 @@ internal class RecipeNutritionCalculator(
 			}
 		}
 
+	private fun resolveBaseParsedLine(rawText: String): ParsedIngredientLine {
+		val cached = ParsedIngredientLinesLoader.resolveSingleLine(rawText, parsedLines)
+		val normalizedName = cached?.lookupName?.let(NutritionNameNormalizer::forLookup).orEmpty()
+		return when {
+			cached == null -> IngredientLineParser.parse(rawText)
+			cached.kind in setOf("heading", "note", "equipment") -> ParsedIngredientLine(
+				rawText = rawText,
+				quantity = null,
+				unit = null,
+				parsedName = "",
+				isMeasurable = false,
+			)
+
+			normalizedName.isBlank() -> IngredientLineParser.parse(rawText)
+			else -> {
+				val quantity = cached.quantity.toBigDecimalOrNull()
+				val unit = cached.unit.ifBlank { null }
+				ParsedIngredientLine(
+					rawText = rawText,
+					quantity = quantity,
+					unit = unit,
+					parsedName = normalizedName,
+					isMeasurable = quantity != null && unit != null,
+				)
+			}
+		}
+	}
+
 	private fun calculateIngredient(ingredient: RecipeIngredientRow): IngredientNutritionCalculationResult {
 		val parsed = applyLineOverride(
-			parsed = IngredientLineParser.parse(ingredient.rawText),
+			parsed = resolveBaseParsedLine(ingredient.rawText),
 			override = lineOverrideFor(ingredient),
 		)
 		if (!parsed.isMeasurable) {
