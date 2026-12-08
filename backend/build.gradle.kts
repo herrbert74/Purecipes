@@ -78,8 +78,6 @@ val toolsSourceSet = sourceSets.create("tools") {
 
 sourceSets {
 	main {
-		kotlin.srcDir(rootProject.file("scripts/scraping"))
-		kotlin.exclude("**/*.kts")
 		resources.srcDir(generatedBackendResourcesDir)
 	}
 }
@@ -103,6 +101,7 @@ kotlin {
 }
 
 dependencies {
+	implementation(project(":backend-core"))
 	implementation(project(":shared:domain"))
 
 	implementation(libs.hikariCp)
@@ -120,7 +119,6 @@ dependencies {
 	implementation(libs.ktor.utils)
 
 	implementation(libs.postgresql)
-	"toolsImplementation"(libs.tensorflowJava)
 
 	testImplementation(kotlin("test"))
 	testImplementation(libs.h2)
@@ -170,261 +168,82 @@ tasks.register("jvmTest") {
 	dependsOn(tasks.test)
 }
 
-tasks.register<JavaExec>("reportUnknownIngredients") {
+tasks.register("reportUnknownIngredients") {
 	group = "verification"
-	description = "Reports recipe ingredients that do not match app ingredient options"
-	classpath = toolsSourceSet.runtimeClasspath
-	mainClass.set("app.purecipes.backend.tools.UnknownIngredientsReportKt")
-	args = project.findProperty("report.output")?.toString()?.let { listOf("--output", it) }.orEmpty()
+	description = "Delegates to :recipe-pipeline:reportUnmatchedPantryIngredients"
+	dependsOn(":recipe-pipeline:reportUnmatchedPantryIngredients")
 }
 
-tasks.register<JavaExec>("reportRecipeVisibility") {
+tasks.register("reportRecipeVisibility") {
 	group = "verification"
-	description = "Reports recipe visibility buckets and source-domain breakdown"
-	classpath = toolsSourceSet.runtimeClasspath
-	mainClass.set("app.purecipes.backend.tools.RecipeVisibilityAnalysisReportKt")
-	args = project.findProperty("report.output")?.toString()?.let { listOf("--output", it) }.orEmpty()
+	description = "Delegates to :recipe-pipeline:reportPantrySearchVisibility"
+	dependsOn(":recipe-pipeline:reportPantrySearchVisibility")
 }
 
-tasks.register<JavaExec>("reportIngredientFoodMatches") {
+tasks.register("reportIngredientFoodMatches") {
 	group = "verification"
-	description = "Reports ingredient lines missing food-table matches or gram weights"
-	classpath = toolsSourceSet.runtimeClasspath
-	mainClass.set("app.purecipes.backend.tools.IngredientFoodMatchReportKt")
-	val extraArgs = buildList {
-		project.findProperty("report.output")?.toString()?.let {
-			add("--output")
-			add(it)
-		}
-		if (project.findProperty("report.includeScraped")?.toString() == "true") {
-			add("--include-scraped")
-		}
-	}
-	args = extraArgs
+	description = "Delegates to :recipe-pipeline:reportIngredientFoodMatches"
+	dependsOn(":recipe-pipeline:reportIngredientFoodMatches")
 }
 
-tasks.register<JavaExec>("snapshotIngredients") {
+tasks.register("snapshotIngredients") {
 	group = "verification"
-	description = "Exports names.tsv and lines.tsv ingredient snapshots from the database"
-	classpath = toolsSourceSet.runtimeClasspath
-	mainClass.set("app.purecipes.backend.tools.IngredientSnapshotMainKt")
-	val snapshotDir = project.findProperty("snapshot.dir")?.toString().orEmpty()
-	val snapshotMode = project.findProperty("snapshot.mode")?.toString().orEmpty().ifBlank { "write" }
-	val extraArgs = buildList {
-		add("--mode=$snapshotMode")
-		if (snapshotDir.isNotBlank()) {
-			add("--dir=$snapshotDir")
-		}
-		if (project.findProperty("snapshot.failOnDiff")?.toString() == "true") {
-			add("--fail-on-diff")
-		}
-		if (project.findProperty("snapshot.seedPins")?.toString() == "true") {
-			add("--seed-pins")
-		}
-	}
-	args = extraArgs
+	description = "Delegates to :recipe-pipeline:snapshot"
+	dependsOn(":recipe-pipeline:snapshot")
 }
 
-tasks.register<JavaExec>("diffIngredientSnapshot") {
+tasks.register("diffIngredientSnapshot") {
 	group = "verification"
-	description = "Diffs the database ingredient snapshot against committed names.tsv and lines.tsv"
-	classpath = toolsSourceSet.runtimeClasspath
-	mainClass.set("app.purecipes.backend.tools.IngredientSnapshotMainKt")
-	val snapshotDir = project.findProperty("snapshot.dir")?.toString().orEmpty()
-	val failOnDiff = project.findProperty("snapshot.failOnDiff")?.toString() != "false"
-	val extraArgs = buildList {
-		add("--mode=diff")
-		if (snapshotDir.isNotBlank()) {
-			add("--dir=$snapshotDir")
-		}
-		if (failOnDiff) {
-			add("--fail-on-diff")
-		}
-		if (project.findProperty("snapshot.seedPins")?.toString() == "true") {
-			add("--seed-pins")
-		}
-	}
-	args = extraArgs
+	description = "Delegates to :recipe-pipeline:diffSnapshot"
+	dependsOn(":recipe-pipeline:diffSnapshot")
 }
 
-tasks.register<JavaExec>("suggestIngredientMatches") {
+tasks.register("suggestIngredientMatches") {
 	group = "verification"
-	description = "Generates offline lexical/trigram and optional local ML-embedding suggestions into suggestions.tsv"
-	classpath = toolsSourceSet.runtimeClasspath
-	mainClass.set("app.purecipes.backend.tools.IngredientSuggestionMainKt")
-	val suggestDir = project.findProperty("suggest.dir")?.toString().orEmpty()
-	val suggestScope = project.findProperty("suggest.scope")?.toString().orEmpty()
-	val suggestQuery = project.findProperty("suggest.query")?.toString().orEmpty()
-	val suggestLimit = project.findProperty("suggest.limit")?.toString().orEmpty()
-	val modelPath = project.findProperty("suggest.modelPath")?.toString().orEmpty()
-		.ifBlank {
-			val rootModel = rootProject.file(".use_v4")
-			if (rootModel.isDirectory) rootModel.absolutePath else ""
-		}
-	val extraArgs = buildList {
-		if (suggestDir.isNotBlank()) {
-			add("--dir=$suggestDir")
-		}
-		if (suggestScope.isNotBlank()) {
-			add("--scope=$suggestScope")
-		}
-		if (suggestQuery.isNotBlank()) {
-			add("--query=$suggestQuery")
-		}
-		if (suggestLimit.isNotBlank()) {
-			add("--limit=$suggestLimit")
-		}
-		if (modelPath.isNotBlank()) {
-			add("--model-path=$modelPath")
-		}
-		if (project.findProperty("suggest.accept")?.toString() == "true") {
-			add("--accept")
-		}
-	}
-	args = extraArgs
+	description = "Delegates to :recipe-pipeline:suggest"
+	dependsOn(":recipe-pipeline:suggest")
 }
 
-tasks.register<JavaExec>("rebuildIngredientData") {
+tasks.register("rebuildIngredientData") {
 	group = "application"
-	description = "Recomputes scraped ingredient groups, lines, measurements, and nutrition from DB and JSON archive"
-	classpath = toolsSourceSet.runtimeClasspath
-	mainClass.set("app.purecipes.backend.tools.RebuildIngredientDataMainKt")
-	val jsonDir = project.findProperty("rebuild.jsonDir")?.toString().orEmpty()
-	val restoreLinesTsv = project.findProperty("rebuild.restoreLinesTsv")?.toString().orEmpty()
-	val extraArgs = buildList {
-		if (jsonDir.isNotBlank()) {
-			add("--json-dir=$jsonDir")
-		}
-		if (restoreLinesTsv.isNotBlank()) {
-			add("--restore-lines-tsv=$restoreLinesTsv")
-		}
-		if (project.findProperty("rebuild.fromJson")?.toString() == "true") {
-			add("--from-json")
-		}
-		if (project.findProperty("rebuild.noSyncJson")?.toString() == "true") {
-			add("--no-sync-json")
-		}
-		if (project.findProperty("rebuild.noJson")?.toString() == "true") {
-			add("--no-json")
-		}
-		if (project.findProperty("rebuild.onlyChangedLines")?.toString() == "true") {
-			add("--only-changed-lines")
-		}
-	}
-	args = extraArgs
+	description = "Delegates to :recipe-pipeline:rebuild"
+	dependsOn(":recipe-pipeline:rebuild")
 }
 
-tasks.register<JavaExec>("importScrapedJson") {
+tasks.register("importScrapedJson") {
 	group = "application"
-	description = "Imports scraped recipe JSON files into Postgres using the backend schema"
-	classpath = toolsSourceSet.runtimeClasspath
-	mainClass.set("app.purecipes.backend.tools.ImportScrapedJsonMainKt")
-	val jsonDir = project.findProperty("importJson.dir")?.toString().orEmpty()
-	val extraArgs = buildList {
-		if (jsonDir.isNotBlank()) {
-			add("--json-dir=$jsonDir")
-		}
-		if (project.findProperty("importJson.upsertExisting")?.toString() == "true") {
-			add("--upsert-existing")
-		}
-		if (project.findProperty("importJson.calculateNutrition")?.toString() == "true") {
-			add("--calculate-nutrition")
-		}
-	}
-	args = extraArgs
+	description = "Delegates to :recipe-pipeline:importJson"
+	dependsOn(":recipe-pipeline:importJson")
 }
 
-tasks.register<JavaExec>("calculateRecipeNutrition") {
+tasks.register("calculateRecipeNutrition") {
 	group = "application"
-	description = "Calculates and stores recipe nutrition from parsed ingredients"
-	classpath = toolsSourceSet.runtimeClasspath
-	mainClass.set("app.purecipes.backend.tools.CalculateRecipeNutritionMainKt")
-	val recipeId = project.findProperty("nutrition.recipeId")?.toString().orEmpty()
-	val recipeIds = project.findProperty("nutrition.recipeIds")?.toString().orEmpty()
-	val extraArgs = buildList {
-		if (recipeId.isNotBlank()) {
-			add("--recipe-id=$recipeId")
-		} else if (recipeIds.isNotBlank()) {
-			add("--recipe-ids=$recipeIds")
-		}
-		if (project.findProperty("nutrition.allRecipes")?.toString() == "true") {
-			add("--all-recipes")
-		}
-		if (project.findProperty("nutrition.verbose")?.toString() == "true") {
-			add("--verbose")
-		}
-		if (project.findProperty("nutrition.reportUnmatched")?.toString() == "true") {
-			add("--report-unmatched")
-		}
-	}
-	args = extraArgs
+	description = "Delegates to :recipe-pipeline:calculateNutrition"
+	dependsOn(":recipe-pipeline:calculateNutrition")
 }
 
-tasks.register<JavaExec>("importNutritionSeed") {
+tasks.register("importNutritionSeed") {
 	group = "application"
-	description = "Imports USDA FoodData Central foundation foods into nutrition tables"
-	classpath = toolsSourceSet.runtimeClasspath
-	mainClass.set("app.purecipes.backend.tools.NutritionSeedImporterMainKt")
-	val fdcJsonPath = project.findProperty("nutrition.fdcJson")?.toString().orEmpty()
-	val extraArgs = buildList {
-		if (fdcJsonPath.isNotBlank()) {
-			add("--fdc-json=$fdcJsonPath")
-		}
-		if (project.findProperty("nutrition.dryRun")?.toString() == "true") {
-			add("--dry-run")
-		}
-		if (project.findProperty("nutrition.replace")?.toString() == "true") {
-			add("--replace")
-		}
-		if (project.findProperty("nutrition.skipAliases")?.toString() == "true") {
-			add("--skip-aliases")
-		}
-	}
-	args = extraArgs
+	description = "Delegates to :recipe-pipeline:importNutritionSeed"
+	dependsOn(":recipe-pipeline:importNutritionSeed")
 }
 
-tasks.register<JavaExec>("syncNutritionCatalogue") {
+tasks.register("syncNutritionCatalogue") {
 	group = "application"
-	description = "Syncs nutrition_foods, nutrition_food_aliases, and nutrition_food_measures from source to target DB"
-	classpath = toolsSourceSet.runtimeClasspath
-	mainClass.set("app.purecipes.backend.tools.SyncNutritionCatalogueMainKt")
-	val sourceUrl = project.findProperty("nutritionSync.sourceUrl")?.toString().orEmpty()
-	val sourceUser = project.findProperty("nutritionSync.sourceUser")?.toString().orEmpty()
-	val sourcePassword = project.findProperty("nutritionSync.sourcePassword")?.toString().orEmpty()
-	val extraArgs = buildList {
-		if (sourceUrl.isNotBlank()) {
-			add("--source-url=$sourceUrl")
-		}
-		if (sourceUser.isNotBlank()) {
-			add("--source-user=$sourceUser")
-		}
-		if (sourcePassword.isNotBlank()) {
-			add("--source-password=$sourcePassword")
-		}
-		if (project.findProperty("nutritionSync.dryRun")?.toString() == "true") {
-			add("--dry-run")
-		}
-	}
-	args = extraArgs
+	description = "Delegates to :recipe-pipeline:syncCatalogue"
+	dependsOn(":recipe-pipeline:syncCatalogue")
 }
 
-tasks.register<JavaExec>("enrichRecipes") {
+tasks.register("enrichRecipes") {
 	group = "application"
-	description =
-		"Enriches missing recipe attributes (cuisine, meal_type, difficulty, cooking_method, dietary) via USE v4"
-	classpath = toolsSourceSet.runtimeClasspath
-	mainClass.set("app.purecipes.backend.tools.EnrichRecipesMainKt")
-	val modelPath = project.findProperty("enrich.modelPath")?.toString().orEmpty()
-		.ifBlank {
-			System.getenv("USE_MODEL_PATH")?.takeIf(String::isNotBlank)
-				?: rootProject.file(".use_v4").takeIf { it.isDirectory }?.absolutePath.orEmpty()
-		}
-	val extraArgs = buildList {
-		if (modelPath.isNotBlank()) {
-			add("--model-path=$modelPath")
-		}
-	}
-	args = extraArgs
+	description = "Delegates to :recipe-pipeline:enrich"
+	dependsOn(":recipe-pipeline:enrich")
+}
+
+tasks.register("parseScrapedIngredients") {
+	group = "application"
+	description = "Delegates to :recipe-pipeline:parse"
+	dependsOn(":recipe-pipeline:parse")
 }
 
 tasks.register<JavaExec>("deleteAccount") {

@@ -13,9 +13,9 @@ How a scraped ingredient line becomes a classified row, a parsed quantity/unit/n
 
 1. **Determinism.** Every ingredient row, pantry match, and nutrition total is a deterministic function of versioned inputs: the saved scrape JSON archive, USDA FoodData Central seed data, repository code, and the decision TSV files in `backend/data/ingredients/`. No network or LLM calls happen during import, rebuild, or nutrition calculation.
 2. **Decisions are data, not code.** Reviewing an ingredient name or fixing an ambiguous recipe line records a row in `names.tsv` (`status = pinned`) or `line-overrides.tsv` instead of adding fragile global regexes that silently alter older recipes.
-3. **Specific beats general.** Matching follows a strict precedence chain:
+3. **Specific beats general.** Matching and parsing follow a strict precedence chain:
    ```text
-   line-overrides.tsv ──► pinned row in names.tsv ──► handwritten alias ──► exact USDA name ──► token overlap
+   line-overrides.tsv ──► parsed-lines.tsv (NLP cache) ──► pinned row in names.tsv ──► handwritten alias ──► exact USDA name ──► token overlap
    ```
    Once a `lookup_name` is `pinned` in `names.tsv`, global parser or scorer changes cannot move its pantry item or USDA food match.
 4. **Every rule change shows its blast radius.** `./gradlew diffIngredientSnapshot` compares the live PostgreSQL database against `names.tsv` and `lines.tsv` and fails if any ingredient name or line changed unexpectedly.
@@ -55,7 +55,7 @@ Raw scraped line (JSON / DB)
 ```
 
 > [!NOTE]
-> Offline CLI tools (`importScrapedJson`, `rebuildIngredientData`, `snapshotIngredients`, `diffIngredientSnapshot`, `suggestIngredientMatches`, `calculateRecipeNutrition`, `importNutritionSeed`, `syncNutritionCatalogue`, `enrichRecipes`) live in `backend/src/tools/kotlin/app/purecipes/backend/tools/` (`tools` Gradle source set). Neither those CLI classes nor `tensorflow-java` are bundled into the production Ktor `:backend:shadowJar`.
+> Offline CLI tools (`scrape`, `parse`, `suggest`, `calculateNutrition`, `snapshot`, `diffSnapshot`, `enrich`, `syncCatalogue`, `importJson`, `rebuild`) live in the dedicated [`:recipe-pipeline`](../recipe-pipeline/README.md) Gradle module (with delegating aliases in `:backend`). Neither `:recipe-pipeline` nor `tensorflow-java` are bundled into the production Ktor `:backend:shadowJar`.
 
 ---
 

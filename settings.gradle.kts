@@ -72,6 +72,8 @@ dependencyResolutionManagement {
 rootProject.name = "Purecipes"
 include(":app")
 include(":backend")
+include(":backend-core")
+include(":recipe-pipeline")
 include(":umbrella")
 include(":base:kotlin")
 include(":feature:ads:data")
