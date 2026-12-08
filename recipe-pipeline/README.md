@@ -29,15 +29,25 @@ line-overrides.tsv  ──►  parsed-lines.tsv (NLP cache)  ──►  legacy K
 ## The 5 Steps (Run in Order)
 
 ### Step 1: Scrape
-Fetch recipe HTML via `recipe-scrapers`, save raw JSON to `~/Purecipes/recipeoutput/recipes`, and insert base recipes into local Postgres:
+Fetch recipe HTML via `recipe-scrapers`, save raw JSON to `~/Purecipes/recipeoutput/recipes`, and insert base recipes into local Postgres (pick one):
 
 ```bash
-./gradlew :recipe-pipeline:scrape \
-  -Pscrape.site=allrecipes \
-  -Pscrape.outputDir=~/Purecipes/recipeoutput \
-  -Pscrape.urlsFile=~/documents/recipes/allrecipes.txt \
-  -Pscrape.maxUrls=50 \
-  -Pscrape.calculateNutrition=false
+./gradlew :recipe-pipeline:scrape -Pscrape.site=allrecipes -Pscrape.outputDir=~/Purecipes/recipeoutput -Pscrape.urlsFile=~/Purecipes/recipesurls/allrecipes.txt
+./gradlew :recipe-pipeline:scrape -Pscrape.site=bonappetit -Pscrape.outputDir=~/Purecipes/recipeoutput -Pscrape.urlsFile=~/Purecipes/recipesurls/bonappetit.txt
+./gradlew :recipe-pipeline:scrape -Pscrape.site=epicurious -Pscrape.outputDir=~/Purecipes/recipeoutput -Pscrape.urlsFile=~/Purecipes/recipesurls/epicurious.txt
+./gradlew :recipe-pipeline:scrape -Pscrape.site=foodnetwork -Pscrape.outputDir=~/Purecipes/recipeoutput -Pscrape.urlsFile=~/Purecipes/recipesurls/foodnetwork.txt
+./gradlew :recipe-pipeline:scrape -Pscrape.site=mob -Pscrape.outputDir=~/Purecipes/recipeoutput -Pscrape.urlsFile=~/Purecipes/recipesurls/mob.txt
+./gradlew :recipe-pipeline:scrape -Pscrape.site=seriouseats -Pscrape.outputDir=~/Purecipes/recipeoutput -Pscrape.urlsFile=~/Purecipes/recipesurls/seriouseats.txt
+./gradlew :recipe-pipeline:scrape -Pscrape.site=natashasbaking -Pscrape.outputDir=~/Purecipes/recipeoutput -Pscrape.urlsFile=~/Purecipes/recipesurls/natashasbaking.txt
+./gradlew :recipe-pipeline:scrape -Pscrape.site=breadtopia -Pscrape.outputDir=~/Purecipes/recipeoutput -Pscrape.urlsFile=~/Purecipes/recipesurls/breadtopia.txt
+./gradlew :recipe-pipeline:scrape -Pscrape.site=greatbritishrecipes -Pscrape.outputDir=~/Purecipes/recipeoutput -Pscrape.urlsFile=~/Purecipes/recipesurls/greatbritishrecipes.txt
+./gradlew :recipe-pipeline:scrape -Pscrape.site=bbcgoodfood -Pscrape.outputDir=~/Purecipes/recipeoutput -Pscrape.urlsFile=~/Purecipes/recipesurls/bbcgoodfood.txt
+./gradlew :recipe-pipeline:scrape -Pscrape.site=jamieoliver -Pscrape.outputDir=~/Purecipes/recipeoutput -Pscrape.urlsFile=~/Purecipes/recipesurls/jamieoliver.txt
+./gradlew :recipe-pipeline:scrape -Pscrape.site=paulhollywood -Pscrape.outputDir=~/Purecipes/recipeoutput -Pscrape.urlsFile=~/Purecipes/recipesurls/paulhollywood.txt
+# Optional flags:
+# -Pscrape.maxUrls=50
+# -Pscrape.parseNlp=false
+# -Pscrape.calculateNutrition=false
 ```
 
 ### Step 2: Parse Ingredients (`ingredient-parser-nlp`)

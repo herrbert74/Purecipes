@@ -63,7 +63,8 @@ private fun runWebScrapeMode(config: Config, recipesDir: File) {
 	val filtered = filterRecipeUrls(discovered, websiteUrl, config.recipeUrlPattern)
 	println("Filtered to ${filtered.size} recipe URLs after host/pattern filtering")
 	val selected = selectUrlsAfterPrecheck(config, filtered)
-	println("Processing ${selected.size} filtered recipe URLs")
+	val limitLabel = if (config.maxUrls > 0) " (max new imports=${config.maxUrls})" else ""
+	println("Queued ${selected.size} filtered recipe URLs$limitLabel")
 
 	val scraped = executeScrapeQueue(config, recipesDir, selected)
 	println("Successfully scraped ${scraped.size} recipes")
@@ -80,9 +81,13 @@ private fun runWebScrapeMode(config: Config, recipesDir: File) {
 	}
 }
 
-private fun selectUrlsAfterPrecheck(config: Config, filtered: List<String>): List<String> {
-	val candidates = if (config.precheckDb && !config.upsertExisting) {
-		val existing = precheckExistingUrls(config, filtered)
+internal fun selectUrlsAfterPrecheck(
+	config: Config,
+	filtered: List<String>,
+	findExistingUrls: (List<String>) -> Set<String> = { urls -> precheckExistingUrls(config, urls) },
+): List<String> =
+	if (config.precheckDb && !config.upsertExisting) {
+		val existing = findExistingUrls(filtered)
 		if (existing.isNotEmpty()) {
 			println("Pre-check: skipping ${existing.size} URLs already in database")
 		}
@@ -90,34 +95,52 @@ private fun selectUrlsAfterPrecheck(config: Config, filtered: List<String>): Lis
 	} else {
 		filtered
 	}
-	return if (config.maxUrls > 0) candidates.take(config.maxUrls) else candidates
-}
 
 private fun executeScrapeQueue(
 	config: Config,
 	recipesDir: File,
 	initialUrls: List<String>,
 ): List<Pair<RecipeData, Int?>> {
+	ensureSchema(config)
+	return openConnection(config).use { dbConnection ->
+		dbConnection.autoCommit = false
+		drainScrapeQueue(
+			initialUrls = initialUrls,
+			maxUrls = config.maxUrls,
+		) { url, processed, queue ->
+			processQueueUrl(config, dbConnection, recipesDir, url, processed, queue)
+		}
+	}
+}
+
+internal fun drainScrapeQueue(
+	initialUrls: List<String>,
+	maxUrls: Int,
+	processUrl: (url: String, processed: Set<String>, queue: ArrayDeque<String>) -> Pair<RecipeData, Int?>?,
+): List<Pair<RecipeData, Int?>> {
 	val queue = ArrayDeque(initialUrls)
 	val processed = mutableSetOf<String>()
 	val scraped = mutableListOf<Pair<RecipeData, Int?>>()
-	ensureSchema(config)
-	openConnection(config).use { dbConnection ->
-		dbConnection.autoCommit = false
-		while (queue.isNotEmpty() && !reachedMaxUrls(config, scraped.size)) {
-			val url = queue.removeFirst()
-			if (processed.add(url)) {
-				processQueueUrl(config, dbConnection, recipesDir, url, processed, queue, scraped)
+	var importedCount = 0
+	while (queue.isNotEmpty() && !reachedMaxUrls(maxUrls, importedCount)) {
+		val url = queue.removeFirst()
+		if (processed.add(url)) {
+			val result = processUrl(url, processed, queue)
+			if (result != null) {
+				scraped += result
+				if (result.second != null) {
+					importedCount++
+				}
 			}
 		}
 	}
 	return scraped
 }
 
-private fun reachedMaxUrls(config: Config, scrapedCount: Int): Boolean {
-	val reached = config.maxUrls > 0 && scrapedCount >= config.maxUrls
+private fun reachedMaxUrls(maxUrls: Int, importedCount: Int): Boolean {
+	val reached = maxUrls > 0 && importedCount >= maxUrls
 	if (reached) {
-		println("Reached --max-urls limit (${config.maxUrls})")
+		println("Reached --max-urls limit ($maxUrls)")
 	}
 	return reached
 }
@@ -129,19 +152,20 @@ private fun processQueueUrl(
 	url: String,
 	processed: Set<String>,
 	queue: ArrayDeque<String>,
-	scraped: MutableList<Pair<RecipeData, Int?>>,
-) {
+): Pair<RecipeData, Int?>? {
 	val recipe = scrapeRecipeWithPython(url)
-	if (recipe == null) {
+	val result = if (recipe == null) {
 		expandCollectionUrl(url, config.simpleScraperTimeoutSeconds, processed, queue)
+		null
 	} else {
 		val dbId = saveRecipe(dbConnection, recipe, config.upsertExisting)
-		scraped += (recipe to dbId)
 		persistScrapedRecipeFile(recipesDir, recipe, dbId)
+		recipe to dbId
 	}
 	if (config.sleepMillis > 0) {
 		Thread.sleep(config.sleepMillis)
 	}
+	return result
 }
 
 private fun expandCollectionUrl(
