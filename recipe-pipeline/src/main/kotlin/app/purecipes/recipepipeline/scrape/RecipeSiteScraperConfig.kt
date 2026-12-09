@@ -71,6 +71,10 @@ val knownWebsites = mapOf(
 				"(?![a-z0-9-]+-recipes/?$)[a-z0-9-]+/?$",
 		),
 	),
+	"bbcfood" to SiteConfig(
+		url = "https://www.bbc.co.uk/food",
+		recipePattern = Regex("^/food/recipes/[^/]+/?$"),
+	),
 	"bbcgoodfood" to SiteConfig(
 		url = "https://www.bbcgoodfood.com",
 		recipePattern = Regex("^/recipes/(?!collection/|category/)[^/]+/?$"),
