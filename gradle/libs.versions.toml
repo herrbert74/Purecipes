@@ -2,8 +2,8 @@
 
 #common configuration
 
-versionCode = "23"
-versionName = "0.18.0"
+versionCode = "24"
+versionName = "0.19.0"
 minSdkVersion = "24"
 compileSdkMinorVersion = "2"
 compileSdkVersion = "37"
