@@ -216,10 +216,30 @@ const val RECIPE_DRAFTS_TABLE_SQL = """
 		generated_description TEXT,
 		generated_instruction_steps_json TEXT,
 		generated_image_url VARCHAR(512),
+		ai_validation_warnings_json TEXT,
+		ai_text_model VARCHAR(64),
+		ai_image_model VARCHAR(64),
+		ai_generated_at TIMESTAMP,
 		editor_notes TEXT,
 		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 		updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 	)
+"""
+
+const val RECIPE_DRAFTS_ADD_AI_VALIDATION_WARNINGS_JSON_SQL = """
+	ALTER TABLE recipe_drafts ADD COLUMN IF NOT EXISTS ai_validation_warnings_json TEXT
+"""
+
+const val RECIPE_DRAFTS_ADD_AI_TEXT_MODEL_SQL = """
+	ALTER TABLE recipe_drafts ADD COLUMN IF NOT EXISTS ai_text_model VARCHAR(64)
+"""
+
+const val RECIPE_DRAFTS_ADD_AI_IMAGE_MODEL_SQL = """
+	ALTER TABLE recipe_drafts ADD COLUMN IF NOT EXISTS ai_image_model VARCHAR(64)
+"""
+
+const val RECIPE_DRAFTS_ADD_AI_GENERATED_AT_SQL = """
+	ALTER TABLE recipe_drafts ADD COLUMN IF NOT EXISTS ai_generated_at TIMESTAMP
 """
 
 const val RECIPE_DRAFTS_STATUS_UPDATED_AT_INDEX_SQL = """
