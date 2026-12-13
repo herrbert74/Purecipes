@@ -1,5 +1,7 @@
 package app.purecipes.recipepipeline.scrape
 
+import app.purecipes.backend.db.RecipeContentStatus
+import app.purecipes.recipepipeline.staging.IngestionTarget
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.util.Locale
@@ -133,6 +135,8 @@ data class Config(
 	val parseNlp: Boolean = true,
 	val calculateNutrition: Boolean,
 	val upsertExisting: Boolean = false,
+	val target: IngestionTarget = IngestionTarget.STAGING,
+	val contentStatus: RecipeContentStatus = RecipeContentStatus.LEGACY_SCRAPED,
 	val debug: Boolean,
 )
 
@@ -166,6 +170,9 @@ fun printUsageAndExit(message: String? = null): Nothing {
 		--parse-nlp true|false                    Default: true (run :recipe-pipeline:parse via ingredient-parser-nlp)
 		--calculate-nutrition true|false          Default: true (postgres import modes)
 		--upsert-existing true|false              Default: true in json mode, false in web mode
+		--target staging|direct                   Default: staging (write to recipe_drafts or directly to recipes)
+		--content-status LEGACY_SCRAPED|OPEN_SOURCE|APPROVED
+		                                          Default: LEGACY_SCRAPED (used with --target direct)
 
 	Modes:
 		web   Scrape recipes from the web, save JSON files with DB IDs, and insert into Postgres.
@@ -198,6 +205,8 @@ private val allowedOptions = setOf(
 	"--parse-nlp",
 	"--calculate-nutrition",
 	"--upsert-existing",
+	"--target",
+	"--content-status",
 )
 
 fun parseOptions(scriptArgs: Array<String>): Config {
@@ -217,6 +226,8 @@ private fun buildConfig(website: String, outputDir: String, options: Map<String,
 	val timeout = options["--simplescraper-timeout"]?.toLongOrExit("--simplescraper-timeout must be an integer") ?: 30L
 	val dbPort = options["--db-port"]?.toIntOrExit("--db-port must be an integer") ?: 5432
 	val boolOptions = parseBoolOptions(options)
+	val target = parseTarget(options)
+	val contentStatus = parseContentStatus(options)
 
 	return Config(
 		website = website,
@@ -239,8 +250,21 @@ private fun buildConfig(website: String, outputDir: String, options: Map<String,
 		parseNlp = boolOptions.getValue("parseNlp"),
 		calculateNutrition = boolOptions.getValue("calculateNutrition"),
 		upsertExisting = boolOptions.getValue("upsertExisting"),
+		target = target,
+		contentStatus = contentStatus,
 		debug = boolOptions.getValue("debug"),
 	)
+}
+
+private fun parseTarget(options: Map<String, String>): IngestionTarget {
+	val raw = options["--target"] ?: return IngestionTarget.STAGING
+	return IngestionTarget.parseOrNull(raw) ?: printUsageAndExit("--target must be staging or direct")
+}
+
+private fun parseContentStatus(options: Map<String, String>): RecipeContentStatus {
+	val raw = options["--content-status"] ?: return RecipeContentStatus.LEGACY_SCRAPED
+	return RecipeContentStatus.parseOrNull(raw)
+		?: printUsageAndExit("--content-status must be one of ${RecipeContentStatus.entries.joinToString()}")
 }
 
 private fun validateMode(options: Map<String, String>): String {

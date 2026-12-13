@@ -1,5 +1,6 @@
 package app.purecipes.backend.feature.recipe
 
+import app.purecipes.backend.db.RecipeContentStatus
 import app.purecipes.shared.domain.model.Appliance
 import app.purecipes.shared.domain.model.CalorieRange
 import app.purecipes.shared.domain.model.CookingMethod
@@ -486,6 +487,7 @@ class RecipeRepository(
 			ps.setBoolean(RecipeRepositorySql.TENTH_PARAMETER_INDEX, request.isPrivate)
 			val appliancesArray = conn.createArrayOf("text", request.appliances.map { it.name }.toTypedArray())
 			ps.setArray(RecipeRepositorySql.ELEVENTH_PARAMETER_INDEX, appliancesArray)
+			ps.setString(RecipeRepositorySql.TWELFTH_PARAMETER_INDEX, RecipeContentStatus.USER_CREATED.name)
 			ps.executeUpdate()
 			ps.generatedId()
 		}

@@ -1,6 +1,10 @@
 package app.purecipes.recipepipeline.scrape
 
 import app.purecipes.backend.db.Db
+import app.purecipes.backend.db.RecipeContentStatus
+import app.purecipes.recipepipeline.staging.IngestionTarget
+import app.purecipes.recipepipeline.staging.RecipeDraftInput
+import app.purecipes.recipepipeline.staging.RecipeDraftRepository
 import extractScrapedDietaryPreferences
 import kotlinx.serialization.SerializationException
 import java.io.File
@@ -38,6 +42,7 @@ fun saveRecipe(
 	connection: Connection,
 	recipe: RecipeData,
 	upsertExisting: Boolean = false,
+	contentStatus: RecipeContentStatus = RecipeContentStatus.LEGACY_SCRAPED,
 ): Int? {
 	val existingId = findRecipeIdBySourceUrl(connection, recipe.sourceUrl)
 	if (existingId != null && !upsertExisting) return null
@@ -47,9 +52,9 @@ fun saveRecipe(
 		println("Unmapped category labels for ${recipe.sourceUrl}: ${categoryColumns.unmatchedLabels.joinToString()}")
 	}
 	val recipeId = if (existingId == null) {
-		insertRecipeRecord(connection, recipe, categoryColumns, measurementSystem)
+		insertRecipeRecord(connection, recipe, categoryColumns, measurementSystem, contentStatus)
 	} else {
-		updateRecipeRecord(connection, existingId, recipe, categoryColumns, measurementSystem)
+		updateRecipeRecord(connection, existingId, recipe, categoryColumns, measurementSystem, contentStatus)
 		deleteRecipeDerivedRowsForUpsert(connection, existingId)
 		existingId
 	}
@@ -60,12 +65,51 @@ fun saveRecipe(
 	return recipeId
 }
 
+fun saveRecipeToDrafts(
+	connection: Connection,
+	recipe: RecipeData,
+	upsertExisting: Boolean = false,
+	draftRepository: RecipeDraftRepository = RecipeDraftRepository(),
+): Int? {
+	val measurementSystem = detectMeasurementSystem(recipe.ingredientGroups)
+	val categoryColumns = mapCategoryToColumns(recipe.category)
+	if (categoryColumns.unmatchedLabels.isNotEmpty()) {
+		println("Unmapped category labels for ${recipe.sourceUrl}: ${categoryColumns.unmatchedLabels.joinToString()}")
+	}
+	val draft = RecipeDraftInput(
+		sourceUrl = recipe.sourceUrl,
+		rawTitle = recipe.title,
+		ingredientGroups = recipe.ingredientGroups,
+		rawInstructions = recipe.instructions,
+		rawInstructionSteps = recipe.instructionList,
+		rawImageUrl = recipe.image,
+		rawNutrients = recipe.nutrients,
+		totalTime = recipe.totalTime,
+		prepTime = recipe.prepTime,
+		cookTime = recipe.cookTime,
+		yields = recipe.yields,
+		language = recipe.language ?: "en",
+		cuisine = recipe.cuisine,
+		mealType = categoryColumns.mealType,
+		difficulty = categoryColumns.difficulty,
+		cookingMethod = categoryColumns.cookingMethod,
+		dietaryPreferences = resolveDietaryPreferences(recipe, categoryColumns),
+		tags = categoryColumns.tags,
+		appliances = recipe.appliances,
+		measurementSystem = measurementSystem,
+	)
+	val draftId = draftRepository.saveDraft(connection, draft, upsertExisting)
+	connection.commit()
+	return draftId
+}
+
 private fun updateRecipeRecord(
 	connection: Connection,
 	recipeId: Int,
 	recipe: RecipeData,
 	categoryColumns: ScrapedCategoryColumns,
 	measurementSystem: String?,
+	contentStatus: RecipeContentStatus,
 ) {
 	connection.prepareStatement(
 		"""
@@ -85,7 +129,8 @@ private fun updateRecipeRecord(
 			dietary_preferences = ?,
 			tags = ?,
 			measurement_system = ?,
-			appliances = ?
+			appliances = ?,
+			content_status = ?
 		WHERE id = ?
 		""".trimIndent(),
 	).use { ps ->
@@ -106,6 +151,7 @@ private fun updateRecipeRecord(
 		setTextArrayOrNull(ps, connection, col++, categoryColumns.tags)
 		ps.setString(col++, measurementSystem)
 		setTextArrayOrNull(ps, connection, col++, recipe.appliances)
+		ps.setString(col++, contentStatus.name)
 		ps.setInt(col++, recipeId)
 		ps.executeUpdate()
 	}
@@ -139,6 +185,7 @@ private fun insertRecipeRecord(
 	recipe: RecipeData,
 	categoryColumns: ScrapedCategoryColumns,
 	measurementSystem: String?,
+	contentStatus: RecipeContentStatus,
 ): Int = connection.prepareStatement(
 	"""
 	INSERT INTO recipes (
@@ -158,9 +205,10 @@ private fun insertRecipeRecord(
 		tags,
 		source_url,
 		measurement_system,
-		appliances
+		appliances,
+		content_status
 	)
-	VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	RETURNING id
 	""".trimIndent(),
 ).use { ps ->
@@ -182,6 +230,7 @@ private fun insertRecipeRecord(
 	ps.setString(col++, recipe.sourceUrl)
 	ps.setString(col++, measurementSystem)
 	setTextArrayOrNull(ps, connection, col++, recipe.appliances)
+	ps.setString(col++, contentStatus.name)
 	ps.executeQuery().use { rs ->
 		rs.next()
 		rs.getInt(1)
@@ -407,22 +456,27 @@ fun precheckExistingUrls(config: Config, urls: List<String>): Set<String> {
 	openConnection(config).use { connection ->
 		connection.autoCommit = false
 		ensureSchema(config)
-		return collectExistingUrls(connection, urls)
+		return collectExistingUrls(connection, urls, config.target)
 	}
 }
 
-/**
- * Returns the subset of [urls] that already exist in the database represented by
- * [connection].
- */
-private fun collectExistingUrls(connection: Connection, urls: List<String>): Set<String> {
-	connection.prepareStatement("SELECT 1 FROM recipes WHERE source_url = ?").use { ps ->
-		return urls.mapNotNull { url ->
+private fun collectExistingUrls(
+	connection: Connection,
+	urls: List<String>,
+	target: IngestionTarget,
+): Set<String> {
+	val existingInRecipes = connection.prepareStatement("SELECT 1 FROM recipes WHERE source_url = ?").use { ps ->
+		urls.mapNotNull { url ->
 			ps.setString(1, url)
 			ps.executeQuery().use { rs ->
 				if (rs.next()) url else null
 			}
 		}.toSet()
+	}
+	return if (target == IngestionTarget.STAGING) {
+		existingInRecipes + RecipeDraftRepository().findExistingDraftUrls(connection, urls)
+	} else {
+		existingInRecipes
 	}
 }
 
@@ -430,31 +484,7 @@ fun importJsonFilesToDb(config: Config, recipesDir: File) {
 	val repoRoot = findRepoRoot()
 	val gradlew = repoRoot?.resolve("gradlew")?.toFile()
 	if (repoRoot != null && gradlew != null && gradlew.exists()) {
-		println("Delegating JSON import to ./gradlew importScrapedJson...")
-		val command = buildList {
-			add(gradlew.absolutePath)
-			add("importScrapedJson")
-			add("-PimportJson.dir=${recipesDir.absolutePath}")
-			if (config.upsertExisting) {
-				add("-PimportJson.upsertExisting=true")
-			}
-			if (config.calculateNutrition) {
-				add("-PimportJson.calculateNutrition=true")
-			}
-			add("-q")
-		}
-		val process = ProcessBuilder(command)
-			.directory(repoRoot.toFile())
-			.redirectErrorStream(true)
-			.apply { environment().putAll(nutritionDatabaseEnvironment(config)) }
-			.start()
-		process.inputStream.bufferedReader().use { reader ->
-			reader.forEachLine(::println)
-		}
-		val exitCode = process.waitFor()
-		if (exitCode != 0) {
-			error("importScrapedJson failed with exit code $exitCode")
-		}
+		delegateImportJsonToGradle(repoRoot, gradlew, config, recipesDir)
 		return
 	}
 
@@ -473,13 +503,61 @@ fun importJsonFilesToDb(config: Config, recipesDir: File) {
 	openConnection(config).use { connection ->
 		connection.autoCommit = false
 		ensureSchema(config)
-		val importedRecipeIds = importFilesToConnection(connection, jsonFiles, config.upsertExisting)
-		if (config.parseNlp) {
-			parseIngredientsWithNlp(recipesDir, importedRecipeIds)
+		val importedRecipeIds = importFilesToConnection(
+			connection = connection,
+			jsonFiles = jsonFiles,
+			upsertExisting = config.upsertExisting,
+			target = config.target,
+			contentStatus = config.contentStatus,
+		)
+		runPostDirectImportHooks(config, recipesDir, importedRecipeIds)
+	}
+}
+
+private fun delegateImportJsonToGradle(
+	repoRoot: java.nio.file.Path,
+	gradlew: File,
+	config: Config,
+	recipesDir: File,
+) {
+	println("Delegating JSON import to ./gradlew :recipe-pipeline:importJson...")
+	val command = buildList {
+		add(gradlew.absolutePath)
+		add(":recipe-pipeline:importJson")
+		add("-PimportJson.dir=${recipesDir.absolutePath}")
+		add("-PimportJson.target=${config.target.name.lowercase()}")
+		add("-PimportJson.contentStatus=${config.contentStatus.name}")
+		if (config.upsertExisting) {
+			add("-PimportJson.upsertExisting=true")
 		}
 		if (config.calculateNutrition) {
-			calculateNutritionForRecipes(config, importedRecipeIds)
+			add("-PimportJson.calculateNutrition=true")
 		}
+		add("-q")
+	}
+	val process = ProcessBuilder(command)
+		.directory(repoRoot.toFile())
+		.redirectErrorStream(true)
+		.apply { environment().putAll(nutritionDatabaseEnvironment(config)) }
+		.start()
+	process.inputStream.bufferedReader().use { reader ->
+		reader.forEachLine(::println)
+	}
+	val exitCode = process.waitFor()
+	if (exitCode != 0) {
+		error("importJson failed with exit code $exitCode")
+	}
+}
+
+private fun runPostDirectImportHooks(config: Config, recipesDir: File, importedRecipeIds: List<Int>) {
+	if (config.target != IngestionTarget.DIRECT) {
+		return
+	}
+	if (config.parseNlp) {
+		parseIngredientsWithNlp(recipesDir, importedRecipeIds)
+	}
+	if (config.calculateNutrition) {
+		calculateNutritionForRecipes(config, importedRecipeIds)
 	}
 }
 
@@ -487,13 +565,15 @@ fun importFilesToConnection(
 	connection: Connection,
 	jsonFiles: List<File>,
 	upsertExisting: Boolean = true,
+	target: IngestionTarget = IngestionTarget.DIRECT,
+	contentStatus: RecipeContentStatus = RecipeContentStatus.LEGACY_SCRAPED,
 ): List<Int> {
 	var imported = 0
 	var duplicates = 0
 	var errors = 0
 	val importedRecipeIds = mutableListOf<Int>()
 	for (file in jsonFiles) {
-		val (outcome, recipeId) = processRecipeFile(connection, file, upsertExisting)
+		val (outcome, recipeId) = processRecipeFile(connection, file, upsertExisting, target, contentStatus)
 		when (outcome) {
 			ImportOutcome.SUCCESS -> {
 				imported++
@@ -517,12 +597,17 @@ private fun processRecipeFile(
 	connection: Connection,
 	file: File,
 	upsertExisting: Boolean,
+	target: IngestionTarget,
+	contentStatus: RecipeContentStatus,
 ): Pair<ImportOutcome, Int?> {
 	val recipe = safeParseRecipeFile(file)
 	return when {
 		recipe == null -> ImportOutcome.ERROR to null
 		else -> {
-			val recipeId = saveRecipe(connection, recipe, upsertExisting)
+			val recipeId = when (target) {
+				IngestionTarget.STAGING -> saveRecipeToDrafts(connection, recipe, upsertExisting)
+				IngestionTarget.DIRECT -> saveRecipe(connection, recipe, upsertExisting, contentStatus)
+			}
 			if (recipeId == null) {
 				ImportOutcome.DUPLICATE to null
 			} else {
