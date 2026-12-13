@@ -1,4 +1,4 @@
-package app.purecipes.backend.ai
+package app.purecipes.backend.ai.gemini
 
 import kotlinx.serialization.json.JsonObject
 

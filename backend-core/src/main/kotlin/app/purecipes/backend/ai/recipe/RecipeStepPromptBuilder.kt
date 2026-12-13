@@ -1,0 +1,176 @@
+package app.purecipes.backend.ai.recipe
+
+import app.purecipes.backend.ai.gemini.GeminiTextRequest
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+
+object RecipeStepPromptBuilder {
+
+	private const val TEMPERATURE_STEP_GEN = 0.25
+	private const val MAX_EXTRACTED_FACTS = 16
+
+	private val temperaturePattern = Regex(
+		"""\b\d{2,3}\s*(?:°\s*[CF]|degrees?\s*[CF]|deg\s*[CF]|[CF]\b|gas\s*mark\s*\d+)\b""",
+		RegexOption.IGNORE_CASE,
+	)
+
+	private val durationPattern = Regex(
+		"""\b\d+(?:\s*(?:-|to)\s*\d+)?\s*(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|days?)\b""",
+		RegexOption.IGNORE_CASE,
+	)
+
+	private val publisherPrefixSuffixPattern = Regex(
+		"""(?i)\b(?:jamie\s+oliver(?:'s)?|paul\s+hollywood(?:'s)?|bbc\s+good\s+food(?:'s)?|bbc\s+food(?:'s)?|""" +
+			"""serious\s+eats(?:'s)?|bon\s+app[eé]tit(?:'s)?|allrecipes(?:'s)?|food\s+network(?:'s)?|""" +
+			"""epicurious(?:'s)?|mob\s+kitchen(?:'s)?|mary\s+berry(?:'s)?|gordon\s+ramsay(?:'s)?|""" +
+			"""nigella(?:'s)?|ottolenghi(?:'s)?)\b""",
+	)
+
+	private val systemInstructionText = """
+		You are Purecipes' culinary editor. Write original, clear, scannable recipe instructions and a concise description from the factual recipe skeleton provided.
+		Rules:
+		1. Write fresh instructions in Purecipes' calm, direct house voice. Do not paraphrase any third-party prose sentence-by-sentence, and never include blog stories, anecdotes, or publisher/chef/celebrity names.
+		2. Preserve all tested ingredient ratios, quantities, oven temperatures, and cooking times accurately.
+		3. Reference EVERY listed ingredient in the steps (for alternatives, mention the primary ingredient or the choice).
+		4. Keep each step focused on one logical kitchen action (prep, sear, simmer, bake, finish). Aim for 4 to 10 concise steps unless the dish genuinely needs more.
+		5. Include clear food-safety doneness cues and safe internal temperatures when cooking poultry (74°C / 165°F), ground meat (71°C / 160°F), pork (63°C / 145°F), or seafood (63°C / 145°F, opaque and flakes easily).
+		6. Return a clean dish title (stripped of any chef or publication branding) and a crisp 1–2 sentence description focusing on flavor, texture, and serving appeal.
+		7. Match the recipe's language and measurement system when provided.
+	""".trimIndent()
+
+	val responseSchema: JsonObject = buildJsonObject {
+		put("type", JsonPrimitive("OBJECT"))
+		put(
+			"properties",
+			buildJsonObject {
+				put("title", buildJsonObject { put("type", JsonPrimitive("STRING")) })
+				put("description", buildJsonObject { put("type", JsonPrimitive("STRING")) })
+				put(
+					"steps",
+					buildJsonObject {
+						put("type", JsonPrimitive("ARRAY"))
+						put("items", buildJsonObject { put("type", JsonPrimitive("STRING")) })
+					},
+				)
+			},
+		)
+		put(
+			"required",
+			buildJsonArray {
+				add(JsonPrimitive("title"))
+				add(JsonPrimitive("description"))
+				add(JsonPrimitive("steps"))
+			},
+		)
+	}
+
+	fun buildRequest(
+		draft: RecipeDraftRecord,
+		model: String? = null,
+	): GeminiTextRequest = GeminiTextRequest(
+		systemInstruction = systemInstructionText,
+		userPrompt = buildFactualSkeletonPrompt(draft),
+		responseSchema = responseSchema,
+		model = model,
+		temperature = TEMPERATURE_STEP_GEN,
+	)
+
+	fun buildFactualSkeletonPrompt(draft: RecipeDraftRecord): String {
+		val cleanedTitle = cleanDishTitle(draft.rawTitle)
+		val rawMethodText = buildRawMethodText(draft)
+		val extractedTemperatures = temperaturePattern.findAll(rawMethodText)
+			.map { it.value.trim() }
+			.distinct()
+			.take(MAX_EXTRACTED_FACTS)
+			.toList()
+		val extractedDurations = durationPattern.findAll(rawMethodText)
+			.map { it.value.trim() }
+			.distinct()
+			.take(MAX_EXTRACTED_FACTS)
+			.toList()
+
+		return buildString {
+			appendLine(
+				"Create standardized Purecipes JSON (title, description, steps) " +
+					"from this factual recipe skeleton:",
+			)
+			appendLine()
+			appendLine("Dish name: $cleanedTitle")
+			appendMetadataLines(draft, extractedTemperatures, extractedDurations)
+			appendLine()
+			appendIngredientLines(draft)
+		}.trim()
+	}
+
+	private fun StringBuilder.appendMetadataLines(
+		draft: RecipeDraftRecord,
+		extractedTemperatures: List<String>,
+		extractedDurations: List<String>,
+	) {
+		val singleFields = listOf(
+			"Yields" to draft.yields,
+			"Language" to draft.language,
+			"Measurement system" to draft.measurementSystem,
+			"Cuisine" to draft.cuisine,
+			"Meal type" to draft.mealType,
+			"Cooking method" to draft.cookingMethod,
+		)
+		singleFields.forEach { (label, value) ->
+			value?.takeIf(String::isNotBlank)?.let { appendLine("$label: $it") }
+		}
+		val timingParts = listOfNotNull(
+			draft.prepTime?.let { "prep $it min" },
+			draft.cookTime?.let { "cook $it min" },
+			draft.totalTime?.let { "total $it min" },
+		)
+		if (timingParts.isNotEmpty()) {
+			appendLine("Timing: ${timingParts.joinToString(", ")}")
+		}
+		val listFields = listOf(
+			"Appliances" to draft.appliances,
+			"Dietary tags" to draft.dietaryPreferences,
+			"Observed cooking temperatures" to extractedTemperatures,
+			"Observed step durations" to extractedDurations,
+		)
+		listFields.forEach { (label, values) ->
+			if (values.isNotEmpty()) {
+				appendLine("$label: ${values.joinToString(", ")}")
+			}
+		}
+	}
+
+	private fun StringBuilder.appendIngredientLines(draft: RecipeDraftRecord) {
+		appendLine("Ingredients (preserve tested ratios and reference every item in the steps):")
+		draft.ingredientGroups.forEach { group ->
+			if (group.name.isNotBlank()) {
+				appendLine("[${group.name}]")
+			}
+			group.ingredients.forEach { item ->
+				val suffix = when {
+					item.requirement.equals("OPTIONAL", ignoreCase = true) -> " (optional)"
+					item.alternativeGroupKey != null -> " (alternative group ${item.alternativeGroupKey})"
+					else -> ""
+				}
+				appendLine("- ${item.text}$suffix")
+			}
+		}
+	}
+
+	internal fun cleanDishTitle(rawTitle: String): String =
+		rawTitle
+			.replace(publisherPrefixSuffixPattern, "")
+			.replace(Regex("""^\s*[-:|–—]+\s*"""), "")
+			.replace(Regex("""\s*[-:|–—]+\s*$"""), "")
+			.replace(Regex("""\s{2,}"""), " ")
+			.trim()
+			.ifBlank { rawTitle.trim() }
+
+	private fun buildRawMethodText(draft: RecipeDraftRecord): String =
+		if (draft.rawInstructionSteps.isNotEmpty()) {
+			draft.rawInstructionSteps.joinToString("\n")
+		} else {
+			draft.rawInstructions.orEmpty()
+		}
+}

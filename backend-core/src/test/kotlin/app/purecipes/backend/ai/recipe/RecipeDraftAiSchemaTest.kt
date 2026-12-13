@@ -1,4 +1,4 @@
-package app.purecipes.backend.ai
+package app.purecipes.backend.ai.recipe
 
 import app.purecipes.backend.createInMemoryDb
 import io.kotest.matchers.collections.shouldContainAll

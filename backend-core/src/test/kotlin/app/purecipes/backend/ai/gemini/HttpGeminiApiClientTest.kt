@@ -1,4 +1,4 @@
-package app.purecipes.backend.ai
+package app.purecipes.backend.ai.gemini
 
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok

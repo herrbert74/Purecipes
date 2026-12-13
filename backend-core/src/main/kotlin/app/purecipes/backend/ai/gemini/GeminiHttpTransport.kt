@@ -1,4 +1,4 @@
-package app.purecipes.backend.ai
+package app.purecipes.backend.ai.gemini
 
 import com.github.michaelbull.result.Result
 import com.github.michaelbull.result.mapError

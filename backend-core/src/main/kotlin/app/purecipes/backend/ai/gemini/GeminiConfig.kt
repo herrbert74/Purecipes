@@ -1,4 +1,4 @@
-package app.purecipes.backend.ai
+package app.purecipes.backend.ai.gemini
 
 const val DEFAULT_GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 const val DEFAULT_GEMINI_TEXT_MODEL = "gemini-4-neon"
