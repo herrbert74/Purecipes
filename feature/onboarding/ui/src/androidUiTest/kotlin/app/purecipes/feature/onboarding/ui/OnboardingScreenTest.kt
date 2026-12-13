@@ -1,7 +1,6 @@
 package app.purecipes.feature.onboarding.ui
 
 import androidx.compose.ui.test.ComposeUiTest
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -21,7 +20,6 @@ import org.junit.runner.RunWith
 private const val PAGE_SETTLE_MILLIS = 5_000L
 
 @RunWith(AndroidJUnit4::class)
-@OptIn(ExperimentalTestApi::class)
 @UiTestOnboarding
 class OnboardingScreenTest {
 
@@ -89,7 +87,6 @@ class OnboardingScreenTest {
  * The sparkle and sheen animations never end, so the clock is driven manually to keep
  * `waitForIdle` from blocking on them.
  */
-@OptIn(ExperimentalTestApi::class)
 private fun ComposeUiTest.setOnboardingContent(onFinish: (OnboardingOutcome) -> Unit = {}) {
 	mainClock.autoAdvance = false
 	setTrackedContent {
@@ -100,7 +97,6 @@ private fun ComposeUiTest.setOnboardingContent(onFinish: (OnboardingOutcome) -> 
 	waitForIdle()
 }
 
-@OptIn(ExperimentalTestApi::class)
 private fun ComposeUiTest.advanceToNextPage() {
 	onNodeWithTag(ONBOARDING_NEXT_BUTTON_TAG).performClick()
 	mainClock.advanceTimeBy(PAGE_SETTLE_MILLIS)
