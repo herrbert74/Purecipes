@@ -4,6 +4,7 @@ import app.purecipes.backend.db.Db
 import app.purecipes.backend.feature.nutrition.ParsedIngredientLinesLoader
 import app.purecipes.backend.feature.nutrition.RecipeNutritionService
 import app.purecipes.recipepipeline.parse.ParseScrapedIngredientsTool
+import app.purecipes.recipepipeline.staging.IngestionTarget
 import kotlinx.serialization.json.JsonObject
 import java.io.File
 import java.net.URI
@@ -71,13 +72,16 @@ private fun runWebScrapeMode(config: Config, recipesDir: File) {
 
 	val importedRecipeIds = scraped.mapNotNull { (_, recipeId) -> recipeId }
 	val duplicates = scraped.size - importedRecipeIds.size
-	println("Database import complete. Imported=${importedRecipeIds.size} Duplicates=$duplicates")
+	val targetLabel = if (config.target == IngestionTarget.STAGING) "staging (recipe_drafts)" else "direct (recipes)"
+	println("Database import complete [$targetLabel]. Imported=${importedRecipeIds.size} Duplicates=$duplicates")
 
-	if (config.parseNlp) {
-		parseIngredientsWithNlp(recipesDir, importedRecipeIds)
-	}
-	if (config.calculateNutrition) {
-		calculateNutritionForRecipes(config, importedRecipeIds)
+	if (config.target == IngestionTarget.DIRECT) {
+		if (config.parseNlp) {
+			parseIngredientsWithNlp(recipesDir, importedRecipeIds)
+		}
+		if (config.calculateNutrition) {
+			calculateNutritionForRecipes(config, importedRecipeIds)
+		}
 	}
 }
 
@@ -158,8 +162,11 @@ private fun processQueueUrl(
 		expandCollectionUrl(url, config.simpleScraperTimeoutSeconds, processed, queue)
 		null
 	} else {
-		val dbId = saveRecipe(dbConnection, recipe, config.upsertExisting)
-		persistScrapedRecipeFile(recipesDir, recipe, dbId)
+		val dbId = when (config.target) {
+			IngestionTarget.STAGING -> saveRecipeToDrafts(dbConnection, recipe, config.upsertExisting)
+			IngestionTarget.DIRECT -> saveRecipe(dbConnection, recipe, config.upsertExisting, config.contentStatus)
+		}
+		persistScrapedRecipeFile(recipesDir, recipe, dbId, config.target)
 		recipe to dbId
 	}
 	if (config.sleepMillis > 0) {
@@ -184,7 +191,12 @@ private fun expandCollectionUrl(
 	}
 }
 
-private fun persistScrapedRecipeFile(recipesDir: File, recipe: RecipeData, dbId: Int?) {
+private fun persistScrapedRecipeFile(
+	recipesDir: File,
+	recipe: RecipeData,
+	dbId: Int?,
+	target: IngestionTarget,
+) {
 	if (dbId == null) {
 		println("Duplicate in DB, skipped file: ${recipe.sourceUrl}")
 		return
@@ -193,8 +205,14 @@ private fun persistScrapedRecipeFile(recipesDir: File, recipe: RecipeData, dbId:
 		URI(recipe.sourceUrl).host?.removePrefix("www.")?.lowercase(Locale.getDefault())?.ifBlank { null }
 	}.getOrNull() ?: "unknown"
 	val siteDir = File(recipesDir, siteName).apply { mkdirs() }
-	val name = "%05d-%s.json".format(dbId, slugify(recipe.title).take(SLUG_MAX_LENGTH))
+	val slug = slugify(recipe.title).take(SLUG_MAX_LENGTH)
+	val name = if (target == IngestionTarget.STAGING) {
+		"draft-%05d-%s.json".format(dbId, slug)
+	} else {
+		"%05d-%s.json".format(dbId, slug)
+	}
 	val file = File(siteDir, name)
 	file.writeText(json.encodeToString(JsonObject.serializer(), recipe.toJsonObject()))
-	println("Saved [db=$dbId]: ${file.path}")
+	val idPrefix = if (target == IngestionTarget.STAGING) "draft" else "db"
+	println("Saved [$idPrefix=$dbId]: ${file.path}")
 }

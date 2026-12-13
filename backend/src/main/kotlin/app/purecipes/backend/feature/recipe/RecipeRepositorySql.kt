@@ -26,6 +26,8 @@ internal object RecipeRepositorySql {
 
 	const val ELEVENTH_PARAMETER_INDEX = 11
 
+	const val TWELFTH_PARAMETER_INDEX = 12
+
 	const val ADD_FAVORITE_SQL = """
 		INSERT INTO favorites (user_id, recipe_id)
 		VALUES (?, ?)
@@ -89,9 +91,9 @@ internal object RecipeRepositorySql {
 	const val CREATE_RECIPE_SQL = """
 		INSERT INTO recipes (
 			title, description, instructions, total_time, yields, image_url, cuisine, measurement_system,
-			created_by_user_id, is_private, appliances
+			created_by_user_id, is_private, appliances, content_status
 		)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	"""
 
 	const val UPDATE_RECIPE_SQL = """

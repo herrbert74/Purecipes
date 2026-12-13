@@ -1,6 +1,5 @@
 package app.purecipes.feature.recipedetails.ui
 
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -61,7 +60,6 @@ private const val RECIPE_ID = 7
 private const val SESSION_KEY = "user-7"
 
 @RunWith(AndroidJUnit4::class)
-@OptIn(ExperimentalTestApi::class)
 @UiTestRecipeDetails
 class RecipeDetailsScreenTest {
 

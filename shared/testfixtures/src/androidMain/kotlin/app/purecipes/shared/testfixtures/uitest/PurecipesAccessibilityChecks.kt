@@ -2,7 +2,6 @@ package app.purecipes.shared.testfixtures.uitest
 
 import android.os.Build
 import androidx.compose.ui.test.ComposeUiTest
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import com.google.android.apps.common.testing.accessibility.framework.AccessibilityCheckResult.AccessibilityCheckResultType
@@ -29,7 +28,6 @@ object PurecipesAccessibilityChecks {
 	internal fun snapshot(): List<AccessibilityCheckSuppression> = suppressions.toList()
 }
 
-@OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.enablePurecipesAccessibilityChecks(
 	extraSuppressions: List<AccessibilityCheckSuppression> = emptyList(),
 ) {
@@ -52,7 +50,6 @@ fun ComposeTestRule.enablePurecipesAccessibilityChecks(
 	)
 }
 
-@OptIn(ExperimentalTestApi::class)
 fun runRecompositionTrackingUiTest(
 	accessibilitySuppressions: List<AccessibilityCheckSuppression> = emptyList(),
 	block: suspend ComposeUiTest.() -> Unit,

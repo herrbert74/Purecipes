@@ -29,7 +29,7 @@ line-overrides.tsv  ──►  parsed-lines.tsv (NLP cache)  ──►  legacy K
 ## The 5 Steps (Run in Order)
 
 ### Step 1: Scrape
-Fetch recipe HTML via `recipe-scrapers`, save raw JSON to `~/Purecipes/recipeoutput/recipes`, and insert base recipes into local Postgres (pick one):
+Fetch recipe HTML via `recipe-scrapers`, save raw JSON to `~/Purecipes/recipeoutput/recipes`, and insert into local Postgres. By default, `scrape` writes to the `recipe_drafts` staging table (`-Pscrape.target=staging`) so raw third-party text/images never enter the live `recipes` table directly. Pass `-Pscrape.target=direct` (and optionally `-Pscrape.contentStatus=OPEN_SOURCE`) to bypass staging for open-licensed or public-domain sources:
 
 ```bash
 ./gradlew :recipe-pipeline:scrape -Pscrape.site=allrecipes -Pscrape.outputDir=~/Purecipes/recipeoutput -Pscrape.urlsFile=~/Purecipes/recipesurls/allrecipes.txt
@@ -46,9 +46,22 @@ Fetch recipe HTML via `recipe-scrapers`, save raw JSON to `~/Purecipes/recipeout
 ./gradlew :recipe-pipeline:scrape -Pscrape.site=jamieoliver -Pscrape.outputDir=~/Purecipes/recipeoutput -Pscrape.urlsFile=~/Purecipes/recipesurls/jamieoliver.txt
 ./gradlew :recipe-pipeline:scrape -Pscrape.site=paulhollywood -Pscrape.outputDir=~/Purecipes/recipeoutput -Pscrape.urlsFile=~/Purecipes/recipesurls/paulhollywood.txt
 # Optional flags:
+# -Pscrape.target=staging|direct (default: staging)
+# -Pscrape.contentStatus=LEGACY_SCRAPED|OPEN_SOURCE|APPROVED (default: LEGACY_SCRAPED; used with direct)
 # -Pscrape.maxUrls=50
 # -Pscrape.parseNlp=false
 # -Pscrape.calculateNutrition=false
+```
+
+### Seed Staging Table from Existing Legacy Recipes (Optional / One-Off)
+Populate `recipe_drafts` from existing `LEGACY_SCRAPED` rows in `recipes` (linked via `published_recipe_id` for in-place conversion in #459/#460). Idempotent; skips recipes that already have a draft:
+
+```bash
+./gradlew :recipe-pipeline:seedDrafts
+# Optional flags:
+# -PseedDrafts.dryRun=true
+# -PseedDrafts.limit=25
+# -PseedDrafts.minRecipeId=1 -PseedDrafts.maxRecipeId=500
 ```
 
 ### Step 2: Parse Ingredients (`ingredient-parser-nlp`)
@@ -94,6 +107,9 @@ Replicate local results to the production/release database over the SSH tunnel (
 # With SSH tunnel open and PURECIPES_DB_* + PGPASSWORD exported:
 ./gradlew :recipe-pipeline:syncCatalogue
 ./gradlew :recipe-pipeline:importJson
+# Optional flags:
+# -PimportJson.target=direct|staging (default: direct)
+# -PimportJson.contentStatus=LEGACY_SCRAPED|OPEN_SOURCE|APPROVED (default: LEGACY_SCRAPED)
 ./gradlew :recipe-pipeline:rebuild
 ./gradlew :recipe-pipeline:diffSnapshot
 ./gradlew :recipe-pipeline:enrich

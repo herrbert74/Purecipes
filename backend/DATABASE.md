@@ -46,7 +46,7 @@ Two matching problems are easy to confuse:
 
 **Recipes**
 
-- `recipes`, `ingredient_groups`, `ingredients`, `instruction_steps`
+- `recipes`, `ingredient_groups`, `ingredients`, `instruction_steps`, `recipe_drafts`
 
 **Food catalogue and recipe nutrition**
 
@@ -134,6 +134,7 @@ One row per recipe, whether scraped from a website or created by a user.
 | `is_private` | If true, only the owner sees it. Scraped recipes are public. |
 | `scraped_at` | When this row was scraped. Empty for user-created recipes. |
 | `created_at` | When the row first appeared in our database. |
+| `content_status` | Content provenance/review state: `LEGACY_SCRAPED` (pre-existing scraped rows pending conversion), `OPEN_SOURCE` (open-licensed/public-domain sources), `APPROVED` (reviewed and published from `recipe_drafts`), or `USER_CREATED` (submitted by app users). |
 
 Public search only returns recipes that are not private (or that belong to the signed-in user). That is *privacy* visibility. A public recipe can still fail *pantry* search if required ingredients do not match the catalogue or the user’s pantry.
 
@@ -173,6 +174,32 @@ Ordered cooking steps.
 | `recipe_id` | Which recipe. |
 | `step` | The instruction text. |
 | `order_index` | Step number order. |
+
+### `recipe_drafts`
+
+Staging table for raw third-party scraped recipes and existing `LEGACY_SCRAPED` recipes awaiting AI step standardization, image generation, and editor review before publishing into `recipes`.
+
+| Column | Meaning |
+|--------|---------|
+| `id` | Draft id. |
+| `source_url` | Original scraped URL (unique when present). |
+| `published_recipe_id` | Optional link to `recipes(id)` (unique) used for in-place conversion of existing `LEGACY_SCRAPED` rows and after publishing new drafts. |
+| `status` | Workflow state: `RAW`, `AI_GENERATED`, `IN_REVIEW`, `APPROVED`, `PUBLISHED`, or `REJECTED`. |
+| `raw_title` | Original scraped recipe title. |
+| `raw_description` | Original scraped description, if present. |
+| `raw_ingredients_json` | JSON array of ingredient groups (`name`, `ingredients` with `text`, `requirement`, `alternativeGroupKey`). |
+| `raw_instructions` | Original instructions as a single text block. |
+| `raw_instruction_steps_json` | JSON array of raw instruction step strings. |
+| `raw_image_url` | Original third-party image URL (never published verbatim). |
+| `raw_nutrients_json` | JSON object of scraped nutrient strings, if present. |
+| `total_time` … `measurement_system` | Recipe metadata (`total_time`, `prep_time`, `cook_time`, `yields`, `language`, `cuisine`, `meal_type`, `difficulty`, `cooking_method`, `dietary_preferences`, `tags`, `appliances`, `measurement_system`). |
+| `generated_title` | AI-generated or editor-refined title. |
+| `generated_description` | AI-generated or editor-refined description. |
+| `generated_instruction_steps_json` | JSON array of standardized Purecipes-style steps. |
+| `generated_image_url` | Self-hosted Purecipes image URL. |
+| `editor_notes` | Free-form notes from editorial review. |
+| `created_at` | When the draft was created. |
+| `updated_at` | When the draft was last updated. |
 
 ---
 

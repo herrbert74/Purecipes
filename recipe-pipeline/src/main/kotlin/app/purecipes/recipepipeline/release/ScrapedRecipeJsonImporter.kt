@@ -2,10 +2,14 @@ package app.purecipes.recipepipeline.release
 
 import ProcessedScrapedIngredient
 import RecipeHeadingContext
+import app.purecipes.backend.db.RecipeContentStatus
 import app.purecipes.backend.feature.nutrition.RecipeNutritionService
 import app.purecipes.recipepipeline.common.ProgressLogger
 import app.purecipes.recipepipeline.common.createNutritionProgressCallback
 import app.purecipes.recipepipeline.parse.IngredientDataRebuilder
+import app.purecipes.recipepipeline.staging.IngestionTarget
+import app.purecipes.recipepipeline.staging.RecipeDraftInput
+import app.purecipes.recipepipeline.staging.RecipeDraftRepository
 import extractScrapedAppliances
 import extractScrapedDietaryPreferences
 import kotlinx.serialization.json.Json
@@ -197,7 +201,8 @@ private object RecipeBindIndex {
 	const val TAGS = 15
 	const val MEASUREMENT_SYSTEM = 16
 	const val APPLIANCES = 17
-	const val SOURCE_URL_OR_ID = 18
+	const val CONTENT_STATUS = 18
+	const val SOURCE_URL_OR_ID = 19
 }
 
 private object ScrapedNutritionBindIndex {
@@ -232,6 +237,7 @@ private object InstructionBindIndex {
 
 internal class ScrapedRecipeJsonImporter(
 	private val dataSource: DataSource,
+	private val draftRepository: RecipeDraftRepository = RecipeDraftRepository(),
 	private val calculateNutrition: (List<Int>) -> Unit = { recipeIds ->
 		RecipeNutritionService(dataSource).calculateAndPersistRecipeIds(
 			recipeIds = recipeIds,
@@ -249,6 +255,8 @@ internal class ScrapedRecipeJsonImporter(
 			?: error("Default JSON archive directory ~/Purecipes/recipeoutput/recipes does not exist"),
 		upsertExisting: Boolean = false,
 		calculateImportedNutrition: Boolean = false,
+		target: IngestionTarget = IngestionTarget.DIRECT,
+		contentStatus: RecipeContentStatus = RecipeContentStatus.LEGACY_SCRAPED,
 	): ScrapedJsonImportSummary {
 		val jsonFiles = listJsonFiles(jsonArchiveDir)
 		if (jsonFiles.isEmpty()) {
@@ -280,7 +288,10 @@ internal class ScrapedRecipeJsonImporter(
 					if (parsed == null) {
 						errorCount += 1
 					} else {
-						val savedId = saveRecipe(connection, parsed, upsertExisting)
+						val savedId = when (target) {
+							IngestionTarget.STAGING -> saveDraft(connection, parsed, upsertExisting)
+							IngestionTarget.DIRECT -> saveRecipe(connection, parsed, upsertExisting, contentStatus)
+						}
 						if (savedId == null) {
 							skippedCount += 1
 						} else {
@@ -298,7 +309,7 @@ internal class ScrapedRecipeJsonImporter(
 			}
 		}
 
-		if (calculateImportedNutrition && importedRecipeIds.isNotEmpty()) {
+		if (target == IngestionTarget.DIRECT && calculateImportedNutrition && importedRecipeIds.isNotEmpty()) {
 			calculateNutrition(importedRecipeIds)
 		}
 
@@ -394,19 +405,53 @@ internal class ScrapedRecipeJsonImporter(
 		}
 	}
 
+	private fun saveDraft(
+		connection: Connection,
+		recipe: ParsedScrapedJsonRecipe,
+		upsertExisting: Boolean,
+	): Int? {
+		val draft = RecipeDraftInput(
+			sourceUrl = recipe.sourceUrl,
+			rawTitle = recipe.title,
+			rawDescription = recipe.description,
+			ingredientGroups = recipe.ingredientGroups,
+			rawInstructions = recipe.instructions,
+			rawInstructionSteps = recipe.instructionList,
+			rawImageUrl = recipe.image,
+			rawNutrients = recipe.nutrients,
+			totalTime = recipe.totalTime,
+			prepTime = recipe.prepTime,
+			cookTime = recipe.cookTime,
+			yields = recipe.yields,
+			language = recipe.language,
+			cuisine = recipe.cuisine,
+			mealType = recipe.categoryColumns.mealType,
+			difficulty = recipe.categoryColumns.difficulty,
+			cookingMethod = recipe.categoryColumns.cookingMethod,
+			dietaryPreferences = recipe.dietaryPreferences,
+			tags = recipe.categoryColumns.tags,
+			appliances = recipe.appliances,
+			measurementSystem = recipe.measurementSystem,
+		)
+		val draftId = draftRepository.saveDraft(connection, draft, upsertExisting)
+		connection.commit()
+		return draftId
+	}
+
 	private fun saveRecipe(
 		connection: Connection,
 		recipe: ParsedScrapedJsonRecipe,
 		upsertExisting: Boolean,
+		contentStatus: RecipeContentStatus,
 	): Int? {
 		val existingId = findRecipeIdBySourceUrl(connection, recipe.sourceUrl)
 		if (existingId != null && !upsertExisting) {
 			return null
 		}
 		val recipeId = if (existingId == null) {
-			insertRecipeRecord(connection, recipe)
+			insertRecipeRecord(connection, recipe, contentStatus)
 		} else {
-			updateRecipeRecord(connection, existingId, recipe)
+			updateRecipeRecord(connection, existingId, recipe, contentStatus)
 			deleteRecipeDerivedRowsForUpsert(connection, existingId)
 			existingId
 		}
@@ -425,7 +470,11 @@ internal class ScrapedRecipeJsonImporter(
 			}
 		}
 
-	private fun insertRecipeRecord(connection: Connection, recipe: ParsedScrapedJsonRecipe): Int =
+	private fun insertRecipeRecord(
+		connection: Connection,
+		recipe: ParsedScrapedJsonRecipe,
+		contentStatus: RecipeContentStatus,
+	): Int =
 		connection.prepareStatement(
 			"""
 			INSERT INTO recipes (
@@ -446,12 +495,13 @@ internal class ScrapedRecipeJsonImporter(
 				tags,
 				measurement_system,
 				appliances,
+				content_status,
 				source_url
-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 			""".trimIndent(),
 			Statement.RETURN_GENERATED_KEYS,
 		).use { statement ->
-			bindCommonRecipeColumns(statement, connection, recipe)
+			bindCommonRecipeColumns(statement, connection, recipe, contentStatus)
 			statement.setString(RecipeBindIndex.SOURCE_URL_OR_ID, recipe.sourceUrl)
 			statement.executeUpdate()
 			statement.generatedKeys.use { keys ->
@@ -464,6 +514,7 @@ internal class ScrapedRecipeJsonImporter(
 		connection: Connection,
 		recipeId: Int,
 		recipe: ParsedScrapedJsonRecipe,
+		contentStatus: RecipeContentStatus,
 	) {
 		connection.prepareStatement(
 			"""
@@ -484,11 +535,12 @@ internal class ScrapedRecipeJsonImporter(
 				dietary_preferences = ?,
 				tags = ?,
 				measurement_system = ?,
-				appliances = ?
+				appliances = ?,
+				content_status = ?
 			WHERE id = ?
 			""".trimIndent(),
 		).use { statement ->
-			bindCommonRecipeColumns(statement, connection, recipe)
+			bindCommonRecipeColumns(statement, connection, recipe, contentStatus)
 			statement.setInt(RecipeBindIndex.SOURCE_URL_OR_ID, recipeId)
 			statement.executeUpdate()
 		}
@@ -498,6 +550,7 @@ internal class ScrapedRecipeJsonImporter(
 		statement: PreparedStatement,
 		connection: Connection,
 		recipe: ParsedScrapedJsonRecipe,
+		contentStatus: RecipeContentStatus,
 	) {
 		statement.setString(RecipeBindIndex.TITLE, recipe.title)
 		statement.setString(RecipeBindIndex.DESCRIPTION, recipe.description)
@@ -521,6 +574,7 @@ internal class ScrapedRecipeJsonImporter(
 		setTextArrayOrNull(statement, connection, RecipeBindIndex.TAGS, recipe.categoryColumns.tags)
 		statement.setString(RecipeBindIndex.MEASUREMENT_SYSTEM, recipe.measurementSystem)
 		setTextArrayOrNull(statement, connection, RecipeBindIndex.APPLIANCES, recipe.appliances)
+		statement.setString(RecipeBindIndex.CONTENT_STATUS, contentStatus.name)
 	}
 
 	private fun deleteRecipeDerivedRowsForUpsert(connection: Connection, recipeId: Int) {

@@ -7,7 +7,6 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.ComposeUiTest
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -105,7 +104,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
-@OptIn(ExperimentalTestApi::class)
 @UiTestSearch
 class RecipeSearchScreenTest {
 
@@ -891,7 +889,6 @@ class RecipeSearchScreenTest {
 
 }
 
-@OptIn(ExperimentalTestApi::class)
 private fun ComposeUiTest.openTitleSearch(viewModel: RecipeSearchViewModel) {
 	try {
 		waitUntil(timeoutMillis = 5_000) {

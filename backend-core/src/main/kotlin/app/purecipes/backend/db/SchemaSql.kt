@@ -97,7 +97,8 @@ const val RECIPES_TABLE_SQL = """
 		is_private BOOLEAN NOT NULL DEFAULT FALSE,
 		scraped_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-		catalog_rank INTEGER
+		catalog_rank INTEGER,
+		content_status VARCHAR(32) NOT NULL DEFAULT 'LEGACY_SCRAPED'
 	)
 """
 
@@ -167,6 +168,68 @@ const val RECIPES_ADD_CATALOG_RANK_SQL = """
 
 const val RECIPES_ADD_APPLIANCES_SQL = """
 	ALTER TABLE recipes ADD COLUMN IF NOT EXISTS appliances TEXT ARRAY
+"""
+
+const val RECIPES_ADD_CONTENT_STATUS_SQL = """
+	ALTER TABLE recipes ADD COLUMN IF NOT EXISTS content_status VARCHAR(32) NOT NULL DEFAULT 'LEGACY_SCRAPED'
+"""
+
+const val RECIPES_BACKFILL_USER_CREATED_CONTENT_STATUS_SQL = """
+	UPDATE recipes
+	SET content_status = 'USER_CREATED'
+	WHERE created_by_user_id IS NOT NULL
+		AND content_status = 'LEGACY_SCRAPED'
+"""
+
+const val RECIPES_CONTENT_STATUS_INDEX_SQL = """
+	CREATE INDEX IF NOT EXISTS idx_recipes_content_status
+	ON recipes (content_status)
+"""
+
+const val RECIPE_DRAFTS_TABLE_SQL = """
+	CREATE TABLE IF NOT EXISTS recipe_drafts (
+		id SERIAL PRIMARY KEY,
+		source_url TEXT UNIQUE,
+		published_recipe_id INTEGER UNIQUE REFERENCES recipes(id) ON DELETE SET NULL,
+		status VARCHAR(32) NOT NULL DEFAULT 'RAW',
+		raw_title VARCHAR(255) NOT NULL,
+		raw_description TEXT,
+		raw_ingredients_json TEXT NOT NULL,
+		raw_instructions TEXT,
+		raw_instruction_steps_json TEXT,
+		raw_image_url VARCHAR(512),
+		raw_nutrients_json TEXT,
+		total_time INTEGER,
+		prep_time INTEGER,
+		cook_time INTEGER,
+		yields VARCHAR(255),
+		language VARCHAR(10) DEFAULT 'en',
+		cuisine VARCHAR(255),
+		meal_type TEXT,
+		difficulty VARCHAR(20),
+		cooking_method VARCHAR(50),
+		dietary_preferences TEXT ARRAY,
+		tags TEXT ARRAY,
+		appliances TEXT ARRAY,
+		measurement_system VARCHAR(32),
+		generated_title VARCHAR(255),
+		generated_description TEXT,
+		generated_instruction_steps_json TEXT,
+		generated_image_url VARCHAR(512),
+		editor_notes TEXT,
+		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+	)
+"""
+
+const val RECIPE_DRAFTS_STATUS_UPDATED_AT_INDEX_SQL = """
+	CREATE INDEX IF NOT EXISTS idx_recipe_drafts_status_updated_at
+	ON recipe_drafts (status, updated_at DESC)
+"""
+
+const val RECIPE_DRAFTS_CUISINE_INDEX_SQL = """
+	CREATE INDEX IF NOT EXISTS idx_recipe_drafts_cuisine
+	ON recipe_drafts (cuisine)
 """
 
 const val INGREDIENT_GROUPS_TABLE_SQL = """

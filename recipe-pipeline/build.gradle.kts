@@ -44,6 +44,8 @@ tasks.register<JavaExec>("scrape") {
 	val maxUrls = project.findProperty("scrape.maxUrls")?.toString().orEmpty()
 	val parseNlp = project.findProperty("scrape.parseNlp")?.toString().orEmpty()
 	val calculateNutrition = project.findProperty("scrape.calculateNutrition")?.toString().orEmpty()
+	val target = project.findProperty("scrape.target")?.toString().orEmpty()
+	val contentStatus = project.findProperty("scrape.contentStatus")?.toString().orEmpty()
 	val extraArgs = buildList {
 		if (site.isNotBlank()) {
 			add(site)
@@ -68,6 +70,14 @@ tasks.register<JavaExec>("scrape") {
 		if (calculateNutrition.isNotBlank()) {
 			add("--calculate-nutrition")
 			add(calculateNutrition)
+		}
+		if (target.isNotBlank()) {
+			add("--target")
+			add(target)
+		}
+		if (contentStatus.isNotBlank()) {
+			add("--content-status")
+			add(contentStatus)
 		}
 	}
 	args = extraArgs
@@ -324,20 +334,54 @@ tasks.register<JavaExec>("syncCatalogue") {
 
 tasks.register<JavaExec>("importJson") {
 	group = "recipe pipeline"
-	description = "Step 5b: Import newly scraped JSON files into target release DB"
+	description = "Step 5b: Import newly scraped JSON files into target release DB (or staging table)"
 	workingDir = rootProject.projectDir
 	classpath = sourceSets.main.get().runtimeClasspath
 	mainClass.set("app.purecipes.recipepipeline.release.ImportScrapedJsonMainKt")
 	val jsonDir = project.findProperty("importJson.dir")?.toString().orEmpty()
+	val target = project.findProperty("importJson.target")?.toString().orEmpty()
+	val contentStatus = project.findProperty("importJson.contentStatus")?.toString().orEmpty()
 	val extraArgs = buildList {
 		if (jsonDir.isNotBlank()) {
 			add("--json-dir=$jsonDir")
+		}
+		if (target.isNotBlank()) {
+			add("--target=$target")
+		}
+		if (contentStatus.isNotBlank()) {
+			add("--content-status=$contentStatus")
 		}
 		if (project.findProperty("importJson.upsertExisting")?.toString() == "true") {
 			add("--upsert-existing")
 		}
 		if (project.findProperty("importJson.calculateNutrition")?.toString() == "true") {
 			add("--calculate-nutrition")
+		}
+	}
+	args = extraArgs
+}
+
+tasks.register<JavaExec>("seedDrafts") {
+	group = "recipe pipeline"
+	description = "Seed recipe_drafts staging rows from existing LEGACY_SCRAPED recipes"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.staging.SeedRecipeDraftsMainKt")
+	val limit = project.findProperty("seedDrafts.limit")?.toString().orEmpty()
+	val minRecipeId = project.findProperty("seedDrafts.minRecipeId")?.toString().orEmpty()
+	val maxRecipeId = project.findProperty("seedDrafts.maxRecipeId")?.toString().orEmpty()
+	val extraArgs = buildList {
+		if (project.findProperty("seedDrafts.dryRun")?.toString() == "true") {
+			add("--dry-run")
+		}
+		if (limit.isNotBlank()) {
+			add("--limit=$limit")
+		}
+		if (minRecipeId.isNotBlank()) {
+			add("--min-recipe-id=$minRecipeId")
+		}
+		if (maxRecipeId.isNotBlank()) {
+			add("--max-recipe-id=$maxRecipeId")
 		}
 	}
 	args = extraArgs
