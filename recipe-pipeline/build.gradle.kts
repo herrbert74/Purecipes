@@ -387,6 +387,133 @@ tasks.register<JavaExec>("seedDrafts") {
 	args = extraArgs
 }
 
+tasks.register<JavaExec>("generateSteps") {
+	group = "recipe pipeline"
+	description = "Generate standardized Purecipes titles, descriptions, and steps for staged recipe_drafts via Gemini"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.ai.GenerateRecipeStepsMainKt")
+	val limit = project.findProperty("genSteps.limit")?.toString().orEmpty()
+	val draftId = project.findProperty("genSteps.draftId")?.toString().orEmpty()
+	val model = project.findProperty("genSteps.model")?.toString().orEmpty()
+	val extraArgs = buildList {
+		if (limit.isNotBlank()) {
+			add("--limit=$limit")
+		}
+		if (draftId.isNotBlank()) {
+			add("--draft-id=$draftId")
+		}
+		if (model.isNotBlank()) {
+			add("--model=$model")
+		}
+		if (project.findProperty("genSteps.force")?.toString() == "true") {
+			add("--force")
+		}
+		if (project.findProperty("genSteps.dryRun")?.toString() == "true") {
+			add("--dry-run")
+		}
+		if (project.findProperty("genSteps.batchApi")?.toString() == "true") {
+			add("--batch-api")
+		}
+	}
+	args = extraArgs
+}
+
+tasks.register<JavaExec>("generateImages") {
+	group = "recipe pipeline"
+	description = "Generate self-hosted compressed WebP dish images for recipe_drafts or OPEN_SOURCE recipes via Gemini"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.ai.GenerateRecipeImagesMainKt")
+	val target = project.findProperty("genImages.target")?.toString().orEmpty()
+	val limit = project.findProperty("genImages.limit")?.toString().orEmpty()
+	val draftId = project.findProperty("genImages.draftId")?.toString().orEmpty()
+	val recipeId = project.findProperty("genImages.recipeId")?.toString().orEmpty()
+	val model = project.findProperty("genImages.model")?.toString().orEmpty()
+	val imageSize = project.findProperty("genImages.imageSize")?.toString().orEmpty()
+	val aspectRatio = project.findProperty("genImages.aspectRatio")?.toString().orEmpty()
+	val thinkingLevel = project.findProperty("genImages.thinkingLevel")?.toString().orEmpty()
+	val outputDir = project.findProperty("genImages.outputDir")?.toString().orEmpty()
+	val publicBaseUrl = project.findProperty("genImages.publicBaseUrl")?.toString().orEmpty()
+	val extraArgs = buildList {
+		if (target.isNotBlank()) {
+			add("--target=$target")
+		}
+		if (limit.isNotBlank()) {
+			add("--limit=$limit")
+		}
+		if (draftId.isNotBlank()) {
+			add("--draft-id=$draftId")
+		}
+		if (recipeId.isNotBlank()) {
+			add("--recipe-id=$recipeId")
+		}
+		if (model.isNotBlank()) {
+			add("--model=$model")
+		}
+		if (imageSize.isNotBlank()) {
+			add("--image-size=$imageSize")
+		}
+		if (aspectRatio.isNotBlank()) {
+			add("--aspect-ratio=$aspectRatio")
+		}
+		if (thinkingLevel.isNotBlank()) {
+			add("--thinking-level=$thinkingLevel")
+		}
+		if (outputDir.isNotBlank()) {
+			add("--output-dir=$outputDir")
+		}
+		if (publicBaseUrl.isNotBlank()) {
+			add("--public-base-url=$publicBaseUrl")
+		}
+		if (project.findProperty("genImages.force")?.toString() == "true") {
+			add("--force")
+		}
+		if (project.findProperty("genImages.dryRun")?.toString() == "true") {
+			add("--dry-run")
+		}
+	}
+	args = extraArgs
+}
+
+tasks.register<JavaExec>("calibrateImages") {
+	group = "recipe pipeline"
+	description = "Generate a 10-15 dish diverse calibration batch and HTML contact sheet to lock in dish photo style"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.ai.CalibrateRecipeImagesMainKt")
+	val outputDir = project.findProperty("calibrate.outputDir")?.toString().orEmpty()
+	val count = project.findProperty("calibrate.count")?.toString().orEmpty()
+	val model = project.findProperty("calibrate.model")?.toString().orEmpty()
+	val imageSize = project.findProperty("calibrate.imageSize")?.toString().orEmpty()
+	val aspectRatio = project.findProperty("calibrate.aspectRatio")?.toString().orEmpty()
+	val thinkingLevel = project.findProperty("calibrate.thinkingLevel")?.toString().orEmpty()
+	val extraArgs = buildList {
+		if (outputDir.isNotBlank()) {
+			add("--output-dir=$outputDir")
+		}
+		if (count.isNotBlank()) {
+			add("--count=$count")
+		}
+		if (model.isNotBlank()) {
+			add("--model=$model")
+		}
+		if (imageSize.isNotBlank()) {
+			add("--image-size=$imageSize")
+		}
+		if (aspectRatio.isNotBlank()) {
+			add("--aspect-ratio=$aspectRatio")
+		}
+		if (thinkingLevel.isNotBlank()) {
+			add("--thinking-level=$thinkingLevel")
+		}
+		if (project.findProperty("calibrate.dryRun")?.toString() == "true") {
+			add("--dry-run")
+		}
+	}
+	args = extraArgs
+}
+
 tasks.register<JavaExec>("rebuild") {
 	group = "recipe pipeline"
 	description = "Step 5c: Rebuild derived ingredient rows and nutrition deterministically on target DB"

@@ -1,0 +1,82 @@
+package app.purecipes.recipepipeline.ai
+
+import app.purecipes.backend.ai.recipe.ImageGenerationTarget
+import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.matchers.shouldBe
+import java.nio.file.Path
+import kotlin.test.Test
+
+class AiPipelineCliArgsTest {
+
+	@Test
+	fun `parseStepGenerationOptions parses flags and numeric arguments`() {
+		val options = parseStepGenerationOptions(
+			arrayOf(
+				"--limit=25",
+				"--draft-id=42",
+				"--model=gemini-4-hydrogen",
+				"--force",
+				"--dry-run",
+				"--batch-api",
+			),
+		)
+
+		options.limit shouldBe 25
+		options.draftId shouldBe 42
+		options.model shouldBe "gemini-4-hydrogen"
+		options.force shouldBe true
+		options.dryRun shouldBe true
+		options.useBatchApi shouldBe true
+	}
+
+	@Test
+	fun `parseImageGenerationCliConfig parses open-source target and overrides`() {
+		val cli = parseImageGenerationCliConfig(
+			arrayOf(
+				"--target=open-source",
+				"--limit=10",
+				"--recipe-id=99",
+				"--model=gemini-nano-banana-3",
+				"--image-size=1K",
+				"--aspect-ratio=4:3",
+				"--thinking-level=MINIMAL",
+				"--output-dir=/tmp/purecipes-images",
+				"--public-base-url=https://api.purecipes.app",
+				"--force",
+			),
+		)
+
+		cli.options.target shouldBe ImageGenerationTarget.OPEN_SOURCE_RECIPES
+		cli.options.limit shouldBe 10
+		cli.options.recipeId shouldBe 99
+		cli.options.model shouldBe "gemini-nano-banana-3"
+		cli.options.force shouldBe true
+		cli.imageSizeOverride shouldBe "1K"
+		cli.aspectRatioOverride shouldBe "4:3"
+		cli.thinkingLevelOverride shouldBe "MINIMAL"
+		cli.outputDirOverride shouldBe Path.of("/tmp/purecipes-images")
+		cli.publicBaseUrlOverride shouldBe "https://api.purecipes.app"
+	}
+
+	@Test
+	fun `parseImageGenerationCliConfig rejects unknown target`() {
+		shouldThrow<IllegalStateException> {
+			parseImageGenerationCliConfig(arrayOf("--target=invalid"))
+		}
+	}
+
+	@Test
+	fun `parseCalibrateImagesCliConfig parses count and output directory`() {
+		val cli = parseCalibrateImagesCliConfig(
+			arrayOf(
+				"--count=15",
+				"--output-dir=/tmp/calibration",
+				"--dry-run",
+			),
+		)
+
+		cli.count shouldBe 15
+		cli.outputDir shouldBe Path.of("/tmp/calibration")
+		cli.dryRun shouldBe true
+	}
+}

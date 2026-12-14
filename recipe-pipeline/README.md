@@ -64,6 +64,36 @@ Populate `recipe_drafts` from existing `LEGACY_SCRAPED` rows in `recipes` (linke
 # -PseedDrafts.minRecipeId=1 -PseedDrafts.maxRecipeId=500
 ```
 
+### AI Step Standardization & Self-Hosted Dish Images (`GEMINI_API_KEY`)
+Requires `GEMINI_API_KEY` in the environment (plus `cwebp` or Python Pillow for WebP compression). Defaults to `gemini-4-neon` for step standardization and `gemini-nano-banana-3` (`1K`, `4:3`, `MINIMAL` thinking) for dish photography. All runs are resumable and skip already-generated items unless `force=true`.
+
+```bash
+# 1. Calibrate food-photography style on 10-15 diverse dishes (writes WebP + index.html contact sheet)
+./gradlew :recipe-pipeline:calibrateImages -Pcalibrate.count=12 -Pcalibrate.outputDir=build/image-calibration
+# Optional: -Pcalibrate.dryRun=true -Pcalibrate.model=gemini-nano-banana-3
+
+# 2. Generate standardized Purecipes titles, descriptions, steps, and automated validation warnings
+./gradlew :recipe-pipeline:generateSteps -PgenSteps.limit=25
+# Optional flags:
+# -PgenSteps.draftId=42          # On-demand single-draft trigger
+# -PgenSteps.batchApi=true       # Use Gemini Batch API (50% lower bulk cost)
+# -PgenSteps.force=true          # Regenerate already-generated drafts
+# -PgenSteps.dryRun=true
+# -PgenSteps.model=gemini-4-neon
+
+# 3. Generate compressed WebP dish photos (~50-80 KB) saved to PURECIPES_UPLOAD_DIR (uploads/recipes)
+./gradlew :recipe-pipeline:generateImages -PgenImages.limit=25
+# Optional flags:
+# -PgenImages.target=drafts|open-source   # Default: drafts; open-source backfills OPEN_SOURCE recipes without photos
+# -PgenImages.draftId=42                  # On-demand single-draft trigger
+# -PgenImages.recipeId=101                # On-demand single OPEN_SOURCE recipe trigger
+# -PgenImages.outputDir=/var/www/uploads/recipes
+# -PgenImages.publicBaseUrl=https://api.purecipes.app
+# -PgenImages.force=true
+# -PgenImages.dryRun=true
+# -PgenImages.model=gemini-nano-banana-3
+```
+
 ### Step 2: Parse Ingredients (`ingredient-parser-nlp`)
 Parse any uncached raw scraped ingredient lines via `recipe-pipeline/python/parse_ingredients.py` and write deterministic rows into `backend/data/ingredients/parsed-lines.tsv`:
 
