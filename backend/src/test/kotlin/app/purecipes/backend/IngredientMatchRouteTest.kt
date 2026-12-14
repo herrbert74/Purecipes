@@ -6,6 +6,8 @@ import app.purecipes.backend.feature.ingredient.IngredientMatchRepository
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
@@ -85,10 +87,11 @@ class IngredientMatchRouteTest {
 		}
 
 		response.status shouldBe HttpStatusCode.OK
-		response.bodyAsText().contains(""""ingredient":"Tarragon"""")
-		response.bodyAsText().contains(""""recipeCount":1""")
-		response.bodyAsText().contains(""""likelyMatches":[{""")
-		response.bodyAsText().contains(""""exactMatches":[]""")
+		val body = response.bodyAsText()
+		body shouldContain """"ingredient":"Tarragon""""
+		body shouldContain """"recipeCount":1"""
+		body shouldContain """"likelyMatches":[{"""
+		body shouldNotContain """"exactMatches""""
 	}
 }
 

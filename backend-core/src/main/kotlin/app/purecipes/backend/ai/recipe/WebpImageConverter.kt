@@ -35,7 +35,12 @@ interface WebpImageConverter {
 class CliWebpImageConverter(
 	private val cwebpBinary: String = "cwebp",
 	private val pythonBinary: String = "python3",
+	private val commandExecutor: (List<String>) -> Boolean = ::executeSystemCommand,
 ) : WebpImageConverter {
+
+	fun isEncoderAvailable(): Boolean =
+		commandExecutor(listOf(cwebpBinary, "-version")) ||
+			commandExecutor(listOf(pythonBinary, "-c", "import PIL"))
 
 	override fun convertToWebp(
 		imageBytes: ByteArray,
@@ -130,7 +135,7 @@ class CliWebpImageConverter(
 			"-o",
 			outputFile.toAbsolutePath().toString(),
 		)
-		return runCommand(command)
+		return commandExecutor(command)
 	}
 
 	private fun runPythonPillow(
@@ -160,19 +165,8 @@ class CliWebpImageConverter(
 			maxWidthPx.toString(),
 			quality.toString(),
 		)
-		return runCommand(command)
+		return commandExecutor(command)
 	}
-
-	private fun runCommand(command: List<String>): Boolean =
-		runCatching {
-			val process = ProcessBuilder(command)
-				.redirectErrorStream(true)
-				.start()
-			process.inputStream.use { stream ->
-				stream.transferTo(OutputStream.nullOutputStream())
-			}
-			process.waitFor() == 0
-		}.get() == true
 
 	private fun extensionForMimeType(mimeType: String): String =
 		when (mimeType.substringBefore(';').trim().lowercase()) {
@@ -181,4 +175,18 @@ class CliWebpImageConverter(
 			"image/gif" -> "gif"
 			else -> "png"
 		}
+
+	companion object {
+
+		private fun executeSystemCommand(command: List<String>): Boolean =
+			runCatching {
+				val process = ProcessBuilder(command)
+					.redirectErrorStream(true)
+					.start()
+				process.inputStream.use { stream ->
+					stream.transferTo(OutputStream.nullOutputStream())
+				}
+				process.waitFor() == 0
+			}.get() == true
+	}
 }
