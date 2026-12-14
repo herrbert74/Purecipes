@@ -8,9 +8,9 @@ config:
 console-reports:
   active: true
   exclude:
-    - 'NotificationReport'
-    - 'IssuesReport'
-    - 'FileBasedIssuesReport'
+     - 'NotificationReport'
+     - 'IssuesReport'
+     - 'FileBasedIssuesReport'
   #  - 'LiteIssuesReport'
 
 comments:
@@ -73,8 +73,8 @@ complexity:
   CyclomaticComplexMethod:
     active: true
     allowedComplexity: 14
-    ignoreSingleWhenExpression: true
-    ignoreSimpleWhenEntries: true
+    ignoreSingleWhenExpression: false
+    ignoreSimpleWhenEntries: false
     ignoreNestingFunctions: false
     ignoreLocalFunctions: false
     nestingFunctions:
@@ -92,9 +92,9 @@ complexity:
     ignoredLabels: []
   LargeClass:
     active: true
-    allowedLines: 1500
+    allowedLines: 600
   LongMethod:
-    active: false
+    active: true
     allowedLines: 60
   LongParameterList:
     active: true
@@ -123,14 +123,14 @@ complexity:
     ignoreStringsRegex: '$^'
   TooManyFunctions:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**', '**/androidDeviceTest/**', '**/androidHostTest/**', '**/androidUiTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**', '**/scripts/**', '**/dataTestFixtures/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**']
     allowedFunctionsPerFile: 11
-    allowedFunctionsPerClass: 18
-    allowedFunctionsPerInterface: 40
+    allowedFunctionsPerClass: 11
+    allowedFunctionsPerInterface: 11
     allowedFunctionsPerObject: 11
     allowedFunctionsPerEnum: 11
     ignoreDeprecated: false
-    ignorePrivate: true
+    ignorePrivate: false
     ignoreInternal: false
     ignoreOverridden: false
     ignoreAnnotatedFunctions: []
@@ -303,12 +303,9 @@ naming:
   FunctionNaming:
     active: true
     aliases: ['FunctionName']
-    excludes: [ '**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/testGeneric/**', '**/iosTest/**' ]
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**']
     functionPattern: '[a-z][a-zA-Z0-9]*'
     excludeClassPattern: '$^'
-    ignoreAnnotated:
-      - 'Preview'
-      - 'Composable'
   FunctionParameterNaming:
     active: true
     parameterPattern: '[a-z][A-Za-z0-9]*'
@@ -597,6 +594,7 @@ style:
     active: true
   AbstractClassCanBeInterface:
     active: true
+    ignoreSealedClasses: false
   AvoidDollarLiteralInterpolation:
     active: false
   BracesOnIfStatements:
@@ -721,7 +719,7 @@ style:
     maxJumpCount: 1
   MagicNumber:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**', '**/*.kts', '**/shared/ui/**/icon/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**', '**/*.kts']
     ignoreNumbers:
       - '-1'
       - '0'
@@ -747,7 +745,7 @@ style:
     maxLineLength: 120
     excludePackageStatements: true
     excludeImportStatements: true
-    excludeCommentStatements: true
+    excludeCommentStatements: false
     excludeRawStrings: true
   MayBeConstant:
     active: true
@@ -820,6 +818,7 @@ style:
     active: false
   UnnecessaryFullyQualifiedName:
     active: false
+    ignoredFullyQualifiedNames: []
   UnnecessaryInheritance:
     active: true
   UnnecessaryInnerClass:
@@ -867,16 +866,3 @@ style:
     active: true
     excludeImports:
       - 'java.util.*'
-
-purecipes:
-  active: true
-  NoSpaceIndentation:
-    active: true
-    tabWidth: 4
-  MaxLineLengthTabs:
-    active: true
-    maxLineLength: 120
-    excludePackageStatements: true
-    excludeImportStatements: true
-    excludeCommentStatements: true
-    excludeRawStrings: true
