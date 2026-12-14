@@ -1,6 +1,5 @@
 package app.purecipes.rules
 
-import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 import dev.detekt.api.ActiveByDefault
 import dev.detekt.api.Config
@@ -16,8 +15,6 @@ import dev.detekt.psi.absolutePath
 import dev.detekt.psi.lastArgumentMatchesKotlinReferenceUrlSyntax
 import dev.detekt.psi.lastArgumentMatchesMarkdownUrlSyntax
 import dev.detekt.psi.lastArgumentMatchesUrl
-import org.jetbrains.kotlin.KtPsiSourceFileLinesMapping
-import org.jetbrains.kotlin.diagnostics.DiagnosticUtils.getLineAndColumnRangeInPsiFile
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 import org.jetbrains.kotlin.psi.psiUtil.getNonStrictParentOfType
@@ -53,21 +50,18 @@ class MaxLineLengthTabs(config: Config = Config.empty) : Rule(
 	override fun visitKtFile(file: KtFile) {
 		super.visitKtFile(file)
 
-		val sourceFileLinesMapping = KtPsiSourceFileLinesMapping(file)
+		val lineStartOffsets = file.text.lineStartOffsets()
 
 		file.text.lineSequence().withIndex()
-			.filter { (index, _) -> index < sourceFileLinesMapping.linesCount }
 			.filterNot { (index, line) ->
-				isValidLine(file, { sourceFileLinesMapping.getLineStartOffset(index) }, line)
+				isValidLine(file, { lineStartOffsets[index] }, line)
 			}
 			.forEach { (index, line) ->
-				val offset = sourceFileLinesMapping.getLineStartOffset(index)
+				val offset = lineStartOffsets[index]
 				val ktElement = findFirstMeaningfulKtElementInParents(file, offset, line) ?: file
-				val textRange = TextRange(offset, offset + line.length)
-				val lineAndColumnRange = getLineAndColumnRangeInPsiFile(file, textRange)
 				val location = Location(
-					source = SourceLocation(lineAndColumnRange.start.line, lineAndColumnRange.start.column),
-					endSource = SourceLocation(lineAndColumnRange.end.line, lineAndColumnRange.end.column),
+					source = SourceLocation(index + 1, 1),
+					endSource = SourceLocation(index + 1, line.length + 1),
 					text = TextLocation(offset, offset + line.length),
 					path = file.absolutePath(),
 				)
