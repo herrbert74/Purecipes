@@ -1,6 +1,6 @@
 package app.purecipes.recipepipeline.staging
 
-import ProcessedScrapedIngredient
+import app.purecipes.backend.scraping.ProcessedScrapedIngredient
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

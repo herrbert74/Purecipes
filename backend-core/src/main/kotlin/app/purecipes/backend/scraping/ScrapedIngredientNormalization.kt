@@ -1,3 +1,5 @@
+package app.purecipes.backend.scraping
+
 import kotlin.math.abs
 import kotlin.math.floor
 

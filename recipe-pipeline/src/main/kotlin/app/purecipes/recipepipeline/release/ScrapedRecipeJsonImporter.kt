@@ -1,17 +1,18 @@
 package app.purecipes.recipepipeline.release
 
-import ProcessedScrapedIngredient
-import RecipeHeadingContext
 import app.purecipes.backend.db.RecipeContentStatus
 import app.purecipes.backend.feature.nutrition.RecipeNutritionService
+import app.purecipes.backend.scraping.ProcessedScrapedIngredient
+import app.purecipes.backend.scraping.RecipeHeadingContext
+import app.purecipes.backend.scraping.extractScrapedAppliances
+import app.purecipes.backend.scraping.extractScrapedDietaryPreferences
+import app.purecipes.backend.scraping.processRecipeScrapedIngredientGroups
 import app.purecipes.recipepipeline.common.ProgressLogger
 import app.purecipes.recipepipeline.common.createNutritionProgressCallback
 import app.purecipes.recipepipeline.parse.IngredientDataRebuilder
 import app.purecipes.recipepipeline.staging.IngestionTarget
 import app.purecipes.recipepipeline.staging.RecipeDraftInput
 import app.purecipes.recipepipeline.staging.RecipeDraftRepository
-import extractScrapedAppliances
-import extractScrapedDietaryPreferences
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -21,7 +22,6 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import processRecipeScrapedIngredientGroups
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.nio.file.Files

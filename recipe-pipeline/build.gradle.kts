@@ -85,7 +85,7 @@ tasks.register<JavaExec>("scrape") {
 
 tasks.register<JavaExec>("parse") {
 	group = "recipe pipeline"
-	description = "Step 2: Parse uncached scraped ingredient lines via ingredient-parser-nlp into parsed-lines.tsv"
+	description = "Step 3: Parse uncached scraped ingredient lines via ingredient-parser-nlp into parsed-lines.tsv"
 	workingDir = rootProject.projectDir
 	classpath = sourceSets.main.get().runtimeClasspath
 	mainClass.set("app.purecipes.recipepipeline.parse.ParseScrapedIngredientsMainKt")
@@ -118,7 +118,7 @@ tasks.register<JavaExec>("parse") {
 
 tasks.register<JavaExec>("suggest") {
 	group = "recipe pipeline"
-	description = "Step 3a: Generate candidate USDA + pantry matches into suggestions.tsv"
+	description = "Step 4a: Generate candidate USDA + pantry matches into suggestions.tsv"
 	workingDir = rootProject.projectDir
 	classpath = sourceSets.main.get().runtimeClasspath
 	mainClass.set("app.purecipes.recipepipeline.review.IngredientSuggestionMainKt")
@@ -156,7 +156,7 @@ tasks.register<JavaExec>("suggest") {
 
 tasks.register<JavaExec>("calculateNutrition") {
 	group = "recipe pipeline"
-	description = "Step 3b: Recalculate recipe nutrition using line-overrides.tsv, parsed-lines.tsv, and names.tsv"
+	description = "Step 4b: Recalculate recipe nutrition using line-overrides.tsv, parsed-lines.tsv, and names.tsv"
 	workingDir = rootProject.projectDir
 	classpath = sourceSets.main.get().runtimeClasspath
 	mainClass.set("app.purecipes.recipepipeline.review.CalculateRecipeNutritionMainKt")
@@ -183,7 +183,7 @@ tasks.register<JavaExec>("calculateNutrition") {
 
 tasks.register<JavaExec>("snapshot") {
 	group = "recipe pipeline"
-	description = "Step 3c: Export names.tsv and lines.tsv ingredient snapshots from the database"
+	description = "Step 4c: Export names.tsv and lines.tsv ingredient snapshots from the database"
 	workingDir = rootProject.projectDir
 	classpath = sourceSets.main.get().runtimeClasspath
 	mainClass.set("app.purecipes.recipepipeline.review.IngredientSnapshotMainKt")
@@ -206,7 +206,7 @@ tasks.register<JavaExec>("snapshot") {
 
 tasks.register<JavaExec>("diffSnapshot") {
 	group = "recipe pipeline"
-	description = "Step 3d: Verify database matches committed names.tsv and lines.tsv with 0 diff"
+	description = "Step 4d: Verify database matches committed names.tsv and lines.tsv with 0 diff"
 	workingDir = rootProject.projectDir
 	classpath = sourceSets.main.get().runtimeClasspath
 	mainClass.set("app.purecipes.recipepipeline.review.IngredientSnapshotMainKt")
@@ -289,7 +289,7 @@ tasks.register<JavaExec>("reportPantrySearchVisibility") {
 
 tasks.register<JavaExec>("enrich") {
 	group = "recipe pipeline"
-	description = "Step 4: Fill missing recipe metadata (cuisine, meal_type, difficulty, cooking_method, dietary)"
+	description = "Step 5: Fill missing recipe metadata (cuisine, meal_type, difficulty, cooking_method, dietary)"
 	workingDir = rootProject.projectDir
 	classpath = sourceSets.main.get().runtimeClasspath
 	mainClass.set("app.purecipes.recipepipeline.enrich.EnrichRecipesMainKt")
@@ -308,7 +308,7 @@ tasks.register<JavaExec>("enrich") {
 
 tasks.register<JavaExec>("syncCatalogue") {
 	group = "recipe pipeline"
-	description = "Step 5a: Sync nutrition_foods, aliases, and household measures to target release DB"
+	description = "Step 6a: Sync nutrition_foods, aliases, and household measures to target release DB"
 	workingDir = rootProject.projectDir
 	classpath = sourceSets.main.get().runtimeClasspath
 	mainClass.set("app.purecipes.recipepipeline.release.SyncNutritionCatalogueMainKt")
@@ -334,7 +334,7 @@ tasks.register<JavaExec>("syncCatalogue") {
 
 tasks.register<JavaExec>("importJson") {
 	group = "recipe pipeline"
-	description = "Step 5b: Import newly scraped JSON files into target release DB (or staging table)"
+	description = "Step 6b: Import newly scraped JSON files into target release DB (or staging table)"
 	workingDir = rootProject.projectDir
 	classpath = sourceSets.main.get().runtimeClasspath
 	mainClass.set("app.purecipes.recipepipeline.release.ImportScrapedJsonMainKt")
@@ -363,7 +363,7 @@ tasks.register<JavaExec>("importJson") {
 
 tasks.register<JavaExec>("seedDrafts") {
 	group = "recipe pipeline"
-	description = "Seed recipe_drafts staging rows from existing LEGACY_SCRAPED recipes"
+	description = "Alternative to Step 1: Seed recipe_drafts staging rows from existing LEGACY_SCRAPED recipes"
 	workingDir = rootProject.projectDir
 	classpath = sourceSets.main.get().runtimeClasspath
 	mainClass.set("app.purecipes.recipepipeline.staging.SeedRecipeDraftsMainKt")
@@ -387,9 +387,139 @@ tasks.register<JavaExec>("seedDrafts") {
 	args = extraArgs
 }
 
+tasks.register<JavaExec>("generateSteps") {
+	group = "recipe pipeline"
+	description = "Step 2b: Generate standardized Purecipes titles, descriptions, and steps " +
+		"for staged recipe_drafts via Gemini"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.ai.GenerateRecipeStepsMainKt")
+	val limit = project.findProperty("genSteps.limit")?.toString().orEmpty()
+	val draftId = project.findProperty("genSteps.draftId")?.toString().orEmpty()
+	val model = project.findProperty("genSteps.model")?.toString().orEmpty()
+	val extraArgs = buildList {
+		if (limit.isNotBlank()) {
+			add("--limit=$limit")
+		}
+		if (draftId.isNotBlank()) {
+			add("--draft-id=$draftId")
+		}
+		if (model.isNotBlank()) {
+			add("--model=$model")
+		}
+		if (project.findProperty("genSteps.force")?.toString() == "true") {
+			add("--force")
+		}
+		if (project.findProperty("genSteps.dryRun")?.toString() == "true") {
+			add("--dry-run")
+		}
+		if (project.findProperty("genSteps.batchApi")?.toString() == "true") {
+			add("--batch-api")
+		}
+	}
+	args = extraArgs
+}
+
+tasks.register<JavaExec>("generateImages") {
+	group = "recipe pipeline"
+	description = "Step 2c: Generate self-hosted compressed WebP dish images " +
+		"for recipe_drafts or OPEN_SOURCE recipes via Gemini"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.ai.GenerateRecipeImagesMainKt")
+	val target = project.findProperty("genImages.target")?.toString().orEmpty()
+	val limit = project.findProperty("genImages.limit")?.toString().orEmpty()
+	val draftId = project.findProperty("genImages.draftId")?.toString().orEmpty()
+	val recipeId = project.findProperty("genImages.recipeId")?.toString().orEmpty()
+	val model = project.findProperty("genImages.model")?.toString().orEmpty()
+	val imageSize = project.findProperty("genImages.imageSize")?.toString().orEmpty()
+	val aspectRatio = project.findProperty("genImages.aspectRatio")?.toString().orEmpty()
+	val thinkingLevel = project.findProperty("genImages.thinkingLevel")?.toString().orEmpty()
+	val outputDir = project.findProperty("genImages.outputDir")?.toString().orEmpty()
+	val publicBaseUrl = project.findProperty("genImages.publicBaseUrl")?.toString().orEmpty()
+	val extraArgs = buildList {
+		if (target.isNotBlank()) {
+			add("--target=$target")
+		}
+		if (limit.isNotBlank()) {
+			add("--limit=$limit")
+		}
+		if (draftId.isNotBlank()) {
+			add("--draft-id=$draftId")
+		}
+		if (recipeId.isNotBlank()) {
+			add("--recipe-id=$recipeId")
+		}
+		if (model.isNotBlank()) {
+			add("--model=$model")
+		}
+		if (imageSize.isNotBlank()) {
+			add("--image-size=$imageSize")
+		}
+		if (aspectRatio.isNotBlank()) {
+			add("--aspect-ratio=$aspectRatio")
+		}
+		if (thinkingLevel.isNotBlank()) {
+			add("--thinking-level=$thinkingLevel")
+		}
+		if (outputDir.isNotBlank()) {
+			add("--output-dir=$outputDir")
+		}
+		if (publicBaseUrl.isNotBlank()) {
+			add("--public-base-url=$publicBaseUrl")
+		}
+		if (project.findProperty("genImages.force")?.toString() == "true") {
+			add("--force")
+		}
+		if (project.findProperty("genImages.dryRun")?.toString() == "true") {
+			add("--dry-run")
+		}
+	}
+	args = extraArgs
+}
+
+tasks.register<JavaExec>("calibrateImages") {
+	group = "recipe pipeline"
+	description = "Step 2a: Generate a 10-15 dish diverse calibration batch and HTML contact sheet " +
+		"to lock in dish photo style"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.ai.CalibrateRecipeImagesMainKt")
+	val outputDir = project.findProperty("calibrate.outputDir")?.toString().orEmpty()
+	val count = project.findProperty("calibrate.count")?.toString().orEmpty()
+	val model = project.findProperty("calibrate.model")?.toString().orEmpty()
+	val imageSize = project.findProperty("calibrate.imageSize")?.toString().orEmpty()
+	val aspectRatio = project.findProperty("calibrate.aspectRatio")?.toString().orEmpty()
+	val thinkingLevel = project.findProperty("calibrate.thinkingLevel")?.toString().orEmpty()
+	val extraArgs = buildList {
+		if (outputDir.isNotBlank()) {
+			add("--output-dir=$outputDir")
+		}
+		if (count.isNotBlank()) {
+			add("--count=$count")
+		}
+		if (model.isNotBlank()) {
+			add("--model=$model")
+		}
+		if (imageSize.isNotBlank()) {
+			add("--image-size=$imageSize")
+		}
+		if (aspectRatio.isNotBlank()) {
+			add("--aspect-ratio=$aspectRatio")
+		}
+		if (thinkingLevel.isNotBlank()) {
+			add("--thinking-level=$thinkingLevel")
+		}
+		if (project.findProperty("calibrate.dryRun")?.toString() == "true") {
+			add("--dry-run")
+		}
+	}
+	args = extraArgs
+}
+
 tasks.register<JavaExec>("rebuild") {
 	group = "recipe pipeline"
-	description = "Step 5c: Rebuild derived ingredient rows and nutrition deterministically on target DB"
+	description = "Step 6c: Rebuild derived ingredient rows and nutrition deterministically on target DB"
 	workingDir = rootProject.projectDir
 	classpath = sourceSets.main.get().runtimeClasspath
 	mainClass.set("app.purecipes.recipepipeline.parse.RebuildIngredientDataMainKt")

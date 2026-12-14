@@ -1,7 +1,7 @@
 package app.purecipes.recipepipeline.staging
 
-import ProcessedScrapedIngredient
 import app.purecipes.backend.db.RecipeDraftStatus
+import app.purecipes.backend.scraping.ProcessedScrapedIngredient
 
 enum class IngestionTarget {
 	STAGING,

@@ -13,6 +13,7 @@ dependencies {
 	implementation(project(":shared:domain"))
 
 	implementation(libs.hikariCp)
+	implementation(libs.kotlinResult.result)
 	implementation(libs.kotlinx.serializationJson)
 	implementation(libs.postgresql)
 

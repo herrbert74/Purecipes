@@ -2,10 +2,10 @@ package app.purecipes.recipepipeline.scrape
 
 import app.purecipes.backend.db.Db
 import app.purecipes.backend.db.RecipeContentStatus
+import app.purecipes.backend.scraping.extractScrapedDietaryPreferences
 import app.purecipes.recipepipeline.staging.IngestionTarget
 import app.purecipes.recipepipeline.staging.RecipeDraftInput
 import app.purecipes.recipepipeline.staging.RecipeDraftRepository
-import extractScrapedDietaryPreferences
 import kotlinx.serialization.SerializationException
 import java.io.File
 import java.io.IOException

@@ -1,6 +1,6 @@
 package app.purecipes.recipepipeline.release
 
-import extractScrapedDietaryPreferences
+import app.purecipes.backend.scraping.extractScrapedDietaryPreferences
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldNotContain

@@ -197,6 +197,10 @@ Staging table for raw third-party scraped recipes and existing `LEGACY_SCRAPED` 
 | `generated_description` | AI-generated or editor-refined description. |
 | `generated_instruction_steps_json` | JSON array of standardized Purecipes-style steps. |
 | `generated_image_url` | Self-hosted Purecipes image URL. |
+| `ai_validation_warnings_json` | JSON array of automated validation warnings (missing ingredients, food-safety temperatures, residual publisher/chef names, or high raw-text overlap). |
+| `ai_text_model` | Gemini model ID used to generate the standardized title, description, and steps. |
+| `ai_image_model` | Gemini/Imagen model ID used to generate the dish photo. |
+| `ai_generated_at` | Timestamp of the most recent AI generation run for this draft. |
 | `editor_notes` | Free-form notes from editorial review. |
 | `created_at` | When the draft was created. |
 | `updated_at` | When the draft was last updated. |
