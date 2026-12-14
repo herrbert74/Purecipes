@@ -1,8 +1,9 @@
 #!/usr/bin/env kotlin
 
 @file:DependsOn("org.postgresql:postgresql:42.7.15")
-@file:Import("../../backend-core/src/main/kotlin/ScrapedDietaryPreferences.kt")
+@file:Import("../../backend-core/src/main/kotlin/app/purecipes/backend/scraping/ScrapedDietaryPreferences.kt")
 
+import app.purecipes.backend.scraping.extractScrapedDietaryPreferences
 import java.sql.Connection
 import java.sql.DriverManager
 import java.sql.PreparedStatement

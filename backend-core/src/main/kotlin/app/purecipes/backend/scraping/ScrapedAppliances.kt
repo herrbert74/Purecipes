@@ -1,3 +1,5 @@
+package app.purecipes.backend.scraping
+
 private val airFryerRegex = Regex("""\bair[\s-]fry(?:er|ing|ed)?\b""", RegexOption.IGNORE_CASE)
 private val immersionBlenderRegex = Regex("""\b(?:immersion|hand|stick)[\s-]blender\b""", RegexOption.IGNORE_CASE)
 private val generalBlenderRegex =

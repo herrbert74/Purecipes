@@ -1,8 +1,8 @@
 package app.purecipes.recipepipeline.staging
 
-import ProcessedScrapedIngredient
 import app.purecipes.backend.db.RecipeContentStatus
 import app.purecipes.backend.db.RecipeDraftStatus
+import app.purecipes.backend.scraping.ProcessedScrapedIngredient
 import app.purecipes.recipepipeline.common.ProgressLogger
 import java.sql.Connection
 import java.sql.ResultSet

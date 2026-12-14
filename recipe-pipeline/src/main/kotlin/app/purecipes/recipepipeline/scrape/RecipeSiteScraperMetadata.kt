@@ -1,6 +1,6 @@
 package app.purecipes.recipepipeline.scrape
 
-import ProcessedScrapedIngredient
+import app.purecipes.backend.scraping.ProcessedScrapedIngredient
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import java.util.Locale

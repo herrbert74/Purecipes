@@ -1,11 +1,11 @@
 package app.purecipes.recipepipeline.parse
 
-import ProcessedScrapedIngredient
-import RecipeHeadingContext
-import ScrapedLineOverride
 import app.purecipes.backend.feature.nutrition.CachedParsedIngredientLine
 import app.purecipes.backend.feature.nutrition.IngredientLineOverride
-import processRecipeScrapedIngredientGroups
+import app.purecipes.backend.scraping.ProcessedScrapedIngredient
+import app.purecipes.backend.scraping.RecipeHeadingContext
+import app.purecipes.backend.scraping.ScrapedLineOverride
+import app.purecipes.backend.scraping.processRecipeScrapedIngredientGroups
 
 internal class ScrapedIngredientLinesBridge : ScrapedIngredientGroupProcessor {
 

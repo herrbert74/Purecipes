@@ -1,3 +1,5 @@
+package app.purecipes.backend.scraping
+
 import java.util.Locale
 
 data class RecipeHeadingContext(

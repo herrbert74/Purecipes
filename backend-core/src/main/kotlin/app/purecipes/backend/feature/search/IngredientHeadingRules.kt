@@ -1,7 +1,7 @@
 package app.purecipes.backend.feature.search
 
-import isSharedSectionHeading
-import isSharedSectionHeadingOrNote
+import app.purecipes.backend.scraping.isSharedSectionHeading
+import app.purecipes.backend.scraping.isSharedSectionHeadingOrNote
 
 object IngredientHeadingRules {
 

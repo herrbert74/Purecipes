@@ -1,3 +1,5 @@
+package app.purecipes.backend.scraping
+
 import java.util.Locale
 
 const val SCRAPED_INGREDIENT_RULES_CHECKSUM = "contextual-headings-v30"

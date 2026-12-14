@@ -1,3 +1,5 @@
+package app.purecipes.backend.scraping
+
 import kotlin.test.Test
 
 class ScrapedIngredientLinesTest {

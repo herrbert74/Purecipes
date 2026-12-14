@@ -1,9 +1,10 @@
 package app.purecipes.recipepipeline.scrape
 
-import ProcessedScrapedIngredient
-import RecipeHeadingContext
-import extractScrapedAppliances
-import extractScrapedDietaryPreferences
+import app.purecipes.backend.scraping.ProcessedScrapedIngredient
+import app.purecipes.backend.scraping.RecipeHeadingContext
+import app.purecipes.backend.scraping.extractScrapedAppliances
+import app.purecipes.backend.scraping.extractScrapedDietaryPreferences
+import app.purecipes.backend.scraping.processRecipeScrapedIngredientGroups
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -15,7 +16,6 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import processRecipeScrapedIngredientGroups
 import java.io.File
 import java.net.URI
 import java.net.URISyntaxException
