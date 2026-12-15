@@ -327,6 +327,7 @@ ktor-serverCallLogging = { group = "io.ktor", name = "ktor-server-call-logging",
 ktor-serverContentNegotiation = { group = "io.ktor", name = "ktor-server-content-negotiation", version.ref = "ktor" }
 ktor-serverCore = { group = "io.ktor", name = "ktor-server-core", version.ref = "ktor" }
 ktor-serverCors = { group = "io.ktor", name = "ktor-server-cors", version.ref = "ktor" }
+ktor-serverHtmlBuilder = { group = "io.ktor", name = "ktor-server-html-builder", version.ref = "ktor" }
 ktor-serverNetty = { group = "io.ktor", name = "ktor-server-netty", version.ref = "ktor" }
 ktor-serverStatusPages = { group = "io.ktor", name = "ktor-server-status-pages", version.ref = "ktor" }
 ktor-serverTestHost = { group = "io.ktor", name = "ktor-server-test-host", version.ref = "ktor" }
