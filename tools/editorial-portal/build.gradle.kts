@@ -14,6 +14,7 @@ dependencies {
 	implementation(project(":shared:domain"))
 
 	implementation(libs.hikariCp)
+	implementation(libs.kotlinResult.result)
 	implementation(libs.ktor.serverCallLogging)
 	implementation(libs.ktor.serverCore)
 	implementation(libs.ktor.serverHtmlBuilder)

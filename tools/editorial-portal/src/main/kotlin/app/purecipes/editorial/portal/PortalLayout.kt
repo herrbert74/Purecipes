@@ -80,7 +80,32 @@ private val portalStyles = """
 		display: flex; justify-content: space-between; align-items: center;
 		margin-top: 1rem; gap: 1rem;
 	}
-	@media (max-width: 900px) { .filter-grid { grid-template-columns: 1fr 1fr; } }
+	.editor-header {
+		display: flex; justify-content: space-between; align-items: flex-start;
+		gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;
+	}
+	.action-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+	.editor-grid {
+		display: grid; grid-template-columns: 1.35fr 1fr;
+		gap: 1.25rem; align-items: start;
+	}
+	.meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; }
+	.preview-image {
+		width: 100%; max-height: 360px; object-fit: cover; border-radius: 8px;
+		border: 1px solid var(--pico-muted-border-color); margin-bottom: 0.75rem;
+	}
+	.notice {
+		padding: 0.7rem 0.9rem; border-radius: 6px; margin-bottom: 1rem;
+		font-weight: 500;
+	}
+	.notice-ok { background: #dcfce7; color: #166534; }
+	.notice-err { background: #fee2e2; color: #991b1b; }
+	.raw-panel { position: sticky; top: 1rem; }
+	@media (max-width: 900px) {
+		.filter-grid { grid-template-columns: 1fr 1fr; }
+		.editor-grid { grid-template-columns: 1fr; }
+		.meta-grid { grid-template-columns: 1fr 1fr; }
+	}
 """.trimIndent()
 
 fun HTML.portalPage(

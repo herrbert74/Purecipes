@@ -1,0 +1,274 @@
+package app.purecipes.editorial.portal
+
+import app.purecipes.backend.ai.recipe.DraftGenerationOutcome
+import app.purecipes.backend.ai.recipe.ImageGenerationItemResult
+import app.purecipes.backend.ai.recipe.ImageGenerationTarget
+import app.purecipes.backend.ai.recipe.RecipeDraftAiRepository
+import app.purecipes.backend.ai.recipe.StandardizedRecipeContent
+import app.purecipes.backend.ai.recipe.StepGenerationDraftResult
+import app.purecipes.backend.db.Db
+import app.purecipes.backend.db.RecipeDraftStatus
+import app.purecipes.backend.editorial.EditorialDraftRepository
+import app.purecipes.backend.editorial.RecipeDraftPublishService
+import app.purecipes.backend.feature.nutrition.RecipeNutritionPersistResult
+import com.zaxxer.hikari.HikariConfig
+import com.zaxxer.hikari.HikariDataSource
+import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import io.ktor.client.request.delete
+import io.ktor.client.request.forms.submitForm
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.parameters
+import io.ktor.server.testing.testApplication
+import java.nio.file.Files
+import java.sql.Statement
+import java.util.UUID
+import javax.sql.DataSource
+import kotlin.test.Test
+
+class DraftEditorRoutesTest {
+
+	@Test
+	fun `editor page renders raw reference editable fields and returns 404 for unknown draft`() = testApplication {
+		val db = createPortalTestDb()
+		val draftId = insertDraft(db.dataSource, rawTitle = "Classic Pasta", generatedTitle = "Garlic Herb Pasta")
+		application {
+			editorialPortalModule(
+				services = createTestServices(db.dataSource),
+				uploadDirectory = Files.createTempDirectory("editor-get"),
+			)
+		}
+
+		val response = client.get("/drafts/$draftId")
+		response.status shouldBe HttpStatusCode.OK
+		val html = response.bodyAsText()
+		html shouldContain "Garlic Herb Pasta"
+		html shouldContain "Classic Pasta"
+		html shouldContain "Raw Scraped Reference"
+		html shouldContain "Purecipes Draft Editor"
+
+		client.get("/drafts/99999").status shouldBe HttpStatusCode.NotFound
+	}
+
+	@Test
+	fun `save route persists edited ingredients steps metadata and status`() = testApplication {
+		val db = createPortalTestDb()
+		val draftId = insertDraft(db.dataSource, rawTitle = "Tomato Soup")
+		val repository = EditorialDraftRepository(db.dataSource)
+		application {
+			editorialPortalModule(
+				services = createTestServices(db.dataSource),
+				uploadDirectory = Files.createTempDirectory("editor-save"),
+			)
+		}
+
+		val response = client.submitForm(
+			url = "/drafts/$draftId/save",
+			formParameters = parameters {
+				append("generatedTitle", "Roasted Tomato Basil Soup")
+				append("generatedDescription", "Smooth roasted tomato soup.")
+				append("ingredientGroups", "## Soup\n800 g tomatoes\n[OPTIONAL] Fresh basil")
+				append("generatedSteps", "Roast tomatoes.\nBlend until smooth.")
+				append("cuisine", "Italian")
+				append("dietaryPreferences", "Vegetarian, Gluten-Free")
+				append("appliances", "Oven, Blender")
+				append("editorNotes", "Looks great")
+				append("status", "APPROVED")
+			},
+		)
+		response.status shouldBe HttpStatusCode.OK
+		response.bodyAsText() shouldContain "Saved draft #$draftId (APPROVED)."
+
+		val saved = repository.findById(draftId).shouldNotBeNull()
+		saved.record.generatedTitle shouldBe "Roasted Tomato Basil Soup"
+		saved.record.status shouldBe RecipeDraftStatus.APPROVED
+		saved.record.ingredientGroups.single().name shouldBe "Soup"
+		saved.record.ingredientGroups.single().ingredients.map { it.requirement } shouldContainExactly listOf(
+			"REQUIRED",
+			"OPTIONAL",
+		)
+		saved.record.generatedInstructionSteps shouldContainExactly listOf(
+			"Roast tomatoes.",
+			"Blend until smooth.",
+		)
+		saved.record.dietaryPreferences shouldContainExactly listOf("Vegetarian", "Gluten-Free")
+		saved.editorNotes shouldBe "Looks great"
+	}
+
+	@Test
+	fun `ai trigger routes regenerate steps and image on demand`() = testApplication {
+		val db = createPortalTestDb()
+		val draftId = insertDraft(db.dataSource, rawTitle = "Herb Omelette")
+		val aiRepository = RecipeDraftAiRepository(db.dataSource)
+		application {
+			editorialPortalModule(
+				services = createTestServices(
+					dataSource = db.dataSource,
+					onGenerateSteps = { id ->
+						aiRepository.saveGeneratedSteps(
+							draftId = id,
+							content = StandardizedRecipeContent(
+								title = "Fluffy Herb Omelette",
+								description = "Light folded omelette with chives.",
+								steps = listOf("Whisk eggs with herbs.", "Cook gently and fold."),
+							),
+							warnings = emptyList(),
+							model = "gemini-4-neon",
+						)
+						StepGenerationDraftResult(draftId = id, outcome = DraftGenerationOutcome.GENERATED)
+					},
+					onGenerateImage = { id ->
+						aiRepository.saveGeneratedImage(
+							draftId = id,
+							imageUrl = "http://localhost:8080/uploads/recipes/ai-draft-$id-omelette.webp",
+							model = "gemini-nano-banana-3",
+						)
+						ImageGenerationItemResult(
+							id = id,
+							title = "Fluffy Herb Omelette",
+							target = ImageGenerationTarget.STAGING_DRAFTS,
+							outcome = DraftGenerationOutcome.GENERATED,
+							imageUrl = "http://localhost:8080/uploads/recipes/ai-draft-$id-omelette.webp",
+						)
+					},
+				),
+				uploadDirectory = Files.createTempDirectory("editor-ai"),
+			)
+		}
+
+		val stepsResponse = client.post("/drafts/$draftId/generate-steps")
+		stepsResponse.status shouldBe HttpStatusCode.OK
+		stepsResponse.bodyAsText() shouldContain "Fluffy Herb Omelette"
+		stepsResponse.bodyAsText() shouldContain "Generated standardized steps"
+
+		val imageResponse = client.post("/drafts/$draftId/generate-image")
+		imageResponse.status shouldBe HttpStatusCode.OK
+		imageResponse.bodyAsText() shouldContain "id=\"image-panel\""
+		imageResponse.bodyAsText() shouldContain "/uploads/recipes/ai-draft-$draftId-omelette.webp"
+		imageResponse.bodyAsText() shouldContain "Generated dish photo."
+	}
+
+	@Test
+	fun `publish reject and delete routes update draft and live recipe state`() = testApplication {
+		val db = createPortalTestDb()
+		val draftId = insertDraft(
+			dataSource = db.dataSource,
+			rawTitle = "Lemon Risotto",
+			generatedTitle = "Creamy Lemon Risotto",
+			generatedStepsJson = """["Warm stock.", "Stir rice with stock until creamy."]""",
+		)
+		val rejectId = insertDraft(db.dataSource, rawTitle = "Bad Draft")
+		val repository = EditorialDraftRepository(db.dataSource)
+		application {
+			editorialPortalModule(
+				services = createTestServices(db.dataSource),
+				uploadDirectory = Files.createTempDirectory("editor-actions"),
+			)
+		}
+
+		val publishResponse = client.post("/drafts/$draftId/publish")
+		publishResponse.status shouldBe HttpStatusCode.OK
+		publishResponse.bodyAsText() shouldContain "Published to local recipes"
+		val publishedDraft = repository.findById(draftId).shouldNotBeNull()
+		publishedDraft.record.status shouldBe RecipeDraftStatus.PUBLISHED
+		publishedDraft.record.publishedRecipeId.shouldNotBeNull()
+
+		val rejectResponse = client.submitForm(
+			url = "/drafts/$rejectId/reject",
+			formParameters = parameters { append("editorNotes", "Low quality source") },
+		)
+		rejectResponse.status shouldBe HttpStatusCode.OK
+		rejectResponse.bodyAsText() shouldContain "marked REJECTED"
+		repository.findById(rejectId).shouldNotBeNull().record.status shouldBe RecipeDraftStatus.REJECTED
+
+		val deleteResponse = client.delete("/drafts/$rejectId") {
+			header("HX-Request", "true")
+		}
+		deleteResponse.status shouldBe HttpStatusCode.OK
+		deleteResponse.headers["HX-Redirect"] shouldBe "/drafts"
+		repository.findById(rejectId).shouldBeNull()
+	}
+
+	private fun createTestServices(
+		dataSource: DataSource,
+		onGenerateSteps: (Int) -> StepGenerationDraftResult = { id ->
+			StepGenerationDraftResult(draftId = id, outcome = DraftGenerationOutcome.SKIPPED)
+		},
+		onGenerateImage: (Int) -> ImageGenerationItemResult = { id ->
+			ImageGenerationItemResult(
+				id = id,
+				title = "",
+				target = ImageGenerationTarget.STAGING_DRAFTS,
+				outcome = DraftGenerationOutcome.SKIPPED,
+			)
+		},
+	): EditorialPortalServices {
+		val draftRepository = EditorialDraftRepository(dataSource)
+		val publishService = RecipeDraftPublishService(
+			dataSource = dataSource,
+			draftRepository = draftRepository,
+			nutritionCalculator = { recipeId ->
+				RecipeNutritionPersistResult(
+					recipeId = recipeId,
+					totals = null,
+					ingredientCount = 1,
+					issues = emptyList(),
+				)
+			},
+		)
+		return EditorialPortalServices(
+			draftRepository = draftRepository,
+			publishService = publishService,
+			generateSteps = onGenerateSteps,
+			generateImage = onGenerateImage,
+		)
+	}
+
+	private fun createPortalTestDb(): Db {
+		val dbName = "editor_${UUID.randomUUID().toString().replace("-", "_")}"
+		val config = HikariConfig().apply {
+			jdbcUrl = "jdbc:h2:mem:$dbName;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1"
+			username = "sa"
+			password = ""
+			maximumPoolSize = 2
+		}
+		return Db.fromDataSource(HikariDataSource(config))
+	}
+
+	private fun insertDraft(
+		dataSource: DataSource,
+		rawTitle: String,
+		generatedTitle: String? = null,
+		generatedStepsJson: String? = null,
+	): Int = dataSource.connection.use { connection ->
+		connection.prepareStatement(
+			"""
+			INSERT INTO recipe_drafts (
+				status,
+				raw_title,
+				raw_ingredients_json,
+				generated_title,
+				generated_instruction_steps_json
+			) VALUES ('AI_GENERATED', ?, ?, ?, ?)
+			""".trimIndent(),
+			Statement.RETURN_GENERATED_KEYS,
+		).use { statement ->
+			statement.setString(1, rawTitle)
+			statement.setString(2, """[{"name":"","ingredients":[{"text":"1 cup water","requirement":"REQUIRED"}]}]""")
+			statement.setString(3, generatedTitle)
+			statement.setString(4, generatedStepsJson)
+			statement.executeUpdate()
+			statement.generatedKeys.use { rs ->
+				rs.next()
+				rs.getInt(1)
+			}
+		}
+	}
+}

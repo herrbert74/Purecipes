@@ -28,10 +28,14 @@ fun main() {
 	val port = System.getenv("PURECIPES_PORTAL_PORT")?.toIntOrNull() ?: DEFAULT_PORTAL_PORT
 	val db = Db.create()
 	val uploadDirectory = LocalDirectoryImageStorage.defaultUploadDirectory()
+	val services = EditorialPortalServices.create(
+		dataSource = db.dataSource,
+		uploadDirectory = uploadDirectory,
+	)
 	println("Starting Purecipes editorial portal on http://$host:$port (uploads: $uploadDirectory)")
 	embeddedServer(Netty, host = host, port = port) {
 		editorialPortalModule(
-			draftRepository = EditorialDraftRepository(db.dataSource),
+			services = services,
 			uploadDirectory = uploadDirectory,
 		)
 	}.start(wait = true)
@@ -43,16 +47,7 @@ fun Application.editorialPortalModule(
 	extraRoutes: Route.() -> Unit = {},
 ) {
 	Files.createDirectories(uploadDirectory)
-	install(CallLogging)
-	install(StatusPages) {
-		exception<Throwable> { call, cause ->
-			call.respondText(
-				text = "Editorial portal error: ${cause.message ?: "Unexpected failure"}",
-				contentType = ContentType.Text.Plain,
-				status = HttpStatusCode.InternalServerError,
-			)
-		}
-	}
+	installCommonPlugins()
 	routing {
 		staticFiles("/uploads/recipes", uploadDirectory.toFile())
 		get("/health") {
@@ -63,5 +58,33 @@ fun Application.editorialPortalModule(
 		}
 		draftQueueRoutes(draftRepository)
 		extraRoutes()
+	}
+}
+
+fun Application.editorialPortalModule(
+	services: EditorialPortalServices,
+	uploadDirectory: Path = LocalDirectoryImageStorage.defaultUploadDirectory(),
+	extraRoutes: Route.() -> Unit = {},
+) {
+	editorialPortalModule(
+		draftRepository = services.draftRepository,
+		uploadDirectory = uploadDirectory,
+		extraRoutes = {
+			draftEditorRoutes(services)
+			extraRoutes()
+		},
+	)
+}
+
+private fun Application.installCommonPlugins() {
+	install(CallLogging)
+	install(StatusPages) {
+		exception<Throwable> { call, cause ->
+			call.respondText(
+				text = "Editorial portal error: ${cause.message ?: "Unexpected failure"}",
+				contentType = ContentType.Text.Plain,
+				status = HttpStatusCode.InternalServerError,
+			)
+		}
 	}
 }
