@@ -547,3 +547,49 @@ tasks.register<JavaExec>("rebuild") {
 	}
 	args = extraArgs
 }
+
+tasks.register<JavaExec>("syncApprovedRecipes") {
+	group = "recipe pipeline"
+	description = "Step 6b: Sync APPROVED/OPEN_SOURCE recipes from local Postgres to release DB " +
+		"and write approved image manifest"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.release.SyncApprovedRecipesMainKt")
+	val sourceUrl = project.findProperty("syncRecipes.sourceUrl")?.toString().orEmpty()
+	val sourceUser = project.findProperty("syncRecipes.sourceUser")?.toString().orEmpty()
+	val sourcePassword = project.findProperty("syncRecipes.sourcePassword")?.toString().orEmpty()
+	val statuses = project.findProperty("syncRecipes.statuses")?.toString().orEmpty()
+	val recipeIds = project.findProperty("syncRecipes.recipeIds")?.toString().orEmpty()
+	val publicBaseUrl = project.findProperty("syncRecipes.publicBaseUrl")?.toString().orEmpty()
+	val imageManifest = project.findProperty("syncRecipes.imageManifest")?.toString().orEmpty()
+	val extraArgs = buildList {
+		if (sourceUrl.isNotBlank()) {
+			add("--source-url=$sourceUrl")
+		}
+		if (sourceUser.isNotBlank()) {
+			add("--source-user=$sourceUser")
+		}
+		if (sourcePassword.isNotBlank()) {
+			add("--source-password=$sourcePassword")
+		}
+		if (statuses.isNotBlank()) {
+			add("--statuses=$statuses")
+		}
+		if (recipeIds.isNotBlank()) {
+			add("--recipe-ids=$recipeIds")
+		}
+		if (publicBaseUrl.isNotBlank()) {
+			add("--public-base-url=$publicBaseUrl")
+		}
+		if (imageManifest.isNotBlank()) {
+			add("--image-manifest=$imageManifest")
+		}
+		if (project.findProperty("syncRecipes.skipNutrition")?.toString() == "true") {
+			add("--skip-nutrition")
+		}
+		if (project.findProperty("syncRecipes.dryRun")?.toString() == "true") {
+			add("--dry-run")
+		}
+	}
+	args = extraArgs
+}
