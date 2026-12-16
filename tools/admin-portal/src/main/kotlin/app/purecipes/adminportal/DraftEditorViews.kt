@@ -24,6 +24,7 @@ import kotlinx.html.li
 import kotlinx.html.ol
 import kotlinx.html.option
 import kotlinx.html.p
+import kotlinx.html.progress
 import kotlinx.html.select
 import kotlinx.html.small
 import kotlinx.html.span
@@ -33,12 +34,16 @@ import kotlinx.html.textArea
 import kotlinx.html.ul
 
 private const val WORKSPACE_ID = "editor-workspace"
+private const val WORKSPACE_LOADING_ID = "workspace-loading"
 private const val IMAGE_PANEL_ID = "image-panel"
+private const val IMAGE_LOADING_ID = "image-loading"
 private const val HX_POST = "hx-post"
 private const val HX_DELETE = "hx-delete"
 private const val HX_TARGET = "hx-target"
 private const val HX_SWAP = "hx-swap"
 private const val HX_CONFIRM = "hx-confirm"
+private const val HX_INDICATOR = "hx-indicator"
+private const val HX_DISABLED_ELT = "hx-disabled-elt"
 private const val INGREDIENT_ROWS = "10"
 private const val STEPS_ROWS = "12"
 private const val DESCRIPTION_ROWS = "3"
@@ -85,6 +90,10 @@ fun FlowContent.renderDraftWorkspace(
 			renderActionBar(record.id)
 		}
 		notice?.let { renderNoticeBanner(it) }
+		renderLoadingBanner(
+			elementId = WORKSPACE_LOADING_ID,
+			message = "Working… AI step generation can take 10–30 seconds.",
+		)
 		renderWarningsPanel(record.validationWarnings)
 		div(classes = "editor-grid") {
 			div {
@@ -106,6 +115,10 @@ fun FlowContent.renderImagePanel(
 		id = IMAGE_PANEL_ID
 		h3 { +"Dish Photo" }
 		notice?.let { renderNoticeBanner(it) }
+		renderLoadingBanner(
+			elementId = IMAGE_LOADING_ID,
+			message = "Generating dish photo with Gemini… this can take 15–30 seconds.",
+		)
 		val resolvedUrl = resolvePortalImageUrl(record.generatedImageUrl)
 		if (resolvedUrl != null) {
 			val srcUrl = if (imageCacheBuster != null) "$resolvedUrl?v=$imageCacheBuster" else resolvedUrl
@@ -121,6 +134,8 @@ fun FlowContent.renderImagePanel(
 			attributes[HX_POST] = "/drafts/${record.id}/generate-image"
 			attributes[HX_TARGET] = "#$IMAGE_PANEL_ID"
 			attributes[HX_SWAP] = "outerHTML"
+			attributes[HX_INDICATOR] = "#$IMAGE_LOADING_ID"
+			attributes[HX_DISABLED_ELT] = "this"
 			+(if (resolvedUrl != null) "Regenerate Image" else "Generate Image")
 		}
 	}
@@ -132,25 +147,40 @@ private fun FlowContent.renderActionBar(draftId: Int) {
 			attributes[HX_POST] = "/drafts/$draftId/generate-steps"
 			attributes[HX_TARGET] = "#$WORKSPACE_ID"
 			attributes[HX_SWAP] = "outerHTML"
+			attributes[HX_INDICATOR] = "#$WORKSPACE_LOADING_ID"
+			attributes[HX_DISABLED_ELT] = "this"
 			+"Regenerate Steps"
 		}
 		button(type = ButtonType.button) {
 			attributes[HX_POST] = "/drafts/$draftId/publish"
 			attributes[HX_TARGET] = "#$WORKSPACE_ID"
 			attributes[HX_SWAP] = "outerHTML"
+			attributes[HX_INDICATOR] = "#$WORKSPACE_LOADING_ID"
+			attributes[HX_DISABLED_ELT] = "this"
 			+"Approve & Publish"
 		}
 		button(type = ButtonType.button, classes = "secondary outline") {
 			attributes[HX_POST] = "/drafts/$draftId/reject"
 			attributes[HX_TARGET] = "#$WORKSPACE_ID"
 			attributes[HX_SWAP] = "outerHTML"
+			attributes[HX_INDICATOR] = "#$WORKSPACE_LOADING_ID"
+			attributes[HX_DISABLED_ELT] = "this"
 			+"Reject"
 		}
 		button(type = ButtonType.button, classes = "contrast outline") {
 			attributes[HX_DELETE] = "/drafts/$draftId"
 			attributes[HX_CONFIRM] = "Permanently delete draft #$draftId?"
+			attributes[HX_DISABLED_ELT] = "this"
 			+"Delete"
 		}
+	}
+}
+
+private fun FlowContent.renderLoadingBanner(elementId: String, message: String) {
+	div(classes = "loading-banner htmx-indicator") {
+		id = elementId
+		span { +message }
+		progress {}
 	}
 }
 
@@ -191,6 +221,8 @@ private fun FlowContent.renderEditForm(detail: RecipeDraftDetail) {
 			attributes[HX_POST] = "/drafts/${record.id}/save"
 			attributes[HX_TARGET] = "#$WORKSPACE_ID"
 			attributes[HX_SWAP] = "outerHTML"
+			attributes[HX_INDICATOR] = "#$WORKSPACE_LOADING_ID"
+			attributes[HX_DISABLED_ELT] = "find button[type='submit']"
 			label {
 				+"Title"
 				input(type = InputType.text, name = "generatedTitle") {

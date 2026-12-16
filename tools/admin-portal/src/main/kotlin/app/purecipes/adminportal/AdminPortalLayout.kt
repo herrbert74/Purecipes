@@ -100,6 +100,14 @@ private val portalStyles = """
 	}
 	.notice-ok { background: #dcfce7; color: #166534; }
 	.notice-err { background: #fee2e2; color: #991b1b; }
+	.htmx-indicator { display: none; }
+	.htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: block; }
+	.loading-banner {
+		padding: 0.7rem 0.9rem; border-radius: 6px; margin-bottom: 1rem;
+		background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;
+		font-weight: 500;
+	}
+	.loading-banner progress { margin: 0.45rem 0 0; }
 	.raw-panel { position: sticky; top: 1rem; }
 	@media (max-width: 900px) {
 		.filter-grid { grid-template-columns: 1fr 1fr; }

@@ -53,6 +53,10 @@ class DraftEditorRoutesTest {
 		html shouldContain "Classic Pasta"
 		html shouldContain "Raw Scraped Reference"
 		html shouldContain "Purecipes Draft Editor"
+		html shouldContain "id=\"workspace-loading\""
+		html shouldContain "id=\"image-loading\""
+		html shouldContain "hx-indicator=\"#workspace-loading\""
+		html shouldContain "hx-indicator=\"#image-loading\""
 
 		client.get("/drafts/99999").status shouldBe HttpStatusCode.NotFound
 	}
