@@ -1,9 +1,9 @@
-package app.purecipes.editorial.portal
+package app.purecipes.adminportal
 
 import app.purecipes.backend.ai.recipe.RecipeValidationSeverity
 import app.purecipes.backend.ai.recipe.RecipeValidationWarning
 import app.purecipes.backend.db.RecipeDraftStatus
-import app.purecipes.backend.editorial.EditorialDraftDetail
+import app.purecipes.backend.drafts.RecipeDraftDetail
 import kotlinx.html.ButtonType
 import kotlinx.html.FlowContent
 import kotlinx.html.FormMethod
@@ -50,7 +50,7 @@ data class EditorNotice(
 )
 
 fun FlowContent.renderDraftEditorPage(
-	detail: EditorialDraftDetail,
+	detail: RecipeDraftDetail,
 	notice: EditorNotice? = null,
 	imageCacheBuster: Long? = null,
 ) {
@@ -61,7 +61,7 @@ fun FlowContent.renderDraftEditorPage(
 }
 
 fun FlowContent.renderDraftWorkspace(
-	detail: EditorialDraftDetail,
+	detail: RecipeDraftDetail,
 	notice: EditorNotice? = null,
 	imageCacheBuster: Long? = null,
 ) {
@@ -97,7 +97,7 @@ fun FlowContent.renderDraftWorkspace(
 }
 
 fun FlowContent.renderImagePanel(
-	detail: EditorialDraftDetail,
+	detail: RecipeDraftDetail,
 	notice: EditorNotice? = null,
 	imageCacheBuster: Long? = null,
 ) {
@@ -183,7 +183,7 @@ private fun FlowContent.renderWarningsPanel(warnings: List<RecipeValidationWarni
 	}
 }
 
-private fun FlowContent.renderEditForm(detail: EditorialDraftDetail) {
+private fun FlowContent.renderEditForm(detail: RecipeDraftDetail) {
 	val record = detail.record
 	article {
 		h3 { +"Purecipes Draft Editor" }
@@ -238,7 +238,7 @@ private fun FlowContent.renderEditForm(detail: EditorialDraftDetail) {
 	}
 }
 
-private fun kotlinx.html.FORM.renderMetadataFields(detail: EditorialDraftDetail) {
+private fun kotlinx.html.FORM.renderMetadataFields(detail: RecipeDraftDetail) {
 	val record = detail.record
 	div(classes = "meta-grid") {
 		renderTextField("Cuisine", "cuisine", record.cuisine.orEmpty())
@@ -292,7 +292,7 @@ private fun FlowContent.renderNumberField(labelText: String, fieldName: String, 
 	}
 }
 
-private fun FlowContent.renderRawReferencePanel(detail: EditorialDraftDetail) {
+private fun FlowContent.renderRawReferencePanel(detail: RecipeDraftDetail) {
 	val record = detail.record
 	article(classes = "raw-panel") {
 		h3 { +"Raw Scraped Reference" }

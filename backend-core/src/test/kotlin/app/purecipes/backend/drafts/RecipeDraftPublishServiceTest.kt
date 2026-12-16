@@ -1,4 +1,4 @@
-package app.purecipes.backend.editorial
+package app.purecipes.backend.drafts
 
 import app.purecipes.backend.createInMemoryDb
 import app.purecipes.backend.db.RecipeContentStatus
@@ -51,7 +51,7 @@ class RecipeDraftPublishServiceTest {
 		nutritionRecipeId shouldBe result.recipeId
 		result.nutritionResult?.ingredientCount shouldBe 2
 
-		val draft = EditorialDraftRepository(db.dataSource).findById(draftId)!!
+		val draft = RecipeDraftReviewRepository(db.dataSource).findById(draftId)!!
 		draft.record.status shouldBe RecipeDraftStatus.PUBLISHED
 		draft.record.publishedRecipeId shouldBe result.recipeId
 

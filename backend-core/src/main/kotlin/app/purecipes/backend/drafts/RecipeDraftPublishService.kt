@@ -1,4 +1,4 @@
-package app.purecipes.backend.editorial
+package app.purecipes.backend.drafts
 
 import app.purecipes.backend.ai.recipe.DraftIngredientGroup
 import app.purecipes.backend.ai.recipe.RecipeDraftRecord
@@ -88,7 +88,7 @@ private object StepBindIndex {
 
 class RecipeDraftPublishService(
 	private val dataSource: DataSource,
-	private val draftRepository: EditorialDraftRepository = EditorialDraftRepository(dataSource),
+	private val draftRepository: RecipeDraftReviewRepository = RecipeDraftReviewRepository(dataSource),
 	private val nutritionCalculator: (Int) -> RecipeNutritionPersistResult =
 		RecipeNutritionService(dataSource)::calculateAndPersist,
 ) {

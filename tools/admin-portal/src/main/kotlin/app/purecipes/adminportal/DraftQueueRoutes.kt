@@ -1,10 +1,10 @@
-package app.purecipes.editorial.portal
+package app.purecipes.adminportal
 
 import app.purecipes.backend.db.RecipeDraftStatus
-import app.purecipes.backend.editorial.EditorialDraftQuery
-import app.purecipes.backend.editorial.EditorialDraftRepository
-import app.purecipes.backend.editorial.EditorialImageFilter
-import app.purecipes.backend.editorial.EditorialWarningFilter
+import app.purecipes.backend.drafts.DraftImageFilter
+import app.purecipes.backend.drafts.DraftWarningFilter
+import app.purecipes.backend.drafts.RecipeDraftQuery
+import app.purecipes.backend.drafts.RecipeDraftReviewRepository
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
@@ -15,12 +15,12 @@ import io.ktor.server.routing.get
 import kotlinx.html.div
 import kotlinx.html.stream.createHTML
 
-fun Route.draftQueueRoutes(draftRepository: EditorialDraftRepository) {
+fun Route.draftQueueRoutes(draftRepository: RecipeDraftReviewRepository) {
 	get("/drafts") {
 		val query = extractQueueQuery(call)
 		val page = draftRepository.listDrafts(query)
 		call.respondHtml(HttpStatusCode.OK) {
-			portalPage(pageTitle = "Review Queue", activeNavId = "drafts") {
+			adminPortalPage(pageTitle = "Review Queue", activeNavId = "drafts") {
 				renderDraftQueuePage(query = query, page = page)
 			}
 		}
@@ -36,18 +36,18 @@ fun Route.draftQueueRoutes(draftRepository: EditorialDraftRepository) {
 	}
 }
 
-internal fun extractQueueQuery(call: ApplicationCall): EditorialDraftQuery {
+internal fun extractQueueQuery(call: ApplicationCall): RecipeDraftQuery {
 	val params = call.request.queryParameters
 	val limit = params["limit"]?.toIntOrNull()
-		?.coerceIn(1, EditorialDraftQuery.MAX_PAGE_SIZE)
-		?: EditorialDraftQuery.DEFAULT_PAGE_SIZE
+		?.coerceIn(1, RecipeDraftQuery.MAX_PAGE_SIZE)
+		?: RecipeDraftQuery.DEFAULT_PAGE_SIZE
 	val offset = params["offset"]?.toIntOrNull()?.coerceAtLeast(0) ?: 0
-	return EditorialDraftQuery(
+	return RecipeDraftQuery(
 		status = RecipeDraftStatus.parseOrNull(params["status"]),
 		searchQuery = params["q"]?.trim()?.takeIf(String::isNotBlank),
 		cuisine = params["cuisine"]?.trim()?.takeIf(String::isNotBlank),
-		imageFilter = EditorialImageFilter.parseOrDefault(params["image"]),
-		warningFilter = EditorialWarningFilter.parseOrDefault(params["warnings"]),
+		imageFilter = DraftImageFilter.parseOrDefault(params["image"]),
+		warningFilter = DraftWarningFilter.parseOrDefault(params["warnings"]),
 		limit = limit,
 		offset = offset,
 	)

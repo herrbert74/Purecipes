@@ -1,4 +1,4 @@
-package app.purecipes.backend.editorial
+package app.purecipes.backend.drafts
 
 import app.purecipes.backend.ai.recipe.DraftIngredientGroup
 import app.purecipes.backend.ai.recipe.RecipeDraftRecord
@@ -110,7 +110,7 @@ private data class SqlFilterClause(
 	val params: List<String>,
 )
 
-class EditorialDraftRepository(
+class RecipeDraftReviewRepository(
 	private val dataSource: DataSource,
 ) {
 
@@ -119,8 +119,8 @@ class EditorialDraftRepository(
 		prettyPrint = false
 	}
 
-	fun listDrafts(query: EditorialDraftQuery = EditorialDraftQuery()): EditorialDraftPage {
-		val normalizedLimit = query.limit.coerceIn(1, EditorialDraftQuery.MAX_PAGE_SIZE)
+	fun listDrafts(query: RecipeDraftQuery = RecipeDraftQuery()): RecipeDraftPage {
+		val normalizedLimit = query.limit.coerceIn(1, RecipeDraftQuery.MAX_PAGE_SIZE)
 		val normalizedOffset = query.offset.coerceAtLeast(0)
 		val filter = buildFilterClause(query)
 
@@ -129,7 +129,7 @@ class EditorialDraftRepository(
 			val items = querySummaries(connection, filter, normalizedLimit, normalizedOffset)
 			val statusCounts = loadStatusCounts(connection)
 			val cuisines = loadDistinctCuisines(connection)
-			EditorialDraftPage(
+			RecipeDraftPage(
 				items = items,
 				totalCount = totalCount,
 				statusCounts = statusCounts,
@@ -140,7 +140,7 @@ class EditorialDraftRepository(
 		}
 	}
 
-	fun findById(draftId: Int): EditorialDraftDetail? =
+	fun findById(draftId: Int): RecipeDraftDetail? =
 		dataSource.connection.use { connection ->
 			connection.prepareStatement(
 				"SELECT $SELECT_DETAIL_COLUMNS FROM recipe_drafts WHERE id = ?",
@@ -152,7 +152,7 @@ class EditorialDraftRepository(
 			}
 		}
 
-	fun saveEdits(draftId: Int, update: EditorialDraftUpdate): Boolean {
+	fun saveEdits(draftId: Int, update: RecipeDraftUpdate): Boolean {
 		val ingredientsJson = json.encodeToString(
 			ListSerializer(DraftIngredientGroup.serializer()),
 			update.ingredientGroups,
@@ -249,7 +249,7 @@ class EditorialDraftRepository(
 		statement: PreparedStatement,
 		connection: Connection,
 		draftId: Int,
-		update: EditorialDraftUpdate,
+		update: RecipeDraftUpdate,
 		ingredientsJson: String,
 		stepsJson: String?,
 	) {
@@ -309,7 +309,7 @@ class EditorialDraftRepository(
 		statement.setInt(DraftEditBindIndex.DRAFT_ID, draftId)
 	}
 
-	private fun buildFilterClause(query: EditorialDraftQuery): SqlFilterClause {
+	private fun buildFilterClause(query: RecipeDraftQuery): SqlFilterClause {
 		val predicates = mutableListOf<String>()
 		val params = mutableListOf<String>()
 
@@ -332,22 +332,22 @@ class EditorialDraftRepository(
 			params.add(cuisine.lowercase(Locale.ROOT))
 		}
 		when (query.imageFilter) {
-			EditorialImageFilter.ANY -> Unit
-			EditorialImageFilter.HAS_IMAGE ->
+			DraftImageFilter.ANY -> Unit
+			DraftImageFilter.HAS_IMAGE ->
 				predicates.add("generated_image_url IS NOT NULL AND TRIM(generated_image_url) <> ''")
 
-			EditorialImageFilter.MISSING_IMAGE ->
+			DraftImageFilter.MISSING_IMAGE ->
 				predicates.add("(generated_image_url IS NULL OR TRIM(generated_image_url) = '')")
 		}
 		when (query.warningFilter) {
-			EditorialWarningFilter.ANY -> Unit
-			EditorialWarningFilter.HAS_WARNINGS ->
+			DraftWarningFilter.ANY -> Unit
+			DraftWarningFilter.HAS_WARNINGS ->
 				predicates.add(
 					"ai_validation_warnings_json IS NOT NULL " +
 						"AND TRIM(ai_validation_warnings_json) NOT IN ('', '[]')",
 				)
 
-			EditorialWarningFilter.NO_WARNINGS ->
+			DraftWarningFilter.NO_WARNINGS ->
 				predicates.add(
 					"(ai_validation_warnings_json IS NULL " +
 						"OR TRIM(ai_validation_warnings_json) IN ('', '[]'))",
@@ -377,7 +377,7 @@ class EditorialDraftRepository(
 		filter: SqlFilterClause,
 		limit: Int,
 		offset: Int,
-	): List<EditorialDraftSummary> {
+	): List<RecipeDraftSummary> {
 		val sql = """
 			SELECT $SELECT_SUMMARY_COLUMNS
 			FROM recipe_drafts
@@ -432,11 +432,11 @@ class EditorialDraftRepository(
 			}
 		}
 
-	private fun mapSummaryRow(rs: ResultSet): EditorialDraftSummary {
+	private fun mapSummaryRow(rs: ResultSet): RecipeDraftSummary {
 		val generatedSteps = decodeStringList(rs.getString("generated_instruction_steps_json"))
 		val generatedImageUrl = rs.getString("generated_image_url")?.trim()?.takeIf(String::isNotBlank)
 		val warnings = decodeWarnings(rs.getString("ai_validation_warnings_json"))
-		return EditorialDraftSummary(
+		return RecipeDraftSummary(
 			id = rs.getInt("id"),
 			sourceUrl = rs.getString("source_url"),
 			publishedRecipeId = rs.getObject("published_recipe_id")?.let { (it as Number).toInt() },
@@ -453,7 +453,7 @@ class EditorialDraftRepository(
 		)
 	}
 
-	private fun mapDetailRow(rs: ResultSet): EditorialDraftDetail {
+	private fun mapDetailRow(rs: ResultSet): RecipeDraftDetail {
 		val record = RecipeDraftRecord(
 			id = rs.getInt("id"),
 			sourceUrl = rs.getString("source_url"),
@@ -486,7 +486,7 @@ class EditorialDraftRepository(
 			aiTextModel = rs.getString("ai_text_model"),
 			aiImageModel = rs.getString("ai_image_model"),
 		)
-		return EditorialDraftDetail(
+		return RecipeDraftDetail(
 			record = record,
 			rawNutrients = decodeNutrients(rs.getString("raw_nutrients_json")),
 			editorNotes = rs.getString("editor_notes"),

@@ -61,9 +61,9 @@ With the SSH tunnel from Step 1 open and `PURECIPES_DB_*` exported in Terminal 2
 
 ---
 
-## 4. Sync Approved Recipes & Upload Approved Dish Images (Local-First Editorial Flow)
+## 4. Sync Approved Recipes & Upload Approved Dish Images (Local-First Admin Portal Flow)
 
-After reviewing, editing, and publishing drafts locally in `./gradlew :tools:editorial-portal:run` (which promotes `recipe_drafts` → local `recipes` with `content_status = 'APPROVED'`) and verifying them locally, sync `APPROVED` and `OPEN_SOURCE` recipes from local Postgres (`localhost:5432`) to the release database over the SSH tunnel (`localhost:15432`). Existing rows on release are matched by `source_url` so release `recipes.id`, favorites, cookbooks, and deep links are preserved, local `/uploads/recipes/...` URLs are rewritten to `publicBaseUrl`, and nutrition is recalculated using `names.tsv` pins:
+After reviewing, editing, and publishing drafts locally in `./gradlew :tools:admin-portal:run` (which promotes `recipe_drafts` → local `recipes` with `content_status = 'APPROVED'`) and verifying them locally, sync `APPROVED` and `OPEN_SOURCE` recipes from local Postgres (`localhost:5432`) to the release database over the SSH tunnel (`localhost:15432`). Existing rows on release are matched by `source_url` so release `recipes.id`, favorites, cookbooks, and deep links are preserved, local `/uploads/recipes/...` URLs are rewritten to `publicBaseUrl`, and nutrition is recalculated using `names.tsv` pins:
 
 ```bash
 # Preview changes first (optional)
@@ -82,7 +82,7 @@ rsync -av --files-from=build/approved-images.txt backend/uploads/recipes/ \
   "${PURECIPES_VPS_SSH_TARGET}:${PURECIPES_VPS_UPLOAD_DIR:-/var/www/uploads/recipes}/"
 ```
 
-*(Optional flags: `-PsyncRecipes.statuses=APPROVED,OPEN_SOURCE`, `-PsyncRecipes.recipeIds=12,34`, `-PsyncRecipes.skipNutrition=true`. Do **not** run `rebuildIngredientData --from-json` after `syncApprovedRecipes` if you edited ingredients in the editorial portal, as raw JSON rebuilds overwrite manual edits.)*
+*(Optional flags: `-PsyncRecipes.statuses=APPROVED,OPEN_SOURCE`, `-PsyncRecipes.recipeIds=12,34`, `-PsyncRecipes.skipNutrition=true`. Do **not** run `rebuildIngredientData --from-json` after `syncApprovedRecipes` if you edited ingredients in the admin portal, as raw JSON rebuilds overwrite manual edits.)*
 
 ---
 

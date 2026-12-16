@@ -95,7 +95,7 @@ Generates original Purecipes-style titles, descriptions, standardized steps (wit
 # -PgenImages.model=gemini-nano-banana-3
 
 # 4. Review, edit, regenerate on demand, and Approve & Publish locally (recipe_drafts -> local recipes)
-./gradlew :tools:editorial-portal:run
+./gradlew :tools:admin-portal:run
 # Opens at http://127.0.0.1:8090/drafts (override with PURECIPES_PORTAL_HOST / PURECIPES_PORTAL_PORT)
 ```
 

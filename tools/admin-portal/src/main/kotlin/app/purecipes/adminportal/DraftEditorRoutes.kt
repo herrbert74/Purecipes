@@ -1,7 +1,7 @@
-package app.purecipes.editorial.portal
+package app.purecipes.adminportal
 
 import app.purecipes.backend.ai.recipe.DraftGenerationOutcome
-import app.purecipes.backend.editorial.EditorialDraftDetail
+import app.purecipes.backend.drafts.RecipeDraftDetail
 import com.github.michaelbull.result.fold
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
@@ -18,7 +18,7 @@ import io.ktor.server.routing.post
 import kotlinx.html.div
 import kotlinx.html.stream.createHTML
 
-fun Route.draftEditorRoutes(services: EditorialPortalServices) {
+fun Route.draftEditorRoutes(services: AdminPortalServices) {
 	get("/drafts/{id}") {
 		val draftId = call.parameters["id"]?.toIntOrNull()
 		val detail = draftId?.let(services.draftRepository::findById)
@@ -26,7 +26,7 @@ fun Route.draftEditorRoutes(services: EditorialPortalServices) {
 			call.respondText("Draft not found", ContentType.Text.Plain, HttpStatusCode.NotFound)
 		} else {
 			call.respondHtml(HttpStatusCode.OK) {
-				portalPage(pageTitle = detail.displayTitle, activeNavId = "drafts") {
+				adminPortalPage(pageTitle = detail.displayTitle, activeNavId = "drafts") {
 					renderDraftEditorPage(detail = detail)
 				}
 			}
@@ -58,7 +58,7 @@ fun Route.draftEditorRoutes(services: EditorialPortalServices) {
 	}
 }
 
-private suspend fun handleSaveDraft(call: ApplicationCall, services: EditorialPortalServices) {
+private suspend fun handleSaveDraft(call: ApplicationCall, services: AdminPortalServices) {
 	val draftId = call.parameters["id"]?.toIntOrNull()
 	val existing = draftId?.let(services.draftRepository::findById)
 	if (draftId == null || existing == null) {
@@ -77,7 +77,7 @@ private suspend fun handleSaveDraft(call: ApplicationCall, services: EditorialPo
 	call.respondWorkspaceFragment(refreshed, notice)
 }
 
-private suspend fun handleGenerateSteps(call: ApplicationCall, services: EditorialPortalServices) {
+private suspend fun handleGenerateSteps(call: ApplicationCall, services: AdminPortalServices) {
 	val draftId = call.parameters["id"]?.toIntOrNull()
 	val existing = draftId?.let(services.draftRepository::findById)
 	if (draftId == null || existing == null) {
@@ -100,7 +100,7 @@ private suspend fun handleGenerateSteps(call: ApplicationCall, services: Editori
 	call.respondWorkspaceFragment(refreshed, notice)
 }
 
-private suspend fun handleGenerateImage(call: ApplicationCall, services: EditorialPortalServices) {
+private suspend fun handleGenerateImage(call: ApplicationCall, services: AdminPortalServices) {
 	val draftId = call.parameters["id"]?.toIntOrNull()
 	val existing = draftId?.let(services.draftRepository::findById)
 	if (draftId == null || existing == null) {
@@ -128,7 +128,7 @@ private suspend fun handleGenerateImage(call: ApplicationCall, services: Editori
 	call.respondText(html, ContentType.Text.Html, HttpStatusCode.OK)
 }
 
-private suspend fun handlePublishDraft(call: ApplicationCall, services: EditorialPortalServices) {
+private suspend fun handlePublishDraft(call: ApplicationCall, services: AdminPortalServices) {
 	val draftId = call.parameters["id"]?.toIntOrNull()
 	val existing = draftId?.let(services.draftRepository::findById)
 	if (draftId == null || existing == null) {
@@ -149,7 +149,7 @@ private suspend fun handlePublishDraft(call: ApplicationCall, services: Editoria
 	call.respondWorkspaceFragment(refreshed, notice)
 }
 
-private suspend fun handleRejectDraft(call: ApplicationCall, services: EditorialPortalServices) {
+private suspend fun handleRejectDraft(call: ApplicationCall, services: AdminPortalServices) {
 	val draftId = call.parameters["id"]?.toIntOrNull()
 	val existing = draftId?.let(services.draftRepository::findById)
 	if (draftId == null || existing == null) {
@@ -163,7 +163,7 @@ private suspend fun handleRejectDraft(call: ApplicationCall, services: Editorial
 	call.respondWorkspaceFragment(refreshed, EditorNotice(message = "Draft #$draftId marked REJECTED."))
 }
 
-private suspend fun handleDeleteDraft(call: ApplicationCall, services: EditorialPortalServices) {
+private suspend fun handleDeleteDraft(call: ApplicationCall, services: AdminPortalServices) {
 	val draftId = call.parameters["id"]?.toIntOrNull()
 	val deleted = draftId?.let(services.draftRepository::deleteDraft) ?: false
 	if (!deleted) {
@@ -179,7 +179,7 @@ private suspend fun handleDeleteDraft(call: ApplicationCall, services: Editorial
 }
 
 private suspend fun ApplicationCall.respondWorkspaceFragment(
-	detail: EditorialDraftDetail,
+	detail: RecipeDraftDetail,
 	notice: EditorNotice,
 ) {
 	val html = createHTML(prettyPrint = false).div {

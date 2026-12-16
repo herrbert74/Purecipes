@@ -1,4 +1,4 @@
-package app.purecipes.editorial.portal
+package app.purecipes.adminportal
 
 import app.purecipes.backend.ai.gemini.GeminiConfig
 import app.purecipes.backend.ai.gemini.HttpGeminiApiClient
@@ -11,13 +11,13 @@ import app.purecipes.backend.ai.recipe.RecipeDraftAiRepository
 import app.purecipes.backend.ai.recipe.RecipeImageGenerationService
 import app.purecipes.backend.ai.recipe.RecipeStepGenerationService
 import app.purecipes.backend.ai.recipe.StepGenerationDraftResult
-import app.purecipes.backend.editorial.EditorialDraftRepository
-import app.purecipes.backend.editorial.RecipeDraftPublishService
+import app.purecipes.backend.drafts.RecipeDraftPublishService
+import app.purecipes.backend.drafts.RecipeDraftReviewRepository
 import java.nio.file.Path
 import javax.sql.DataSource
 
-data class EditorialPortalServices(
-	val draftRepository: EditorialDraftRepository,
+data class AdminPortalServices(
+	val draftRepository: RecipeDraftReviewRepository,
 	val publishService: RecipeDraftPublishService,
 	val generateSteps: (Int) -> StepGenerationDraftResult,
 	val generateImage: (Int) -> ImageGenerationItemResult,
@@ -28,8 +28,8 @@ data class EditorialPortalServices(
 		fun create(
 			dataSource: DataSource,
 			uploadDirectory: Path = LocalDirectoryImageStorage.defaultUploadDirectory(),
-		): EditorialPortalServices {
-			val draftRepository = EditorialDraftRepository(dataSource)
+		): AdminPortalServices {
+			val draftRepository = RecipeDraftReviewRepository(dataSource)
 			val publishService = RecipeDraftPublishService(
 				dataSource = dataSource,
 				draftRepository = draftRepository,
@@ -50,7 +50,7 @@ data class EditorialPortalServices(
 					imageStorage = LocalDirectoryImageStorage(uploadDirectory = uploadDirectory),
 				)
 			}
-			return EditorialPortalServices(
+			return AdminPortalServices(
 				draftRepository = draftRepository,
 				publishService = publishService,
 				generateSteps = { draftId ->

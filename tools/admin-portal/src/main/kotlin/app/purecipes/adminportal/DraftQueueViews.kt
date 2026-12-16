@@ -1,11 +1,11 @@
-package app.purecipes.editorial.portal
+package app.purecipes.adminportal
 
 import app.purecipes.backend.db.RecipeDraftStatus
-import app.purecipes.backend.editorial.EditorialDraftPage
-import app.purecipes.backend.editorial.EditorialDraftQuery
-import app.purecipes.backend.editorial.EditorialDraftSummary
-import app.purecipes.backend.editorial.EditorialImageFilter
-import app.purecipes.backend.editorial.EditorialWarningFilter
+import app.purecipes.backend.drafts.DraftImageFilter
+import app.purecipes.backend.drafts.DraftWarningFilter
+import app.purecipes.backend.drafts.RecipeDraftPage
+import app.purecipes.backend.drafts.RecipeDraftQuery
+import app.purecipes.backend.drafts.RecipeDraftSummary
 import io.ktor.http.encodeURLQueryComponent
 import kotlinx.html.FlowContent
 import kotlinx.html.FormMethod
@@ -40,8 +40,8 @@ private const val HX_PUSH_URL = "hx-push-url"
 private const val HX_TRIGGER = "hx-trigger"
 
 fun FlowContent.renderDraftQueuePage(
-	query: EditorialDraftQuery,
-	page: EditorialDraftPage,
+	query: RecipeDraftQuery,
+	page: RecipeDraftPage,
 ) {
 	h1 { +"Recipe Review Queue" }
 	renderStatusTabs(query, page)
@@ -50,8 +50,8 @@ fun FlowContent.renderDraftQueuePage(
 }
 
 fun FlowContent.renderDraftQueueResults(
-	query: EditorialDraftQuery,
-	page: EditorialDraftPage,
+	query: RecipeDraftQuery,
+	page: RecipeDraftPage,
 ) {
 	div {
 		id = QUEUE_RESULTS_ID
@@ -70,8 +70,8 @@ fun FlowContent.renderDraftQueueResults(
 }
 
 private fun FlowContent.renderStatusTabs(
-	query: EditorialDraftQuery,
-	page: EditorialDraftPage,
+	query: RecipeDraftQuery,
+	page: RecipeDraftPage,
 ) {
 	val totalAll = page.statusCounts.values.sum()
 	div(classes = "status-tabs") {
@@ -106,7 +106,7 @@ private fun FlowContent.renderStatusTab(
 }
 
 private fun FlowContent.renderFilterForm(
-	query: EditorialDraftQuery,
+	query: RecipeDraftQuery,
 	cuisines: List<String>,
 ) {
 	form(action = "/drafts", method = FormMethod.get, classes = "filter-grid") {
@@ -162,13 +162,13 @@ private fun FlowContent.renderFilterForm(
 	}
 }
 
-private fun kotlinx.html.SELECT.renderImageFilterOptions(selectedFilter: EditorialImageFilter) {
+private fun kotlinx.html.SELECT.renderImageFilterOptions(selectedFilter: DraftImageFilter) {
 	val labels = mapOf(
-		EditorialImageFilter.ANY to "Any image state",
-		EditorialImageFilter.HAS_IMAGE to "Has image",
-		EditorialImageFilter.MISSING_IMAGE to "Missing image",
+		DraftImageFilter.ANY to "Any image state",
+		DraftImageFilter.HAS_IMAGE to "Has image",
+		DraftImageFilter.MISSING_IMAGE to "Missing image",
 	)
-	EditorialImageFilter.entries.forEach { filter ->
+	DraftImageFilter.entries.forEach { filter ->
 		option {
 			value = filter.name
 			selected = selectedFilter == filter
@@ -177,13 +177,13 @@ private fun kotlinx.html.SELECT.renderImageFilterOptions(selectedFilter: Editori
 	}
 }
 
-private fun kotlinx.html.SELECT.renderWarningFilterOptions(selectedFilter: EditorialWarningFilter) {
+private fun kotlinx.html.SELECT.renderWarningFilterOptions(selectedFilter: DraftWarningFilter) {
 	val labels = mapOf(
-		EditorialWarningFilter.ANY to "Any warnings",
-		EditorialWarningFilter.HAS_WARNINGS to "Has warnings",
-		EditorialWarningFilter.NO_WARNINGS to "No warnings",
+		DraftWarningFilter.ANY to "Any warnings",
+		DraftWarningFilter.HAS_WARNINGS to "Has warnings",
+		DraftWarningFilter.NO_WARNINGS to "No warnings",
 	)
-	EditorialWarningFilter.entries.forEach { filter ->
+	DraftWarningFilter.entries.forEach { filter ->
 		option {
 			value = filter.name
 			selected = selectedFilter == filter
@@ -192,7 +192,7 @@ private fun kotlinx.html.SELECT.renderWarningFilterOptions(selectedFilter: Edito
 	}
 }
 
-private fun FlowContent.renderDraftTable(items: List<EditorialDraftSummary>) {
+private fun FlowContent.renderDraftTable(items: List<RecipeDraftSummary>) {
 	table {
 		thead {
 			tr {
@@ -212,7 +212,7 @@ private fun FlowContent.renderDraftTable(items: List<EditorialDraftSummary>) {
 	}
 }
 
-private fun kotlinx.html.TBODY.renderDraftRow(item: EditorialDraftSummary) {
+private fun kotlinx.html.TBODY.renderDraftRow(item: RecipeDraftSummary) {
 	tr {
 		td {
 			val imageUrl = resolvePortalImageUrl(item.generatedImageUrl)
@@ -259,8 +259,8 @@ private fun kotlinx.html.TBODY.renderDraftRow(item: EditorialDraftSummary) {
 }
 
 private fun FlowContent.renderPagination(
-	query: EditorialDraftQuery,
-	page: EditorialDraftPage,
+	query: RecipeDraftQuery,
+	page: RecipeDraftPage,
 ) {
 	val hasPrevious = page.offset > 0
 	val hasNext = page.offset + page.items.size < page.totalCount
@@ -280,7 +280,7 @@ private fun FlowContent.renderPagination(
 	}
 }
 
-private fun FlowContent.renderPaginationLink(label: String, targetQuery: EditorialDraftQuery) {
+private fun FlowContent.renderPaginationLink(label: String, targetQuery: RecipeDraftQuery) {
 	val pageHref = buildQueueUrl(basePath = "/drafts", query = targetQuery)
 	val partialHref = buildQueueUrl(basePath = "/drafts/list", query = targetQuery)
 	a(href = pageHref, classes = "secondary") {
@@ -292,7 +292,7 @@ private fun FlowContent.renderPaginationLink(label: String, targetQuery: Editori
 	}
 }
 
-fun buildQueueUrl(basePath: String, query: EditorialDraftQuery): String {
+fun buildQueueUrl(basePath: String, query: RecipeDraftQuery): String {
 	val params = buildList {
 		query.status?.let { add("status=${it.name}") }
 		query.searchQuery?.trim()?.takeIf(String::isNotBlank)?.let {
@@ -301,13 +301,13 @@ fun buildQueueUrl(basePath: String, query: EditorialDraftQuery): String {
 		query.cuisine?.trim()?.takeIf(String::isNotBlank)?.let {
 			add("cuisine=${it.encodeURLQueryComponent()}")
 		}
-		if (query.imageFilter != EditorialImageFilter.ANY) {
+		if (query.imageFilter != DraftImageFilter.ANY) {
 			add("image=${query.imageFilter.name}")
 		}
-		if (query.warningFilter != EditorialWarningFilter.ANY) {
+		if (query.warningFilter != DraftWarningFilter.ANY) {
 			add("warnings=${query.warningFilter.name}")
 		}
-		if (query.limit != EditorialDraftQuery.DEFAULT_PAGE_SIZE) {
+		if (query.limit != RecipeDraftQuery.DEFAULT_PAGE_SIZE) {
 			add("limit=${query.limit}")
 		}
 		if (query.offset > 0) {

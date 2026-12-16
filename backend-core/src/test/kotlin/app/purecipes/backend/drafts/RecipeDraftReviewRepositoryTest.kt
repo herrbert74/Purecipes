@@ -1,4 +1,4 @@
-package app.purecipes.backend.editorial
+package app.purecipes.backend.drafts
 
 import app.purecipes.backend.ai.recipe.DraftIngredientGroup
 import app.purecipes.backend.ai.recipe.DraftIngredientItem
@@ -13,7 +13,7 @@ import java.sql.Statement
 import javax.sql.DataSource
 import kotlin.test.Test
 
-class EditorialDraftRepositoryTest {
+class RecipeDraftReviewRepositoryTest {
 
 	@Test
 	fun `listDrafts filters by status search cuisine image and warnings`() {
@@ -40,7 +40,7 @@ class EditorialDraftRepositoryTest {
 			warningsJson = "[]",
 			sourceUrl = "https://example.com/chickpea-curry",
 		)
-		val repository = EditorialDraftRepository(db.dataSource)
+		val repository = RecipeDraftReviewRepository(db.dataSource)
 
 		val allPage = repository.listDrafts()
 		allPage.totalCount shouldBe 2
@@ -48,31 +48,31 @@ class EditorialDraftRepositoryTest {
 		allPage.statusCounts[RecipeDraftStatus.RAW] shouldBe 1
 		allPage.cuisines shouldContainExactly listOf("Indian", "Italian")
 
-		val byStatus = repository.listDrafts(EditorialDraftQuery(status = RecipeDraftStatus.AI_GENERATED))
-		byStatus.items.map(EditorialDraftSummary::id) shouldContainExactly listOf(pastaId)
+		val byStatus = repository.listDrafts(RecipeDraftQuery(status = RecipeDraftStatus.AI_GENERATED))
+		byStatus.items.map(RecipeDraftSummary::id) shouldContainExactly listOf(pastaId)
 		byStatus.items.single().warningCount shouldBe 1
 		byStatus.items.single().hasGeneratedImage shouldBe true
 
-		val bySearch = repository.listDrafts(EditorialDraftQuery(searchQuery = "chickpea"))
-		bySearch.items.map(EditorialDraftSummary::id) shouldContainExactly listOf(curryId)
+		val bySearch = repository.listDrafts(RecipeDraftQuery(searchQuery = "chickpea"))
+		bySearch.items.map(RecipeDraftSummary::id) shouldContainExactly listOf(curryId)
 
-		val byCuisine = repository.listDrafts(EditorialDraftQuery(cuisine = "italian"))
-		byCuisine.items.map(EditorialDraftSummary::id) shouldContainExactly listOf(pastaId)
+		val byCuisine = repository.listDrafts(RecipeDraftQuery(cuisine = "italian"))
+		byCuisine.items.map(RecipeDraftSummary::id) shouldContainExactly listOf(pastaId)
 
 		val missingImage = repository.listDrafts(
-			EditorialDraftQuery(imageFilter = EditorialImageFilter.MISSING_IMAGE),
+			RecipeDraftQuery(imageFilter = DraftImageFilter.MISSING_IMAGE),
 		)
-		missingImage.items.map(EditorialDraftSummary::id) shouldContainExactly listOf(curryId)
+		missingImage.items.map(RecipeDraftSummary::id) shouldContainExactly listOf(curryId)
 
 		val hasWarnings = repository.listDrafts(
-			EditorialDraftQuery(warningFilter = EditorialWarningFilter.HAS_WARNINGS),
+			RecipeDraftQuery(warningFilter = DraftWarningFilter.HAS_WARNINGS),
 		)
-		hasWarnings.items.map(EditorialDraftSummary::id) shouldContainExactly listOf(pastaId)
+		hasWarnings.items.map(RecipeDraftSummary::id) shouldContainExactly listOf(pastaId)
 
 		val noWarnings = repository.listDrafts(
-			EditorialDraftQuery(warningFilter = EditorialWarningFilter.NO_WARNINGS),
+			RecipeDraftQuery(warningFilter = DraftWarningFilter.NO_WARNINGS),
 		)
-		noWarnings.items.map(EditorialDraftSummary::id) shouldContainExactly listOf(curryId)
+		noWarnings.items.map(RecipeDraftSummary::id) shouldContainExactly listOf(curryId)
 	}
 
 	@Test
@@ -84,11 +84,11 @@ class EditorialDraftRepositoryTest {
 			cuisine = "French",
 			status = RecipeDraftStatus.AI_GENERATED,
 		)
-		val repository = EditorialDraftRepository(db.dataSource)
+		val repository = RecipeDraftReviewRepository(db.dataSource)
 
 		val saved = repository.saveEdits(
 			draftId = draftId,
-			update = EditorialDraftUpdate(
+			update = RecipeDraftUpdate(
 				generatedTitle = "Roasted Tomato Basil Soup",
 				generatedDescription = "Velvety roasted tomato soup with fresh basil.",
 				ingredientGroups = listOf(

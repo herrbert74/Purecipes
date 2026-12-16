@@ -1,10 +1,10 @@
-package app.purecipes.editorial.portal
+package app.purecipes.adminportal
 
 import app.purecipes.backend.ai.recipe.DraftIngredientGroup
 import app.purecipes.backend.ai.recipe.DraftIngredientItem
 import app.purecipes.backend.db.RecipeDraftStatus
-import app.purecipes.backend.editorial.EditorialDraftDetail
-import app.purecipes.backend.editorial.EditorialDraftUpdate
+import app.purecipes.backend.drafts.RecipeDraftDetail
+import app.purecipes.backend.drafts.RecipeDraftUpdate
 import io.ktor.http.Parameters
 
 private const val GROUP_HEADER_PREFIX = "##"
@@ -82,7 +82,7 @@ fun parseCsvList(rawText: String?): List<String> =
 		.filter(String::isNotBlank)
 		.distinct()
 
-fun parseDraftUpdate(params: Parameters, existing: EditorialDraftDetail): EditorialDraftUpdate {
+fun parseDraftUpdate(params: Parameters, existing: RecipeDraftDetail): RecipeDraftUpdate {
 	val record = existing.record
 	val requestedStatus = RecipeDraftStatus.parseOrNull(params["status"])
 		?: if (record.status == RecipeDraftStatus.RAW || record.status == RecipeDraftStatus.AI_GENERATED) {
@@ -90,7 +90,7 @@ fun parseDraftUpdate(params: Parameters, existing: EditorialDraftDetail): Editor
 		} else {
 			record.status
 		}
-	return EditorialDraftUpdate(
+	return RecipeDraftUpdate(
 		generatedTitle = params["generatedTitle"]?.trim()?.takeIf(String::isNotBlank),
 		generatedDescription = params["generatedDescription"]?.trim()?.takeIf(String::isNotBlank),
 		ingredientGroups = parseIngredientGroupsFromEditor(params["ingredientGroups"].orEmpty()),

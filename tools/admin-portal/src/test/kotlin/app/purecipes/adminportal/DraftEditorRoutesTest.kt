@@ -1,4 +1,4 @@
-package app.purecipes.editorial.portal
+package app.purecipes.adminportal
 
 import app.purecipes.backend.ai.recipe.DraftGenerationOutcome
 import app.purecipes.backend.ai.recipe.ImageGenerationItemResult
@@ -8,8 +8,8 @@ import app.purecipes.backend.ai.recipe.StandardizedRecipeContent
 import app.purecipes.backend.ai.recipe.StepGenerationDraftResult
 import app.purecipes.backend.db.Db
 import app.purecipes.backend.db.RecipeDraftStatus
-import app.purecipes.backend.editorial.EditorialDraftRepository
-import app.purecipes.backend.editorial.RecipeDraftPublishService
+import app.purecipes.backend.drafts.RecipeDraftPublishService
+import app.purecipes.backend.drafts.RecipeDraftReviewRepository
 import app.purecipes.backend.feature.nutrition.RecipeNutritionPersistResult
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
@@ -40,7 +40,7 @@ class DraftEditorRoutesTest {
 		val db = createPortalTestDb()
 		val draftId = insertDraft(db.dataSource, rawTitle = "Classic Pasta", generatedTitle = "Garlic Herb Pasta")
 		application {
-			editorialPortalModule(
+			adminPortalModule(
 				services = createTestServices(db.dataSource),
 				uploadDirectory = Files.createTempDirectory("editor-get"),
 			)
@@ -61,9 +61,9 @@ class DraftEditorRoutesTest {
 	fun `save route persists edited ingredients steps metadata and status`() = testApplication {
 		val db = createPortalTestDb()
 		val draftId = insertDraft(db.dataSource, rawTitle = "Tomato Soup")
-		val repository = EditorialDraftRepository(db.dataSource)
+		val repository = RecipeDraftReviewRepository(db.dataSource)
 		application {
-			editorialPortalModule(
+			adminPortalModule(
 				services = createTestServices(db.dataSource),
 				uploadDirectory = Files.createTempDirectory("editor-save"),
 			)
@@ -108,7 +108,7 @@ class DraftEditorRoutesTest {
 		val draftId = insertDraft(db.dataSource, rawTitle = "Herb Omelette")
 		val aiRepository = RecipeDraftAiRepository(db.dataSource)
 		application {
-			editorialPortalModule(
+			adminPortalModule(
 				services = createTestServices(
 					dataSource = db.dataSource,
 					onGenerateSteps = { id ->
@@ -165,9 +165,9 @@ class DraftEditorRoutesTest {
 			generatedStepsJson = """["Warm stock.", "Stir rice with stock until creamy."]""",
 		)
 		val rejectId = insertDraft(db.dataSource, rawTitle = "Bad Draft")
-		val repository = EditorialDraftRepository(db.dataSource)
+		val repository = RecipeDraftReviewRepository(db.dataSource)
 		application {
-			editorialPortalModule(
+			adminPortalModule(
 				services = createTestServices(db.dataSource),
 				uploadDirectory = Files.createTempDirectory("editor-actions"),
 			)
@@ -209,8 +209,8 @@ class DraftEditorRoutesTest {
 				outcome = DraftGenerationOutcome.SKIPPED,
 			)
 		},
-	): EditorialPortalServices {
-		val draftRepository = EditorialDraftRepository(dataSource)
+	): AdminPortalServices {
+		val draftRepository = RecipeDraftReviewRepository(dataSource)
 		val publishService = RecipeDraftPublishService(
 			dataSource = dataSource,
 			draftRepository = draftRepository,
@@ -223,7 +223,7 @@ class DraftEditorRoutesTest {
 				)
 			},
 		)
-		return EditorialPortalServices(
+		return AdminPortalServices(
 			draftRepository = draftRepository,
 			publishService = publishService,
 			generateSteps = onGenerateSteps,

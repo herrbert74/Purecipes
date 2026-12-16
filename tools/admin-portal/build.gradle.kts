@@ -29,7 +29,7 @@ dependencies {
 }
 
 application {
-	mainClass.set("app.purecipes.editorial.portal.EditorialPortalMainKt")
+	mainClass.set("app.purecipes.adminportal.AdminPortalMainKt")
 }
 
 tasks.named<JavaExec>("run") {

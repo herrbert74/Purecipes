@@ -1,11 +1,11 @@
-package app.purecipes.backend.editorial
+package app.purecipes.backend.drafts
 
 import app.purecipes.backend.ai.recipe.DraftIngredientGroup
 import app.purecipes.backend.ai.recipe.RecipeDraftRecord
 import app.purecipes.backend.db.RecipeDraftStatus
 import app.purecipes.backend.feature.nutrition.RecipeNutritionPersistResult
 
-enum class EditorialImageFilter {
+enum class DraftImageFilter {
 
 	ANY,
 	HAS_IMAGE,
@@ -14,12 +14,12 @@ enum class EditorialImageFilter {
 
 	companion object {
 
-		fun parseOrDefault(raw: String?): EditorialImageFilter =
+		fun parseOrDefault(raw: String?): DraftImageFilter =
 			entries.firstOrNull { it.name.equals(raw?.trim(), ignoreCase = true) } ?: ANY
 	}
 }
 
-enum class EditorialWarningFilter {
+enum class DraftWarningFilter {
 
 	ANY,
 	HAS_WARNINGS,
@@ -28,17 +28,17 @@ enum class EditorialWarningFilter {
 
 	companion object {
 
-		fun parseOrDefault(raw: String?): EditorialWarningFilter =
+		fun parseOrDefault(raw: String?): DraftWarningFilter =
 			entries.firstOrNull { it.name.equals(raw?.trim(), ignoreCase = true) } ?: ANY
 	}
 }
 
-data class EditorialDraftQuery(
+data class RecipeDraftQuery(
 	val status: RecipeDraftStatus? = null,
 	val searchQuery: String? = null,
 	val cuisine: String? = null,
-	val imageFilter: EditorialImageFilter = EditorialImageFilter.ANY,
-	val warningFilter: EditorialWarningFilter = EditorialWarningFilter.ANY,
+	val imageFilter: DraftImageFilter = DraftImageFilter.ANY,
+	val warningFilter: DraftWarningFilter = DraftWarningFilter.ANY,
 	val limit: Int = DEFAULT_PAGE_SIZE,
 	val offset: Int = 0,
 ) {
@@ -50,7 +50,7 @@ data class EditorialDraftQuery(
 	}
 }
 
-data class EditorialDraftSummary(
+data class RecipeDraftSummary(
 	val id: Int,
 	val sourceUrl: String?,
 	val publishedRecipeId: Int?,
@@ -70,8 +70,8 @@ data class EditorialDraftSummary(
 		get() = generatedTitle?.takeIf(String::isNotBlank) ?: rawTitle
 }
 
-data class EditorialDraftPage(
-	val items: List<EditorialDraftSummary>,
+data class RecipeDraftPage(
+	val items: List<RecipeDraftSummary>,
 	val totalCount: Int,
 	val statusCounts: Map<RecipeDraftStatus, Int>,
 	val cuisines: List<String>,
@@ -79,7 +79,7 @@ data class EditorialDraftPage(
 	val offset: Int,
 )
 
-data class EditorialDraftDetail(
+data class RecipeDraftDetail(
 	val record: RecipeDraftRecord,
 	val rawNutrients: Map<String, String?>,
 	val editorNotes: String?,
@@ -95,7 +95,7 @@ data class EditorialDraftDetail(
 		get() = record.generatedTitle?.takeIf(String::isNotBlank) ?: record.rawTitle
 }
 
-data class EditorialDraftUpdate(
+data class RecipeDraftUpdate(
 	val generatedTitle: String?,
 	val generatedDescription: String?,
 	val ingredientGroups: List<DraftIngredientGroup>,

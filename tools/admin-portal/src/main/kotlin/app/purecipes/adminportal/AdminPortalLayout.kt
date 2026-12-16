@@ -1,4 +1,4 @@
-package app.purecipes.editorial.portal
+package app.purecipes.adminportal
 
 import app.purecipes.backend.db.RecipeDraftStatus
 import kotlinx.html.FlowContent
@@ -25,14 +25,14 @@ private const val PICO_CSS_URL = "https://cdn.jsdelivr.net/npm/@picocss/pico@2/c
 private const val HTMX_JS_URL = "https://unpkg.com/htmx.org@2.0.4"
 private const val UPLOADS_PATH_MARKER = "/uploads/recipes/"
 
-data class PortalNavItem(
+data class AdminPortalNavItem(
 	val id: String,
 	val label: String,
 	val href: String,
 )
 
-val defaultPortalNavItems: List<PortalNavItem> = listOf(
-	PortalNavItem(id = "drafts", label = "Review Queue", href = "/drafts"),
+val defaultAdminPortalNavItems: List<AdminPortalNavItem> = listOf(
+	AdminPortalNavItem(id = "drafts", label = "Review Queue", href = "/drafts"),
 )
 
 private val portalStyles = """
@@ -108,16 +108,16 @@ private val portalStyles = """
 	}
 """.trimIndent()
 
-fun HTML.portalPage(
+fun HTML.adminPortalPage(
 	pageTitle: String,
 	activeNavId: String = "drafts",
-	navItems: List<PortalNavItem> = defaultPortalNavItems,
+	navItems: List<AdminPortalNavItem> = defaultAdminPortalNavItems,
 	content: FlowContent.() -> Unit,
 ) {
 	head {
 		meta(charset = "utf-8")
 		meta(name = "viewport", content = "width=device-width, initial-scale=1")
-		title { +"$pageTitle — Purecipes Editorial" }
+		title { +"$pageTitle — Purecipes Admin Portal" }
 		link(rel = "stylesheet", href = PICO_CSS_URL)
 		script(src = HTMX_JS_URL) {}
 		style { unsafe { raw(portalStyles) } }
@@ -129,7 +129,7 @@ fun HTML.portalPage(
 					ul {
 						li {
 							strong {
-								a(href = "/drafts") { +"Purecipes Editorial" }
+								a(href = "/drafts") { +"Purecipes Admin Portal" }
 							}
 						}
 					}

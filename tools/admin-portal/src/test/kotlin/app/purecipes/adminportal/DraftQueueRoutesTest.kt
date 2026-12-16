@@ -1,8 +1,8 @@
-package app.purecipes.editorial.portal
+package app.purecipes.adminportal
 
 import app.purecipes.backend.db.Db
 import app.purecipes.backend.db.RecipeDraftStatus
-import app.purecipes.backend.editorial.EditorialDraftRepository
+import app.purecipes.backend.drafts.RecipeDraftReviewRepository
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
 import io.kotest.matchers.shouldBe
@@ -35,8 +35,8 @@ class DraftQueueRoutesTest {
 			generatedImageUrl = "http://localhost:8080/uploads/recipes/ai-draft-1-pasta.webp",
 		)
 		application {
-			editorialPortalModule(
-				draftRepository = EditorialDraftRepository(db.dataSource),
+			adminPortalModule(
+				draftRepository = RecipeDraftReviewRepository(db.dataSource),
 				uploadDirectory = uploadsDir,
 			)
 		}
@@ -80,8 +80,8 @@ class DraftQueueRoutesTest {
 			warningsJson = "[]",
 		)
 		application {
-			editorialPortalModule(
-				draftRepository = EditorialDraftRepository(db.dataSource),
+			adminPortalModule(
+				draftRepository = RecipeDraftReviewRepository(db.dataSource),
 				uploadDirectory = uploadsDir,
 			)
 		}
@@ -105,8 +105,8 @@ class DraftQueueRoutesTest {
 		val sampleBytes = byteArrayOf(0x52, 0x49, 0x46, 0x46)
 		Files.write(uploadsDir.resolve("sample-dish.webp"), sampleBytes)
 		application {
-			editorialPortalModule(
-				draftRepository = EditorialDraftRepository(db.dataSource),
+			adminPortalModule(
+				draftRepository = RecipeDraftReviewRepository(db.dataSource),
 				uploadDirectory = uploadsDir,
 			)
 		}

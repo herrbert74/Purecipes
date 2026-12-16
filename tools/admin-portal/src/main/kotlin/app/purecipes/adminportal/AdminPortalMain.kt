@@ -1,8 +1,8 @@
-package app.purecipes.editorial.portal
+package app.purecipes.adminportal
 
 import app.purecipes.backend.ai.recipe.LocalDirectoryImageStorage
 import app.purecipes.backend.db.Db
-import app.purecipes.backend.editorial.EditorialDraftRepository
+import app.purecipes.backend.drafts.RecipeDraftReviewRepository
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
@@ -28,21 +28,21 @@ fun main() {
 	val port = System.getenv("PURECIPES_PORTAL_PORT")?.toIntOrNull() ?: DEFAULT_PORTAL_PORT
 	val db = Db.create()
 	val uploadDirectory = LocalDirectoryImageStorage.defaultUploadDirectory()
-	val services = EditorialPortalServices.create(
+	val services = AdminPortalServices.create(
 		dataSource = db.dataSource,
 		uploadDirectory = uploadDirectory,
 	)
-	println("Starting Purecipes editorial portal on http://$host:$port (uploads: $uploadDirectory)")
+	println("Starting Purecipes admin portal on http://$host:$port (uploads: $uploadDirectory)")
 	embeddedServer(Netty, host = host, port = port) {
-		editorialPortalModule(
+		adminPortalModule(
 			services = services,
 			uploadDirectory = uploadDirectory,
 		)
 	}.start(wait = true)
 }
 
-fun Application.editorialPortalModule(
-	draftRepository: EditorialDraftRepository,
+fun Application.adminPortalModule(
+	draftRepository: RecipeDraftReviewRepository,
 	uploadDirectory: Path = LocalDirectoryImageStorage.defaultUploadDirectory(),
 	extraRoutes: Route.() -> Unit = {},
 ) {
@@ -61,12 +61,12 @@ fun Application.editorialPortalModule(
 	}
 }
 
-fun Application.editorialPortalModule(
-	services: EditorialPortalServices,
+fun Application.adminPortalModule(
+	services: AdminPortalServices,
 	uploadDirectory: Path = LocalDirectoryImageStorage.defaultUploadDirectory(),
 	extraRoutes: Route.() -> Unit = {},
 ) {
-	editorialPortalModule(
+	adminPortalModule(
 		draftRepository = services.draftRepository,
 		uploadDirectory = uploadDirectory,
 		extraRoutes = {
@@ -81,7 +81,7 @@ private fun Application.installCommonPlugins() {
 	install(StatusPages) {
 		exception<Throwable> { call, cause ->
 			call.respondText(
-				text = "Editorial portal error: ${cause.message ?: "Unexpected failure"}",
+				text = "Admin portal error: ${cause.message ?: "Unexpected failure"}",
 				contentType = ContentType.Text.Plain,
 				status = HttpStatusCode.InternalServerError,
 			)
