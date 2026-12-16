@@ -91,7 +91,7 @@ private fun printSyncSummary(summary: ApprovedRecipeSyncSummary, imageManifestPa
 	)
 	if (imageManifestPath != null && summary.referencedImageFiles.isNotEmpty()) {
 		println("Image manifest written to $imageManifestPath")
-		val rsyncCommand = """rsync -av --files-from="$imageManifestPath" uploads/recipes/ """ +
+		val rsyncCommand = """rsync -av --files-from="$imageManifestPath" backend/uploads/recipes/ """ +
 			""""${'$'}{PURECIPES_VPS_SSH_TARGET}:${'$'}{PURECIPES_VPS_UPLOAD_DIR:-/var/www/uploads/recipes}/""""
 		println("Upload approved images with: $rsyncCommand")
 	}

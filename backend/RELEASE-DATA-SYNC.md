@@ -78,7 +78,7 @@ After reviewing, editing, and publishing drafts locally in `./gradlew :tools:edi
   -PsyncRecipes.imageManifest=build/approved-images.txt
 
 # Upload ONLY the .webp images referenced by synced approved/open-source recipes
-rsync -av --files-from=build/approved-images.txt uploads/recipes/ \
+rsync -av --files-from=build/approved-images.txt backend/uploads/recipes/ \
   "${PURECIPES_VPS_SSH_TARGET}:${PURECIPES_VPS_UPLOAD_DIR:-/var/www/uploads/recipes}/"
 ```
 

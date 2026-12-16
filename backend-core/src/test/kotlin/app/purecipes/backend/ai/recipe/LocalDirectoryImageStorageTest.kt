@@ -34,4 +34,30 @@ class LocalDirectoryImageStorageTest {
 			tempDir.toFile().deleteRecursively()
 		}
 	}
+
+	@Test
+	fun `defaultUploadDirectory uses backend uploads from repo root and respects env override`() {
+		val repoRoot = Files.createTempDirectory("purecipes-repo-root-")
+		val standaloneDir = Files.createTempDirectory("purecipes-standalone-")
+		try {
+			Files.createDirectories(repoRoot.resolve("backend"))
+			LocalDirectoryImageStorage.defaultUploadDirectory(
+				env = emptyMap(),
+				workingDirectory = repoRoot,
+			) shouldBe repoRoot.resolve("backend").resolve("uploads").resolve("recipes")
+
+			LocalDirectoryImageStorage.defaultUploadDirectory(
+				env = emptyMap(),
+				workingDirectory = standaloneDir,
+			) shouldBe standaloneDir.resolve("uploads").resolve("recipes")
+
+			LocalDirectoryImageStorage.defaultUploadDirectory(
+				env = mapOf("PURECIPES_UPLOAD_DIR" to "/custom/uploads"),
+				workingDirectory = repoRoot,
+			) shouldBe java.nio.file.Path.of("/custom/uploads")
+		} finally {
+			repoRoot.toFile().deleteRecursively()
+			standaloneDir.toFile().deleteRecursively()
+		}
+	}
 }
