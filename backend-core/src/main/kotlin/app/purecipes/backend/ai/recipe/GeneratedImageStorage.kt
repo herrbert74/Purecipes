@@ -53,13 +53,21 @@ class LocalDirectoryImageStorage(
 
 	companion object {
 
-		fun defaultUploadDirectory(env: Map<String, String> = System.getenv()): Path {
+		fun defaultUploadDirectory(
+			env: Map<String, String> = System.getenv(),
+			workingDirectory: Path = Path.of(System.getProperty("user.dir")),
+		): Path {
 			val configuredDirectory = env["PURECIPES_GENERATED_IMAGE_DIR"]
 				?.trim()
 				?.takeIf(String::isNotBlank)
 				?: env["PURECIPES_UPLOAD_DIR"]?.trim()?.takeIf(String::isNotBlank)
+			val fallbackBase = if (Files.isDirectory(workingDirectory.resolve("backend"))) {
+				workingDirectory.resolve("backend")
+			} else {
+				workingDirectory
+			}
 			return configuredDirectory?.let(Path::of)
-				?: Path.of(System.getProperty("user.dir"), "uploads", "recipes")
+				?: fallbackBase.resolve("uploads").resolve("recipes")
 		}
 
 		fun defaultPublicBaseUrl(env: Map<String, String> = System.getenv()): String =

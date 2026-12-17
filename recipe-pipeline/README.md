@@ -93,6 +93,10 @@ Generates original Purecipes-style titles, descriptions, standardized steps (wit
 # -PgenImages.force=true
 # -PgenImages.dryRun=true
 # -PgenImages.model=gemini-nano-banana-3
+
+# 4. Review, edit, regenerate on demand, and Approve & Publish locally (recipe_drafts -> local recipes)
+./gradlew :tools:admin-portal:run
+# Opens at http://127.0.0.1:8090/drafts (override with PURECIPES_PORTAL_HOST / PURECIPES_PORTAL_PORT)
 ```
 
 ### Step 3: Parse Ingredients (`ingredient-parser-nlp`)
@@ -137,6 +141,15 @@ Replicate local results to the production/release database over the SSH tunnel (
 ```bash
 # With SSH tunnel open and PURECIPES_DB_* + PGPASSWORD exported:
 ./gradlew :recipe-pipeline:syncCatalogue
+
+# Preferred local-first flow for portal-approved & open-source recipes + approved WebP images:
+./gradlew :recipe-pipeline:syncApprovedRecipes \
+  -PsyncRecipes.publicBaseUrl=https://api.purecipes.app \
+  -PsyncRecipes.imageManifest=build/approved-images.txt
+rsync -av --files-from=build/approved-images.txt backend/uploads/recipes/ \
+  "${PURECIPES_VPS_SSH_TARGET}:${PURECIPES_VPS_UPLOAD_DIR:-/var/www/uploads/recipes}/"
+
+# Legacy/direct JSON import flow (open-source or raw JSON without portal review):
 ./gradlew :recipe-pipeline:importJson
 # Optional flags:
 # -PimportJson.target=direct|staging (default: direct)
