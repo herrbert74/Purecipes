@@ -31,7 +31,18 @@ object RecipeGenerationValidator {
 		"rinsed", "trimmed", "seeded", "cored", "crushed", "cubed", "shredded", "torn", "packed",
 	)
 
-	private val pantryImplicitIngredients = setOf("water", "ice", "salt", "pepper", "black pepper")
+	private val pantryImplicitIngredients = setOf(
+		"water",
+		"ice",
+		"salt",
+		"sea salt",
+		"kosher salt",
+		"table salt",
+		"pepper",
+		"black pepper",
+		"ground black pepper",
+		"freshly ground black pepper",
+	)
 
 	private val blockedBrandsAndChefs = listOf(
 		"allrecipes",
@@ -87,11 +98,37 @@ object RecipeGenerationValidator {
 	fun validate(
 		draft: RecipeDraftRecord,
 		generated: StandardizedRecipeContent,
-	): List<RecipeValidationWarning> = buildList {
-		addAll(checkIngredientCoverage(draft.ingredientGroups, generated.steps))
-		addAll(checkFoodSafety(draft, generated))
-		addAll(checkPublisherAndCelebrityNames(draft, generated))
-		addAll(checkRawTextOverlap(draft, generated))
+	): List<RecipeValidationWarning> {
+		val effectiveGroups = generated.ingredientGroups.ifEmpty { draft.ingredientGroups }
+		return buildList {
+			addAll(checkIngredientStandardization(draft.ingredientGroups, generated.ingredientGroups))
+			addAll(checkIngredientCoverage(effectiveGroups, generated.steps))
+			addAll(checkFoodSafety(effectiveGroups, generated))
+			addAll(checkPublisherAndCelebrityNames(draft, generated))
+			addAll(checkRawTextOverlap(draft, generated))
+		}
+	}
+
+	private fun checkIngredientStandardization(
+		rawGroups: List<DraftIngredientGroup>,
+		generatedGroups: List<DraftIngredientGroup>,
+	): List<RecipeValidationWarning> {
+		if (generatedGroups.isEmpty()) {
+			return emptyList()
+		}
+		val rawCount = rawGroups.sumOf { group -> group.ingredients.count { it.text.isNotBlank() } }
+		val generatedCount = generatedGroups.sumOf { group -> group.ingredients.count { it.text.isNotBlank() } }
+		return if (rawCount > 0 && generatedCount != rawCount) {
+			listOf(
+				RecipeValidationWarning(
+					category = RecipeValidationCategory.INGREDIENT_MISMATCH,
+					severity = RecipeValidationSeverity.ERROR,
+					message = "Standardized ingredient count ($generatedCount) differs from raw count ($rawCount)",
+				),
+			)
+		} else {
+			emptyList()
+		}
 	}
 
 	private fun checkIngredientCoverage(
@@ -174,12 +211,12 @@ object RecipeGenerationValidator {
 	}
 
 	private fun checkFoodSafety(
-		draft: RecipeDraftRecord,
+		groups: List<DraftIngredientGroup>,
 		generated: StandardizedRecipeContent,
 	): List<RecipeValidationWarning> {
 		val warnings = mutableListOf<RecipeValidationWarning>()
 		val allIngredientsText = normalizeText(
-			draft.ingredientGroups.flatMap { it.ingredients }.joinToString(" ") { it.text },
+			groups.flatMap { it.ingredients }.joinToString(" ") { it.text },
 		)
 		val titleAndDesc = normalizeText("${generated.title} ${generated.description}")
 		val stepsText = generated.steps.joinToString(" ")
@@ -296,8 +333,16 @@ object RecipeGenerationValidator {
 		draft: RecipeDraftRecord,
 		generated: StandardizedRecipeContent,
 	): List<RecipeValidationWarning> {
+		val generatedIngredientsText = generated.ingredientGroups
+			.flatMap { it.ingredients }
+			.joinToString(" ") { it.text }
 		val combinedGenerated = normalizeText(
-			listOf(generated.title, generated.description, generated.steps.joinToString(" ")).joinToString(" "),
+			listOf(
+				generated.title,
+				generated.description,
+				generatedIngredientsText,
+				generated.steps.joinToString(" "),
+			).joinToString(" "),
 		)
 		val warnings = mutableListOf<RecipeValidationWarning>()
 

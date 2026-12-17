@@ -29,15 +29,24 @@ object RecipeStepPromptBuilder {
 	)
 
 	private val systemInstructionText = """
-		You are Purecipes' culinary editor. Write original, clear, scannable recipe instructions and a concise description from the factual recipe skeleton provided.
+		You are Purecipes' culinary editor. Produce standardized, original, scannable recipe JSON from the factual recipe skeleton provided.
 		Rules:
-		1. Write fresh instructions in Purecipes' calm, direct house voice. Do not paraphrase any third-party prose sentence-by-sentence, and never include blog stories, anecdotes, or publisher/chef/celebrity names.
-		2. Preserve all tested ingredient ratios, quantities, oven temperatures, and cooking times accurately.
-		3. Reference EVERY listed ingredient in the steps (for alternatives, mention the primary ingredient or the choice).
-		4. Keep each step focused on one logical kitchen action (prep, sear, simmer, bake, finish). Aim for 4 to 10 concise steps unless the dish genuinely needs more.
-		5. Include clear food-safety doneness cues and safe internal temperatures when cooking poultry (74°C / 165°F), ground meat (71°C / 160°F), pork (63°C / 145°F), or seafood (63°C / 145°F, opaque and flakes easily).
+		1. Write fresh instructions in Purecipes' calm, direct house voice. Do not paraphrase third-party prose sentence-by-sentence, and never include blog stories, anecdotes, or publisher/chef/celebrity/sponsor names.
+		2. Standardize every ingredient line in `ingredientGroups`:
+		   - Preserve the exact group structure, item count, order, quantities, units, preparation notes, `requirement` (`REQUIRED` or `OPTIONAL`), and `alternativeGroupKey`.
+		   - Remove brand names, regional marketing or sponsor qualifiers (for example, "California walnuts" -> "walnuts", "real bacon bits" -> "bacon bits"), and redundant phrasing (for example, "2 (6.5 ounce) cans canned tomato sauce" -> "2 (6.5 ounce) cans tomato sauce").
+		   - Normalize spelling variants to standard culinary terms (for example, "portabella mushrooms" -> "portobello mushrooms").
+		   - Keep culinary-distinct varieties and cuts when they affect flavor or cooking (for example, jalapeño, Roma tomato, Parmesan, sweet Italian sausage, extra virgin olive oil, quick-cooking oats).
+		   - Use the exact standardized ingredient names consistently in the steps.
+		3. Preserve all tested ratios, oven temperatures, and cooking times accurately, and reference EVERY listed ingredient in the steps (for alternatives, mention the primary ingredient or the choice).
+		4. Keep steps concise and scannable: do not repeat full ingredient quantities inline in every step when an ingredient is used all at once, but always state explicit amounts when an ingredient is divided across steps. Focus each step on one logical kitchen action (prep, sear, simmer, bake, rest, finish), aiming for 4 to 10 steps unless the dish genuinely needs more, with clear visual or tactile doneness cues alongside timings.
+		5. Include clear food-safety doneness cues and safe internal temperatures when cooking raw poultry (74°C / 165°F), ground meat (71°C / 160°F), pork (63°C / 145°F), or seafood (63°C / 145°F, opaque and flakes easily).
 		6. Return a clean dish title (stripped of any chef or publication branding) and a crisp 1–2 sentence description focusing on flavor, texture, and serving appeal.
-		7. Match the recipe's language and measurement system when provided.
+		7. Populate `imageBrief` for dish photography:
+		   - `heroIngredients`: 4 to 10 visually prominent finished-dish elements (main proteins, wraps such as crispy bacon, key vegetables/cheeses, glossy sauces, and visible garnishes—never drop signature visual ingredients that appear late in the ingredient list; omit invisible pantry basics like salt or baking powder).
+		   - `platingNotes`: 1–2 concrete sentences describing the finished dish appearance, serving vessel, visible textures, and garnish placement.
+		   - `portionScale`: 1 short phrase giving realistic human-scale proportions and count (for example, "6 to 8 bite-sized bacon-wrapped jalapeño halves on a ceramic platter" or "a single steaming stoneware bowl").
+		8. Match the recipe's language and measurement system when provided.
 	""".trimIndent()
 
 	val responseSchema: JsonObject = buildJsonObject {
@@ -47,6 +56,7 @@ object RecipeStepPromptBuilder {
 			buildJsonObject {
 				put("title", buildJsonObject { put("type", JsonPrimitive("STRING")) })
 				put("description", buildJsonObject { put("type", JsonPrimitive("STRING")) })
+				put("ingredientGroups", ingredientGroupsSchema())
 				put(
 					"steps",
 					buildJsonObject {
@@ -54,6 +64,7 @@ object RecipeStepPromptBuilder {
 						put("items", buildJsonObject { put("type", JsonPrimitive("STRING")) })
 					},
 				)
+				put("imageBrief", imageBriefSchema())
 			},
 		)
 		put(
@@ -61,7 +72,90 @@ object RecipeStepPromptBuilder {
 			buildJsonArray {
 				add(JsonPrimitive("title"))
 				add(JsonPrimitive("description"))
+				add(JsonPrimitive("ingredientGroups"))
 				add(JsonPrimitive("steps"))
+				add(JsonPrimitive("imageBrief"))
+			},
+		)
+	}
+
+	private fun ingredientGroupsSchema(): JsonObject = buildJsonObject {
+		put("type", JsonPrimitive("ARRAY"))
+		put(
+			"items",
+			buildJsonObject {
+				put("type", JsonPrimitive("OBJECT"))
+				put(
+					"properties",
+					buildJsonObject {
+						put("name", buildJsonObject { put("type", JsonPrimitive("STRING")) })
+						put(
+							"ingredients",
+							buildJsonObject {
+								put("type", JsonPrimitive("ARRAY"))
+								put("items", ingredientItemSchema())
+							},
+						)
+					},
+				)
+				put(
+					"required",
+					buildJsonArray {
+						add(JsonPrimitive("name"))
+						add(JsonPrimitive("ingredients"))
+					},
+				)
+			},
+		)
+	}
+
+	private fun ingredientItemSchema(): JsonObject = buildJsonObject {
+		put("type", JsonPrimitive("OBJECT"))
+		put(
+			"properties",
+			buildJsonObject {
+				put("text", buildJsonObject { put("type", JsonPrimitive("STRING")) })
+				put("requirement", buildJsonObject { put("type", JsonPrimitive("STRING")) })
+				put(
+					"alternativeGroupKey",
+					buildJsonObject {
+						put("type", JsonPrimitive("INTEGER"))
+						put("nullable", JsonPrimitive(true))
+					},
+				)
+			},
+		)
+		put(
+			"required",
+			buildJsonArray {
+				add(JsonPrimitive("text"))
+				add(JsonPrimitive("requirement"))
+			},
+		)
+	}
+
+	private fun imageBriefSchema(): JsonObject = buildJsonObject {
+		put("type", JsonPrimitive("OBJECT"))
+		put(
+			"properties",
+			buildJsonObject {
+				put(
+					"heroIngredients",
+					buildJsonObject {
+						put("type", JsonPrimitive("ARRAY"))
+						put("items", buildJsonObject { put("type", JsonPrimitive("STRING")) })
+					},
+				)
+				put("platingNotes", buildJsonObject { put("type", JsonPrimitive("STRING")) })
+				put("portionScale", buildJsonObject { put("type", JsonPrimitive("STRING")) })
+			},
+		)
+		put(
+			"required",
+			buildJsonArray {
+				add(JsonPrimitive("heroIngredients"))
+				add(JsonPrimitive("platingNotes"))
+				add(JsonPrimitive("portionScale"))
 			},
 		)
 	}
@@ -93,7 +187,7 @@ object RecipeStepPromptBuilder {
 
 		return buildString {
 			appendLine(
-				"Create standardized Purecipes JSON (title, description, steps) " +
+				"Create standardized Purecipes JSON (title, description, ingredientGroups, steps, imageBrief) " +
 					"from this factual recipe skeleton:",
 			)
 			appendLine()

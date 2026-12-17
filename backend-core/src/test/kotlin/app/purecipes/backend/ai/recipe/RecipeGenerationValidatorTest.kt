@@ -119,6 +119,52 @@ class RecipeGenerationValidatorTest {
 		warnings.any { it.category == RecipeValidationCategory.RAW_TEXT_OVERLAP } shouldBe true
 	}
 
+	@Test
+	fun `validates standardized ingredient count and matches steps against standardized names`() {
+		val draft = sampleDraft(
+			rawTitle = "Roasted Vegetables with California Walnuts",
+			ingredients = listOf(
+				DraftIngredientItem("4 ounces baby portabella mushrooms, halved"),
+				DraftIngredientItem("1/2 cup California walnuts, coarsely chopped"),
+				DraftIngredientItem("1/4 teaspoon sea salt"),
+			),
+		)
+		val validGenerated = StandardizedRecipeContent(
+			title = "Roasted Vegetables with Walnuts",
+			description = "Tender-crisp roasted mushrooms finished with toasted walnuts.",
+			ingredientGroups = listOf(
+				DraftIngredientGroup(
+					name = "",
+					ingredients = listOf(
+						DraftIngredientItem("4 ounces baby portobello mushrooms, halved"),
+						DraftIngredientItem("1/2 cup walnuts, coarsely chopped"),
+						DraftIngredientItem("1/4 teaspoon sea salt"),
+					),
+				),
+			),
+			steps = listOf(
+				"Season the baby portobello mushrooms well and roast until browned.",
+				"Scatter the chopped walnuts over the mushrooms and serve warm.",
+			),
+		)
+		RecipeGenerationValidator.validate(draft, validGenerated).shouldBeEmpty()
+
+		val droppedGenerated = validGenerated.copy(
+			ingredientGroups = listOf(
+				DraftIngredientGroup(
+					name = "",
+					ingredients = listOf(
+						DraftIngredientItem("4 ounces baby portobello mushrooms, halved"),
+					),
+				),
+			),
+		)
+		val mismatchWarnings = RecipeGenerationValidator.validate(draft, droppedGenerated)
+			.filter { it.category == RecipeValidationCategory.INGREDIENT_MISMATCH }
+		mismatchWarnings shouldHaveSize 1
+		mismatchWarnings.single().severity shouldBe RecipeValidationSeverity.ERROR
+	}
+
 	private fun sampleDraft(
 		rawTitle: String = "Test Recipe",
 		sourceUrl: String? = "https://example.com/recipe",

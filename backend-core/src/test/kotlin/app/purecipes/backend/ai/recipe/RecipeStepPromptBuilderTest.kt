@@ -71,5 +71,15 @@ class RecipeStepPromptBuilderTest {
 		prompt shouldContain "Appliances: Oven"
 		prompt shouldNotContain "grandmother"
 		prompt shouldNotContain "BBC Good Food"
+		prompt shouldContain "ingredientGroups"
+		prompt shouldContain "imageBrief"
+
+		val request = RecipeStepPromptBuilder.buildRequest(draft)
+		request.systemInstruction shouldContain "Standardize every ingredient line"
+		request.systemInstruction shouldContain "imageBrief"
+		request.systemInstruction shouldContain "heroIngredients"
+		request.responseSchema.toString() shouldContain "ingredientGroups"
+		request.responseSchema.toString() shouldContain "imageBrief"
+		request.responseSchema.toString() shouldContain "portionScale"
 	}
 }

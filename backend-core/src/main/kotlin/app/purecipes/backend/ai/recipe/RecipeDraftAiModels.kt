@@ -86,6 +86,7 @@ enum class RecipeValidationSeverity {
 enum class RecipeValidationCategory {
 
 	MISSING_INGREDIENT,
+	INGREDIENT_MISMATCH,
 	FOOD_SAFETY,
 	PUBLISHER_OR_CELEBRITY,
 	RAW_TEXT_OVERLAP,
