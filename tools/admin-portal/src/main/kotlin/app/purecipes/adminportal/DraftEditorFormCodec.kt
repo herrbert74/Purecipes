@@ -82,6 +82,14 @@ fun parseCsvList(rawText: String?): List<String> =
 		.filter(String::isNotBlank)
 		.distinct()
 
+fun parseMultiValueList(params: Parameters, name: String): List<String> =
+	params.getAll(name)
+		.orEmpty()
+		.flatMap { raw -> raw.split(",") }
+		.map(String::trim)
+		.filter(String::isNotBlank)
+		.distinct()
+
 fun parseDraftUpdate(params: Parameters, existing: RecipeDraftDetail): RecipeDraftUpdate {
 	val record = existing.record
 	val requestedStatus = RecipeDraftStatus.parseOrNull(params["status"])
@@ -105,9 +113,9 @@ fun parseDraftUpdate(params: Parameters, existing: RecipeDraftDetail): RecipeDra
 		mealType = params["mealType"]?.trim()?.takeIf(String::isNotBlank),
 		difficulty = params["difficulty"]?.trim()?.takeIf(String::isNotBlank),
 		cookingMethod = params["cookingMethod"]?.trim()?.takeIf(String::isNotBlank),
-		dietaryPreferences = parseCsvList(params["dietaryPreferences"]),
+		dietaryPreferences = parseMultiValueList(params, "dietaryPreferences"),
 		tags = parseCsvList(params["tags"]),
-		appliances = parseCsvList(params["appliances"]),
+		appliances = parseMultiValueList(params, "appliances"),
 		measurementSystem = params["measurementSystem"]?.trim()?.takeIf(String::isNotBlank),
 		editorNotes = params["editorNotes"]?.trim()?.takeIf(String::isNotBlank),
 		status = requestedStatus,

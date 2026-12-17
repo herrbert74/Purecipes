@@ -90,6 +90,25 @@ private val portalStyles = """
 		gap: 1.25rem; align-items: start;
 	}
 	.meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; }
+	.metadata-note {
+		font-size: 0.82rem; color: var(--pico-muted-color);
+		background: var(--pico-card-sectioning-background-color);
+		padding: 0.55rem 0.75rem; border-radius: 6px; margin: 0.75rem 0;
+	}
+	.checkbox-fieldset { margin: 0.75rem 0; padding: 0; border: 0; }
+	.checkbox-fieldset legend { font-weight: 600; margin-bottom: 0.4rem; }
+	.checkbox-grid {
+		display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.35rem 0.75rem;
+	}
+	.checkbox-grid label {
+		display: flex; align-items: center; gap: 0.4rem;
+		margin-bottom: 0; font-size: 0.85rem; cursor: pointer;
+	}
+	.queue-header {
+		display: flex; justify-content: space-between; align-items: center;
+		gap: 1rem; flex-wrap: wrap; margin-bottom: 0.75rem;
+	}
 	.preview-image {
 		width: 100%; max-height: 360px; object-fit: cover; border-radius: 8px;
 		border: 1px solid var(--pico-muted-border-color); margin-bottom: 0.75rem;

@@ -66,14 +66,20 @@ fun Application.adminPortalModule(
 	uploadDirectory: Path = LocalDirectoryImageStorage.defaultUploadDirectory(),
 	extraRoutes: Route.() -> Unit = {},
 ) {
-	adminPortalModule(
-		draftRepository = services.draftRepository,
-		uploadDirectory = uploadDirectory,
-		extraRoutes = {
-			draftEditorRoutes(services)
-			extraRoutes()
-		},
-	)
+	Files.createDirectories(uploadDirectory)
+	installCommonPlugins()
+	routing {
+		staticFiles("/uploads/recipes", uploadDirectory.toFile())
+		get("/health") {
+			call.respondText("ok", ContentType.Text.Plain, HttpStatusCode.OK)
+		}
+		get("/") {
+			call.respondRedirect("/drafts")
+		}
+		draftQueueRoutes(services.draftRepository, services.publishService)
+		draftEditorRoutes(services)
+		extraRoutes()
+	}
 }
 
 private fun Application.installCommonPlugins() {

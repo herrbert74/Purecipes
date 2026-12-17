@@ -45,6 +45,10 @@ fun Route.draftEditorRoutes(services: AdminPortalServices) {
 		handleGenerateImage(call, services)
 	}
 
+	post("/drafts/{id}/approve") {
+		handleApproveDraft(call, services)
+	}
+
 	post("/drafts/{id}/publish") {
 		handlePublishDraft(call, services)
 	}
@@ -126,6 +130,21 @@ private suspend fun handleGenerateImage(call: ApplicationCall, services: AdminPo
 		)
 	}.removePrefix("<div>").removeSuffix("</div>")
 	call.respondText(html, ContentType.Text.Html, HttpStatusCode.OK)
+}
+
+private suspend fun handleApproveDraft(call: ApplicationCall, services: AdminPortalServices) {
+	val draftId = call.parameters["id"]?.toIntOrNull()
+	val existing = draftId?.let(services.draftRepository::findById)
+	if (draftId == null || existing == null) {
+		call.respondText("Draft not found", ContentType.Text.Plain, HttpStatusCode.NotFound)
+		return
+	}
+	services.draftRepository.approveDraft(draftId)
+	val refreshed = services.draftRepository.findById(draftId) ?: existing
+	call.respondWorkspaceFragment(
+		refreshed,
+		EditorNotice(message = "Draft #$draftId marked APPROVED (held until published)."),
+	)
 }
 
 private suspend fun handlePublishDraft(call: ApplicationCall, services: AdminPortalServices) {

@@ -3,6 +3,7 @@ package app.purecipes.adminportal
 import app.purecipes.backend.db.RecipeDraftStatus
 import app.purecipes.backend.drafts.DraftImageFilter
 import app.purecipes.backend.drafts.DraftWarningFilter
+import app.purecipes.backend.drafts.RecipeDraftPublishService
 import app.purecipes.backend.drafts.RecipeDraftQuery
 import app.purecipes.backend.drafts.RecipeDraftReviewRepository
 import io.ktor.http.ContentType
@@ -12,10 +13,14 @@ import io.ktor.server.html.respondHtml
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
+import io.ktor.server.routing.post
 import kotlinx.html.div
 import kotlinx.html.stream.createHTML
 
-fun Route.draftQueueRoutes(draftRepository: RecipeDraftReviewRepository) {
+fun Route.draftQueueRoutes(
+	draftRepository: RecipeDraftReviewRepository,
+	publishService: RecipeDraftPublishService? = null,
+) {
 	get("/drafts") {
 		val query = extractQueueQuery(call)
 		val page = draftRepository.listDrafts(query)
@@ -33,6 +38,47 @@ fun Route.draftQueueRoutes(draftRepository: RecipeDraftReviewRepository) {
 		}
 		val innerHtml = fragmentHtml.removePrefix("<div>").removeSuffix("</div>")
 		call.respondText(innerHtml, ContentType.Text.Html, HttpStatusCode.OK)
+	}
+	post("/drafts/publish-approved") {
+		val notice = publishAllApprovedDrafts(draftRepository, publishService)
+		val query = extractQueueQuery(call)
+		val page = draftRepository.listDrafts(query)
+		val fragmentHtml = createHTML(prettyPrint = false).div {
+			renderDraftQueueResults(query = query, page = page, notice = notice)
+		}
+		val innerHtml = fragmentHtml.removePrefix("<div>").removeSuffix("</div>")
+		call.respondText(innerHtml, ContentType.Text.Html, HttpStatusCode.OK)
+	}
+}
+
+private fun publishAllApprovedDrafts(
+	draftRepository: RecipeDraftReviewRepository,
+	publishService: RecipeDraftPublishService?,
+): EditorNotice {
+	val approvedIds = if (publishService != null) {
+		draftRepository.findDraftIdsByStatus(RecipeDraftStatus.APPROVED)
+	} else {
+		emptyList()
+	}
+	return when {
+		publishService == null -> EditorNotice(message = "Publish service is not configured.", isError = true)
+		approvedIds.isEmpty() -> EditorNotice(message = "No approved drafts waiting to publish.")
+		else -> {
+			var publishedCount = 0
+			var failedCount = 0
+			approvedIds.forEach { draftId ->
+				if (publishService.publishDraft(draftId = draftId).isOk) {
+					publishedCount += 1
+				} else {
+					failedCount += 1
+				}
+			}
+			EditorNotice(
+				message = "Published $publishedCount approved draft(s)" +
+					if (failedCount > 0) " ($failedCount failed — check generated steps)." else ".",
+				isError = failedCount > 0 && publishedCount == 0,
+			)
+		}
 	}
 }
 
