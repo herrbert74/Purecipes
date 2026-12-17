@@ -177,6 +177,8 @@ class RecipeImageGenerationService(
 			DishPhotoCategory.PASTA,
 			DishPhotoCategory.SALAD,
 			DishPhotoCategory.DESSERT,
+			DishPhotoCategory.FINGER_FOOD,
+			DishPhotoCategory.HANDHELD,
 		)
 		val buckets = candidates
 			.groupBy { draft ->

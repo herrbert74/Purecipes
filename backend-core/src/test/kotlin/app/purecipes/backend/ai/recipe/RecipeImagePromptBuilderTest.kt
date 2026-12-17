@@ -16,6 +16,11 @@ class RecipeImagePromptBuilderTest {
 		RecipeImagePromptBuilder.classifyCategory("Lemon Garlic Spaghetti") shouldBe DishPhotoCategory.PASTA
 		RecipeImagePromptBuilder.classifyCategory("Mediterranean Quinoa Salad") shouldBe DishPhotoCategory.SALAD
 		RecipeImagePromptBuilder.classifyCategory("Dark Chocolate Tart") shouldBe DishPhotoCategory.DESSERT
+		RecipeImagePromptBuilder.classifyCategory("Caramel Apple Loaf Cake") shouldBe DishPhotoCategory.DESSERT
+		RecipeImagePromptBuilder.classifyCategory("Spicy Ramen-Stuffed Jalapenos", mealType = "DINNER") shouldBe
+			DishPhotoCategory.FINGER_FOOD
+		RecipeImagePromptBuilder.classifyCategory("Lamb Shawarma") shouldBe DishPhotoCategory.HANDHELD
+		RecipeImagePromptBuilder.classifyCategory("Better Peanut Butter Sandwich") shouldBe DishPhotoCategory.HANDHELD
 		RecipeImagePromptBuilder.classifyCategory("Herb Roasted Chicken") shouldBe DishPhotoCategory.GENERAL
 	}
 
@@ -36,6 +41,29 @@ class RecipeImagePromptBuilderTest {
 	}
 
 	@Test
+	fun `extractVisualIngredients retains late-list hero ingredients like jalapenos and bacon`() {
+		val visual = RecipeImagePromptBuilder.extractVisualIngredients(
+			ingredientLines = listOf(
+				"1 (3 ounce) package cooked ramen noodles",
+				"1 (8 ounce) package cream cheese, softened",
+				"1 cup shredded mozzarella cheese",
+				"1 tablespoon ginger paste",
+				"1 tablespoon garlic paste",
+				"2 teaspoons red pepper flakes",
+				"1 teaspoon salt",
+				"14 jalapeno peppers",
+				"1 (16 ounce) package bacon, or as needed",
+			),
+			dishTitle = "Spicy Ramen-Stuffed Jalapenos",
+		)
+
+		visual.any { it.contains("jalapeno", ignoreCase = true) } shouldBe true
+		visual.any { it.contains("bacon", ignoreCase = true) } shouldBe true
+		visual.any { it.contains("ramen", ignoreCase = true) } shouldBe true
+		visual.none { it.contains("ginger paste", ignoreCase = true) } shouldBe true
+	}
+
+	@Test
 	fun `buildPrompt uses cleaned title visual ingredients and house style`() {
 		val prompt = RecipeImagePromptBuilder.buildPrompt(
 			dishTitle = "Jamie Oliver's Roasted Tomato Soup",
@@ -49,5 +77,29 @@ class RecipeImagePromptBuilderTest {
 		prompt shouldContain "cream"
 		prompt shouldContain "No text, no watermarks"
 		prompt shouldNotContain "Jamie Oliver"
+	}
+
+	@Test
+	fun `buildPrompt incorporates RecipeImageBrief hero ingredients plating notes and portion scale`() {
+		val prompt = RecipeImagePromptBuilder.buildPrompt(
+			dishTitle = "Spicy Ramen-Stuffed Jalapenos",
+			ingredientLines = listOf("14 jalapeno peppers", "1 package bacon"),
+			category = DishPhotoCategory.FINGER_FOOD,
+			imageBrief = RecipeImageBrief(
+				heroIngredients = listOf(
+					"roasted green jalapeño halves",
+					"crispy smoky bacon wrap",
+					"bubbling melted mozzarella and ramen filling",
+				),
+				platingNotes = "Arranged in a single neat row on a matte stoneware platter with toasted chili flakes",
+				portionScale = "6 bite-sized stuffed jalapeño halves at true handheld appetizer scale",
+			),
+		)
+
+		prompt shouldContain "crispy smoky bacon wrap"
+		prompt shouldContain "bubbling melted mozzarella and ramen filling"
+		prompt shouldContain "Arranged in a single neat row on a matte stoneware platter"
+		prompt shouldContain "Realistic scale and portion: 6 bite-sized stuffed jalapeño halves"
+		prompt shouldContain "bite-sized pieces"
 	}
 }

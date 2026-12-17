@@ -6,6 +6,9 @@ import kotlinx.serialization.Serializable
 enum class DishPhotoCategory(
 	val label: String,
 ) {
+
+	FINGER_FOOD("Finger Food & Appetizers"),
+	HANDHELD("Sandwiches & Wraps"),
 	SOUP("Soup"),
 	BREAD_SOURDOUGH("Bread & Sourdough"),
 	CURRY("Curry"),
