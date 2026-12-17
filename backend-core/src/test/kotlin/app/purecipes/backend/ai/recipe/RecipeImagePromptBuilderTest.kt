@@ -101,5 +101,36 @@ class RecipeImagePromptBuilderTest {
 		prompt shouldContain "Arranged in a single neat row on a matte stoneware platter"
 		prompt shouldContain "Realistic scale and portion: 6 bite-sized stuffed jalapeño halves"
 		prompt shouldContain "bite-sized pieces"
+		prompt shouldContain "do not place raw, whole, or uncooked ingredients"
+	}
+
+	@Test
+	fun `buildPrompt varies surface lighting dishware and angle across cuisines and meal types`() {
+		val breakfastStyle = RecipeImageStyleSelector.select(
+			dishTitle = "Egg Bake with Sausage, Bacon, and Veggies",
+			category = DishPhotoCategory.GENERAL,
+			mealType = "BREAKFAST",
+			cuisine = null,
+		)
+		val italianDinnerStyle = RecipeImageStyleSelector.select(
+			dishTitle = "World's Best Lasagna",
+			category = DishPhotoCategory.PASTA,
+			mealType = "DINNER",
+			cuisine = "Italian",
+		)
+		val thaiCurryStyle = RecipeImageStyleSelector.select(
+			dishTitle = "Green Chickpea Curry",
+			category = DishPhotoCategory.CURRY,
+			mealType = "DINNER",
+			cuisine = "Thai",
+		)
+
+		val surfaces = setOf(
+			breakfastStyle.surfaceAndLinen,
+			italianDinnerStyle.surfaceAndLinen,
+			thaiCurryStyle.surfaceAndLinen,
+		)
+		surfaces.size shouldBe 3
+		(breakfastStyle.lighting != italianDinnerStyle.lighting) shouldBe true
 	}
 }

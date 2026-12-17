@@ -44,7 +44,7 @@ object RecipeStepPromptBuilder {
 		6. Return a clean dish title (stripped of any chef or publication branding) and a crisp 1–2 sentence description focusing on flavor, texture, and serving appeal.
 		7. Populate `imageBrief` for dish photography:
 		   - `heroIngredients`: 4 to 10 visually prominent finished-dish elements (main proteins, wraps such as crispy bacon, key vegetables/cheeses, glossy sauces, and visible garnishes—never drop signature visual ingredients that appear late in the ingredient list; omit invisible pantry basics like salt or baking powder).
-		   - `platingNotes`: 1–2 concrete sentences describing the finished dish appearance, serving vessel, visible textures, and garnish placement.
+		   - `platingNotes`: 1–2 concrete sentences describing only the finished plated dish, serving vessel, visible cooked textures, and garnish placement (never describe scattered raw ingredients or prep props on the table—only mention separate accompaniments actually served alongside the dish).
 		   - `portionScale`: 1 short phrase giving realistic human-scale proportions and count (for example, "6 to 8 bite-sized bacon-wrapped jalapeño halves on a ceramic platter" or "a single steaming stoneware bowl").
 		8. Match the recipe's language and measurement system when provided.
 	""".trimIndent()

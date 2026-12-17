@@ -62,9 +62,11 @@ object RecipeImagePromptBuilder {
 	)
 
 	private const val HOUSE_STYLE_DIRECTION =
-		"Natural diffused daylight from the side, shallow depth of field, matte handmade stoneware dishware " +
-			"on a warm neutral linen and light oak surface, authentic home-cooked appetizing textures, " +
-			"crisp focus on the dish, clean minimalist composition. " +
+		"Shallow depth of field, authentic home-cooked appetizing textures, crisp focus on the dish, " +
+			"clean minimalist editorial composition. " +
+			"Show only the finished, ready-to-eat dish on its serving vessel; do not place raw, whole, " +
+			"or uncooked ingredients, prep scraps, or loose ingredient bowls around the table—include " +
+			"separate accompaniments only when explicitly served alongside the dish. " +
 			"No text, no watermarks, no logos, no labels, no hands, no clutter."
 
 	fun classifyCategory(
@@ -104,6 +106,7 @@ object RecipeImagePromptBuilder {
 				ingredientLines = ingredientLines,
 				category = category,
 				cuisine = draft.cuisine,
+				mealType = draft.mealType,
 				imageBrief = draft.imageBrief,
 			),
 			model = model,
@@ -122,6 +125,7 @@ object RecipeImagePromptBuilder {
 				ingredientLines = recipe.ingredientTexts,
 				category = category,
 				cuisine = recipe.cuisine,
+				mealType = recipe.mealType,
 			),
 			model = model,
 		)
@@ -132,6 +136,7 @@ object RecipeImagePromptBuilder {
 		ingredientLines: List<String>,
 		category: DishPhotoCategory = classifyCategory(dishTitle),
 		cuisine: String? = null,
+		mealType: String? = null,
 		imageBrief: RecipeImageBrief? = null,
 	): String {
 		val cleanedTitle = RecipeStepPromptBuilder.cleanDishTitle(dishTitle)
@@ -143,10 +148,16 @@ object RecipeImagePromptBuilder {
 		val visualIngredients = briefHeroes.ifEmpty {
 			extractVisualIngredients(ingredientLines, cleanedTitle)
 		}
-		val framingNote = categoryFramingDirection(category)
+		val style = RecipeImageStyleSelector.select(
+			dishTitle = cleanedTitle,
+			category = category,
+			mealType = mealType,
+			cuisine = cuisine,
+		)
+		val framingNote = categoryFramingDirection(category, style)
 		val cuisineClause = cuisine?.trim()?.takeIf(String::isNotBlank)?.let { " ($it style)" }.orEmpty()
 		val ingredientsClause = if (visualIngredients.isNotEmpty()) {
-			"Visibly showcasing ${visualIngredients.joinToString(", ")}."
+			"The finished plated dish visibly features ${visualIngredients.joinToString(", ")}."
 		} else {
 			""
 		}
@@ -156,12 +167,14 @@ object RecipeImagePromptBuilder {
 		val scaleClause = imageBrief?.portionScale?.trim()?.takeIf(String::isNotBlank)?.let { scale ->
 			"Realistic scale and portion: ${ensureTrailingPeriod(scale)}"
 		}.orEmpty()
+		val environmentClause = "${style.lighting}, styled ${style.surfaceAndLinen}."
 		return listOf(
 			"Editorial food photography of $cleanedTitle$cuisineClause.",
 			ingredientsClause,
 			platingClause,
 			scaleClause,
 			framingNote,
+			environmentClause,
 			HOUSE_STYLE_DIRECTION,
 		).filter(String::isNotBlank).joinToString(" ")
 	}
@@ -207,42 +220,45 @@ object RecipeImagePromptBuilder {
 		else -> STANDARD_INGREDIENT_PRIORITY
 	}
 
-	private fun categoryFramingDirection(category: DishPhotoCategory): String = when (category) {
+	private fun categoryFramingDirection(
+		category: DishPhotoCategory,
+		style: DishVisualStyle,
+	): String = when (category) {
 		DishPhotoCategory.FINGER_FOOD ->
-			"Several realistic bite-sized pieces arranged neatly on a ceramic serving platter, " +
-				"true-to-life handheld proportions, 45-degree editorial angle showing crisp textures and fillings."
+			"Several realistic bite-sized pieces arranged neatly on a ${style.dishware} serving platter, " +
+				"true-to-life handheld proportions, ${style.angle} showing crisp textures and fillings."
 
 		DishPhotoCategory.HANDHELD ->
-			"Served whole or neatly halved on a small stoneware plate or wooden board to show " +
-				"realistic handheld proportions and layered fillings, 45-degree angle."
+			"Served whole or neatly halved on a small ${style.dishware} plate or wooden board to show " +
+				"realistic handheld proportions and layered fillings, ${style.angle}."
 
 		DishPhotoCategory.SOUP ->
-			"Served steaming in a deep matte ceramic bowl, realistic single-serving proportions, " +
-				"45-degree angle showing rich broth sheen and fresh garnish."
+			"Served steaming in a deep ${style.dishware} bowl, realistic single-serving proportions, " +
+				"${style.angle} showing rich broth sheen and fresh garnish."
 
 		DishPhotoCategory.BREAD_SOURDOUGH ->
 			"Artisan blistered crust sliced slightly to reveal an open airy crumb, " +
-				"resting on a wooden board at realistic loaf scale, 45-degree angle."
+				"resting on a ${style.dishware} at realistic loaf scale, ${style.angle}."
 
 		DishPhotoCategory.CURRY ->
-			"Served in a warm stoneware bowl with vibrant spiced sauce, herbs, and subtle steam, " +
-				"realistic single-serving proportions, 45-degree angle."
+			"Served in a ${style.dishware} bowl with vibrant spiced sauce, herbs, and subtle steam, " +
+				"realistic single-serving proportions, ${style.angle}."
 
 		DishPhotoCategory.PASTA ->
-			"Twirled generously in a shallow pasta bowl with glossy sauce clinging to every strand, " +
-				"realistic restaurant-portion scale, 45-degree angle."
+			"Twirled generously in a shallow ${style.dishware} pasta bowl with glossy sauce clinging " +
+				"to every strand, realistic restaurant-portion scale, ${style.angle}."
 
 		DishPhotoCategory.SALAD ->
-			"Crisp vibrant textures tossed loosely in a wide shallow ceramic bowl, " +
-				"realistic portion scale, overhead to 60-degree editorial angle."
+			"Crisp vibrant textures tossed loosely in a wide shallow ${style.dishware} bowl, " +
+				"realistic portion scale, ${style.angle}."
 
 		DishPhotoCategory.DESSERT ->
-			"Plated neatly on a small handmade dessert plate with realistic bakery-portion scale " +
-				"and clean crumb or glossy finish, 45-degree angle."
+			"Plated neatly on a small ${style.dishware} dessert plate with realistic bakery-portion scale " +
+				"and clean crumb or glossy finish, ${style.angle}."
 
 		DishPhotoCategory.GENERAL ->
-			"Plated generously in matte stoneware with realistic home-cooked portion scale " +
-				"and fresh natural garnish, 45-degree editorial angle."
+			"Plated generously on ${style.dishware} with realistic home-cooked portion scale " +
+				"and fresh natural garnish, ${style.angle}."
 	}
 
 	private fun ensureTrailingPeriod(text: String): String =

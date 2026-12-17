@@ -87,7 +87,8 @@ Use this skill whenever you need to:
    - **Hero accuracy:** Every signature visual ingredient (proteins, wraps like bacon, toppings, sauces, garnishes) is clearly visible—no missing components.
    - **Realistic scale & proportions:** Bite-sized appetizers (e.g. stuffed jalapeños, meatballs, sliders) and handhelds render at true human scale, not oversized hero props.
    - **Category framing:** Correct vessel and angle (e.g. platter for finger food, bowl for soup/curry, shallow bowl for pasta/salad, small plate for dessert).
-   - **House style consistency:** Diffused side daylight, matte handmade stoneware, neutral linen/light oak surface, zero text/watermarks/logos/hands/clutter.
+   - **No raw table props:** Only the finished, ready-to-eat dish appears on the serving vessel—no scattered raw/uncooked ingredients or prep bowls on the table unless explicitly served as a separate accompaniment (e.g., dipping sauce, lime wedge, side bread).
+   - **Editorial variety & house consistency:** Surfaces, linens, dishware, camera angles, and lighting vary naturally by cuisine, meal type, and dish while staying clean and minimalist with zero text/watermarks/logos/hands/clutter.
 5. **Single-draft edge cases:** For novelty dishes (e.g. holiday-shaped items), edit the **AI Visual Plating Brief** directly in `admin-portal` and click **Regenerate Image** rather than over-specializing global prompt rules.
 
 ---
