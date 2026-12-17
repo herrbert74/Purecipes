@@ -207,6 +207,38 @@ class RecipeDraftReviewRepository(
 		}
 	}
 
+	fun approveDraft(draftId: Int): Boolean =
+		dataSource.connection.use { connection ->
+			connection.prepareStatement(
+				"""
+				UPDATE recipe_drafts
+				SET status = ?,
+					updated_at = CURRENT_TIMESTAMP
+				WHERE id = ?
+				""".trimIndent(),
+			).use { statement ->
+				statement.setString(1, RecipeDraftStatus.APPROVED.name)
+				statement.setInt(2, draftId)
+				statement.executeUpdate() > 0
+			}
+		}
+
+	fun findDraftIdsByStatus(status: RecipeDraftStatus): List<Int> =
+		dataSource.connection.use { connection ->
+			connection.prepareStatement(
+				"SELECT id FROM recipe_drafts WHERE status = ? ORDER BY id ASC",
+			).use { statement ->
+				statement.setString(1, status.name)
+				statement.executeQuery().use { rs ->
+					buildList {
+						while (rs.next()) {
+							add(rs.getInt(1))
+						}
+					}
+				}
+			}
+		}
+
 	fun rejectDraft(draftId: Int, editorNotes: String? = null): Boolean =
 		dataSource.connection.use { connection ->
 			val sql = if (editorNotes != null) {

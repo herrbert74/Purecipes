@@ -4,6 +4,13 @@ import app.purecipes.backend.ai.recipe.RecipeValidationSeverity
 import app.purecipes.backend.ai.recipe.RecipeValidationWarning
 import app.purecipes.backend.db.RecipeDraftStatus
 import app.purecipes.backend.drafts.RecipeDraftDetail
+import app.purecipes.shared.domain.model.Appliance
+import app.purecipes.shared.domain.model.CookingMethod
+import app.purecipes.shared.domain.model.Cuisine
+import app.purecipes.shared.domain.model.DietaryPreference
+import app.purecipes.shared.domain.model.DifficultyLevel
+import app.purecipes.shared.domain.model.MealType
+import app.purecipes.shared.domain.model.MeasurementSystem
 import kotlinx.html.ButtonType
 import kotlinx.html.FlowContent
 import kotlinx.html.FormMethod
@@ -13,6 +20,7 @@ import kotlinx.html.article
 import kotlinx.html.button
 import kotlinx.html.details
 import kotlinx.html.div
+import kotlinx.html.fieldSet
 import kotlinx.html.form
 import kotlinx.html.h1
 import kotlinx.html.h3
@@ -20,10 +28,12 @@ import kotlinx.html.id
 import kotlinx.html.img
 import kotlinx.html.input
 import kotlinx.html.label
+import kotlinx.html.legend
 import kotlinx.html.li
 import kotlinx.html.ol
 import kotlinx.html.option
 import kotlinx.html.p
+import kotlinx.html.progress
 import kotlinx.html.select
 import kotlinx.html.small
 import kotlinx.html.span
@@ -33,12 +43,16 @@ import kotlinx.html.textArea
 import kotlinx.html.ul
 
 private const val WORKSPACE_ID = "editor-workspace"
+private const val WORKSPACE_LOADING_ID = "workspace-loading"
 private const val IMAGE_PANEL_ID = "image-panel"
+private const val IMAGE_LOADING_ID = "image-loading"
 private const val HX_POST = "hx-post"
 private const val HX_DELETE = "hx-delete"
 private const val HX_TARGET = "hx-target"
 private const val HX_SWAP = "hx-swap"
 private const val HX_CONFIRM = "hx-confirm"
+private const val HX_INDICATOR = "hx-indicator"
+private const val HX_DISABLED_ELT = "hx-disabled-elt"
 private const val INGREDIENT_ROWS = "10"
 private const val STEPS_ROWS = "12"
 private const val DESCRIPTION_ROWS = "3"
@@ -85,6 +99,10 @@ fun FlowContent.renderDraftWorkspace(
 			renderActionBar(record.id)
 		}
 		notice?.let { renderNoticeBanner(it) }
+		renderLoadingBanner(
+			elementId = WORKSPACE_LOADING_ID,
+			message = "Working… AI step generation can take 10–30 seconds.",
+		)
 		renderWarningsPanel(record.validationWarnings)
 		div(classes = "editor-grid") {
 			div {
@@ -106,6 +124,10 @@ fun FlowContent.renderImagePanel(
 		id = IMAGE_PANEL_ID
 		h3 { +"Dish Photo" }
 		notice?.let { renderNoticeBanner(it) }
+		renderLoadingBanner(
+			elementId = IMAGE_LOADING_ID,
+			message = "Generating dish photo with Gemini… this can take 15–30 seconds.",
+		)
 		val resolvedUrl = resolvePortalImageUrl(record.generatedImageUrl)
 		if (resolvedUrl != null) {
 			val srcUrl = if (imageCacheBuster != null) "$resolvedUrl?v=$imageCacheBuster" else resolvedUrl
@@ -121,6 +143,8 @@ fun FlowContent.renderImagePanel(
 			attributes[HX_POST] = "/drafts/${record.id}/generate-image"
 			attributes[HX_TARGET] = "#$IMAGE_PANEL_ID"
 			attributes[HX_SWAP] = "outerHTML"
+			attributes[HX_INDICATOR] = "#$IMAGE_LOADING_ID"
+			attributes[HX_DISABLED_ELT] = "this"
 			+(if (resolvedUrl != null) "Regenerate Image" else "Generate Image")
 		}
 	}
@@ -132,25 +156,48 @@ private fun FlowContent.renderActionBar(draftId: Int) {
 			attributes[HX_POST] = "/drafts/$draftId/generate-steps"
 			attributes[HX_TARGET] = "#$WORKSPACE_ID"
 			attributes[HX_SWAP] = "outerHTML"
+			attributes[HX_INDICATOR] = "#$WORKSPACE_LOADING_ID"
+			attributes[HX_DISABLED_ELT] = "this"
 			+"Regenerate Steps"
+		}
+		button(type = ButtonType.button, classes = "secondary outline") {
+			attributes[HX_POST] = "/drafts/$draftId/approve"
+			attributes[HX_TARGET] = "#$WORKSPACE_ID"
+			attributes[HX_SWAP] = "outerHTML"
+			attributes[HX_INDICATOR] = "#$WORKSPACE_LOADING_ID"
+			attributes[HX_DISABLED_ELT] = "this"
+			+"Approve (Hold)"
 		}
 		button(type = ButtonType.button) {
 			attributes[HX_POST] = "/drafts/$draftId/publish"
 			attributes[HX_TARGET] = "#$WORKSPACE_ID"
 			attributes[HX_SWAP] = "outerHTML"
+			attributes[HX_INDICATOR] = "#$WORKSPACE_LOADING_ID"
+			attributes[HX_DISABLED_ELT] = "this"
 			+"Approve & Publish"
 		}
 		button(type = ButtonType.button, classes = "secondary outline") {
 			attributes[HX_POST] = "/drafts/$draftId/reject"
 			attributes[HX_TARGET] = "#$WORKSPACE_ID"
 			attributes[HX_SWAP] = "outerHTML"
+			attributes[HX_INDICATOR] = "#$WORKSPACE_LOADING_ID"
+			attributes[HX_DISABLED_ELT] = "this"
 			+"Reject"
 		}
 		button(type = ButtonType.button, classes = "contrast outline") {
 			attributes[HX_DELETE] = "/drafts/$draftId"
 			attributes[HX_CONFIRM] = "Permanently delete draft #$draftId?"
+			attributes[HX_DISABLED_ELT] = "this"
 			+"Delete"
 		}
+	}
+}
+
+private fun FlowContent.renderLoadingBanner(elementId: String, message: String) {
+	div(classes = "loading-banner htmx-indicator") {
+		id = elementId
+		span { +message }
+		progress {}
 	}
 }
 
@@ -191,6 +238,8 @@ private fun FlowContent.renderEditForm(detail: RecipeDraftDetail) {
 			attributes[HX_POST] = "/drafts/${record.id}/save"
 			attributes[HX_TARGET] = "#$WORKSPACE_ID"
 			attributes[HX_SWAP] = "outerHTML"
+			attributes[HX_INDICATOR] = "#$WORKSPACE_LOADING_ID"
+			attributes[HX_DISABLED_ELT] = "find button[type='submit']"
 			label {
 				+"Title"
 				input(type = InputType.text, name = "generatedTitle") {
@@ -240,38 +289,151 @@ private fun FlowContent.renderEditForm(detail: RecipeDraftDetail) {
 
 private fun kotlinx.html.FORM.renderMetadataFields(detail: RecipeDraftDetail) {
 	val record = detail.record
+	val defaultStatus = if (record.status == RecipeDraftStatus.RAW || record.status == RecipeDraftStatus.AI_GENERATED) {
+		RecipeDraftStatus.IN_REVIEW
+	} else {
+		record.status
+	}
+	p(classes = "metadata-note") {
+		+"Metadata comes from scraping (or seeded legacy recipes). Leave any field unset to let "
+		+":recipe-pipeline:enrich classify it later after publishing; values saved here are kept."
+	}
 	div(classes = "meta-grid") {
-		renderTextField("Cuisine", "cuisine", record.cuisine.orEmpty())
-		renderTextField("Meal Type", "mealType", record.mealType.orEmpty())
-		renderTextField("Difficulty", "difficulty", record.difficulty.orEmpty())
-		renderTextField("Cooking Method", "cookingMethod", record.cookingMethod.orEmpty())
-		renderTextField("Measurement System", "measurementSystem", record.measurementSystem.orEmpty())
+		renderEnumSelect(
+			labelText = "Cuisine",
+			fieldName = "cuisine",
+			currentValue = record.cuisine,
+			emptyLabel = "— Unset (enrich later) —",
+			options = Cuisine.entries.map { it.name to it.displayName },
+		)
+		renderEnumSelect(
+			labelText = "Meal Type",
+			fieldName = "mealType",
+			currentValue = record.mealType,
+			emptyLabel = "— Unset (enrich later) —",
+			options = MealType.entries.map { it.name to it.displayName },
+		)
+		renderEnumSelect(
+			labelText = "Difficulty",
+			fieldName = "difficulty",
+			currentValue = record.difficulty,
+			emptyLabel = "— Unset (enrich later) —",
+			options = DifficultyLevel.entries.map { it.name to it.displayName },
+		)
+		renderEnumSelect(
+			labelText = "Cooking Method",
+			fieldName = "cookingMethod",
+			currentValue = record.cookingMethod,
+			emptyLabel = "— Unset (enrich later) —",
+			options = CookingMethod.entries.map { it.name to it.displayName },
+		)
+		renderEnumSelect(
+			labelText = "Measurement System",
+			fieldName = "measurementSystem",
+			currentValue = record.measurementSystem,
+			emptyLabel = "— Unset —",
+			options = MeasurementSystem.entries.map { system ->
+				system.name to system.name.lowercase().replaceFirstChar(Char::uppercase)
+			},
+		)
 		renderTextField("Yields", "yields", record.yields.orEmpty())
 		renderNumberField("Prep (min)", "prepTime", record.prepTime)
 		renderNumberField("Cook (min)", "cookTime", record.cookTime)
 		renderNumberField("Total (min)", "totalTime", record.totalTime)
 		renderTextField("Language", "language", record.language)
 		label {
-			+"Status"
+			+"Status (on Save)"
 			select {
 				name = "status"
 				RecipeDraftStatus.entries.forEach { status ->
 					option {
 						value = status.name
-						selected = record.status == status
+						selected = defaultStatus == status
 						+status.name
 					}
 				}
 			}
 		}
 	}
-	renderTextField(
-		labelText = "Dietary Preferences (comma-separated)",
+	renderCheckboxGroup(
+		legendText = "Dietary Preferences (leave unchecked to enrich later)",
 		fieldName = "dietaryPreferences",
-		fieldValue = record.dietaryPreferences.joinToString(", "),
+		selectedValues = record.dietaryPreferences,
+		options = DietaryPreference.entries.map { it.name to it.displayName },
 	)
-	renderTextField("Appliances (comma-separated)", "appliances", record.appliances.joinToString(", "))
+	renderCheckboxGroup(
+		legendText = "Appliances",
+		fieldName = "appliances",
+		selectedValues = record.appliances,
+		options = Appliance.entries.map { it.name to it.displayName },
+	)
 	renderTextField("Tags (comma-separated)", "tags", record.tags.joinToString(", "))
+}
+
+private fun FlowContent.renderEnumSelect(
+	labelText: String,
+	fieldName: String,
+	currentValue: String?,
+	emptyLabel: String,
+	options: List<Pair<String, String>>,
+) {
+	val normalizedCurrent = currentValue?.trim()?.takeIf(String::isNotBlank)
+	val matchedOption = normalizedCurrent?.let { raw ->
+		options.firstOrNull { (enumName, displayName) ->
+			enumName.equals(raw, ignoreCase = true) ||
+				displayName.equals(raw, ignoreCase = true)
+		}?.first
+	}
+	label {
+		+labelText
+		select {
+			name = fieldName
+			option {
+				value = ""
+				selected = normalizedCurrent == null
+				+emptyLabel
+			}
+			if (normalizedCurrent != null && matchedOption == null) {
+				option {
+					value = normalizedCurrent
+					selected = true
+					+"Current: $normalizedCurrent"
+				}
+			}
+			options.forEach { (enumName, displayName) ->
+				option {
+					value = enumName
+					selected = matchedOption == enumName
+					+displayName
+				}
+			}
+		}
+	}
+}
+
+private fun FlowContent.renderCheckboxGroup(
+	legendText: String,
+	fieldName: String,
+	selectedValues: List<String>,
+	options: List<Pair<String, String>>,
+) {
+	val normalizedSelected = selectedValues.map { it.trim().lowercase() }.toSet()
+	fieldSet(classes = "checkbox-fieldset") {
+		legend { +legendText }
+		div(classes = "checkbox-grid") {
+			options.forEach { (enumName, displayName) ->
+				val isChecked = enumName.lowercase() in normalizedSelected ||
+					displayName.lowercase() in normalizedSelected
+				label {
+					input(type = InputType.checkBox, name = fieldName) {
+						value = enumName
+						checked = isChecked
+					}
+					span { +displayName }
+				}
+			}
+		}
+	}
 }
 
 private fun FlowContent.renderTextField(labelText: String, fieldName: String, fieldValue: String) {

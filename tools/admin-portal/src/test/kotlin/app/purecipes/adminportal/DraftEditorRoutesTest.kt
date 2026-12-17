@@ -53,6 +53,14 @@ class DraftEditorRoutesTest {
 		html shouldContain "Classic Pasta"
 		html shouldContain "Raw Scraped Reference"
 		html shouldContain "Purecipes Draft Editor"
+		html shouldContain "id=\"workspace-loading\""
+		html shouldContain "id=\"image-loading\""
+		html shouldContain "hx-indicator=\"#workspace-loading\""
+		html shouldContain "hx-indicator=\"#image-loading\""
+		html shouldContain "Approve (Hold)"
+		html shouldContain ":recipe-pipeline:enrich"
+		html shouldContain """type="checkbox" name="dietaryPreferences""""
+		html shouldContain """type="checkbox" name="appliances""""
 
 		client.get("/drafts/99999").status shouldBe HttpStatusCode.NotFound
 	}
@@ -76,19 +84,21 @@ class DraftEditorRoutesTest {
 				append("generatedDescription", "Smooth roasted tomato soup.")
 				append("ingredientGroups", "## Soup\n800 g tomatoes\n[OPTIONAL] Fresh basil")
 				append("generatedSteps", "Roast tomatoes.\nBlend until smooth.")
-				append("cuisine", "Italian")
-				append("dietaryPreferences", "Vegetarian, Gluten-Free")
-				append("appliances", "Oven, Blender")
+				append("cuisine", "ITALIAN")
+				append("dietaryPreferences", "VEGETARIAN")
+				append("dietaryPreferences", "GLUTEN_FREE")
+				append("appliances", "OVEN")
+				append("appliances", "BLENDER")
 				append("editorNotes", "Looks great")
-				append("status", "APPROVED")
+				append("status", "IN_REVIEW")
 			},
 		)
 		response.status shouldBe HttpStatusCode.OK
-		response.bodyAsText() shouldContain "Saved draft #$draftId (APPROVED)."
+		response.bodyAsText() shouldContain "Saved draft #$draftId (IN_REVIEW)."
 
 		val saved = repository.findById(draftId).shouldNotBeNull()
 		saved.record.generatedTitle shouldBe "Roasted Tomato Basil Soup"
-		saved.record.status shouldBe RecipeDraftStatus.APPROVED
+		saved.record.status shouldBe RecipeDraftStatus.IN_REVIEW
 		saved.record.ingredientGroups.single().name shouldBe "Soup"
 		saved.record.ingredientGroups.single().ingredients.map { it.requirement } shouldContainExactly listOf(
 			"REQUIRED",
@@ -98,7 +108,8 @@ class DraftEditorRoutesTest {
 			"Roast tomatoes.",
 			"Blend until smooth.",
 		)
-		saved.record.dietaryPreferences shouldContainExactly listOf("Vegetarian", "Gluten-Free")
+		saved.record.dietaryPreferences shouldContainExactly listOf("VEGETARIAN", "GLUTEN_FREE")
+		saved.record.appliances shouldContainExactly listOf("OVEN", "BLENDER")
 		saved.editorNotes shouldBe "Looks great"
 	}
 
@@ -173,12 +184,29 @@ class DraftEditorRoutesTest {
 			)
 		}
 
+		val approveResponse = client.post("/drafts/$draftId/approve")
+		approveResponse.status shouldBe HttpStatusCode.OK
+		approveResponse.bodyAsText() shouldContain "marked APPROVED"
+		repository.findById(draftId).shouldNotBeNull().record.status shouldBe RecipeDraftStatus.APPROVED
+
 		val publishResponse = client.post("/drafts/$draftId/publish")
 		publishResponse.status shouldBe HttpStatusCode.OK
 		publishResponse.bodyAsText() shouldContain "Published to local recipes"
 		val publishedDraft = repository.findById(draftId).shouldNotBeNull()
 		publishedDraft.record.status shouldBe RecipeDraftStatus.PUBLISHED
 		publishedDraft.record.publishedRecipeId.shouldNotBeNull()
+
+		val batchDraftId = insertDraft(
+			dataSource = db.dataSource,
+			rawTitle = "Batch Soup",
+			generatedTitle = "Roasted Batch Soup",
+			generatedStepsJson = """["Simmer soup."]""",
+		)
+		client.post("/drafts/$batchDraftId/approve").status shouldBe HttpStatusCode.OK
+		val batchPublishResponse = client.post("/drafts/publish-approved")
+		batchPublishResponse.status shouldBe HttpStatusCode.OK
+		batchPublishResponse.bodyAsText() shouldContain "Published 1 approved draft(s)."
+		repository.findById(batchDraftId).shouldNotBeNull().record.status shouldBe RecipeDraftStatus.PUBLISHED
 
 		val rejectResponse = client.submitForm(
 			url = "/drafts/$rejectId/reject",

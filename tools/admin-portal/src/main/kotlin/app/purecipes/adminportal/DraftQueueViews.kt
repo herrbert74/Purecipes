@@ -7,6 +7,7 @@ import app.purecipes.backend.drafts.RecipeDraftPage
 import app.purecipes.backend.drafts.RecipeDraftQuery
 import app.purecipes.backend.drafts.RecipeDraftSummary
 import io.ktor.http.encodeURLQueryComponent
+import kotlinx.html.ButtonType
 import kotlinx.html.FlowContent
 import kotlinx.html.FormMethod
 import kotlinx.html.InputType
@@ -21,6 +22,7 @@ import kotlinx.html.input
 import kotlinx.html.label
 import kotlinx.html.option
 import kotlinx.html.p
+import kotlinx.html.progress
 import kotlinx.html.select
 import kotlinx.html.small
 import kotlinx.html.span
@@ -33,17 +35,41 @@ import kotlinx.html.thead
 import kotlinx.html.tr
 
 private const val QUEUE_RESULTS_ID = "draft-queue-results"
+private const val QUEUE_LOADING_ID = "queue-loading"
 private const val HX_GET = "hx-get"
+private const val HX_POST = "hx-post"
 private const val HX_TARGET = "hx-target"
 private const val HX_SWAP = "hx-swap"
 private const val HX_PUSH_URL = "hx-push-url"
 private const val HX_TRIGGER = "hx-trigger"
+private const val HX_INDICATOR = "hx-indicator"
+private const val HX_DISABLED_ELT = "hx-disabled-elt"
+private const val HX_CONFIRM = "hx-confirm"
 
 fun FlowContent.renderDraftQueuePage(
 	query: RecipeDraftQuery,
 	page: RecipeDraftPage,
 ) {
-	h1 { +"Recipe Review Queue" }
+	val approvedCount = page.statusCounts[RecipeDraftStatus.APPROVED] ?: 0
+	div(classes = "queue-header") {
+		h1 { +"Recipe Review Queue" }
+		if (approvedCount > 0) {
+			button(type = ButtonType.button) {
+				attributes[HX_POST] = "/drafts/publish-approved"
+				attributes[HX_TARGET] = "#$QUEUE_RESULTS_ID"
+				attributes[HX_SWAP] = "outerHTML"
+				attributes[HX_INDICATOR] = "#$QUEUE_LOADING_ID"
+				attributes[HX_DISABLED_ELT] = "this"
+				attributes[HX_CONFIRM] = "Publish all $approvedCount approved draft(s) into local recipes?"
+				+"Publish All Approved ($approvedCount)"
+			}
+		}
+	}
+	div(classes = "loading-banner htmx-indicator") {
+		id = QUEUE_LOADING_ID
+		span { +"Publishing approved drafts into local recipes…" }
+		progress {}
+	}
 	renderStatusTabs(query, page)
 	renderFilterForm(query, page.cuisines)
 	renderDraftQueueResults(query, page)
@@ -52,9 +78,14 @@ fun FlowContent.renderDraftQueuePage(
 fun FlowContent.renderDraftQueueResults(
 	query: RecipeDraftQuery,
 	page: RecipeDraftPage,
+	notice: EditorNotice? = null,
 ) {
 	div {
 		id = QUEUE_RESULTS_ID
+		notice?.let { banner ->
+			val cssClass = if (banner.isError) "notice notice-err" else "notice notice-ok"
+			div(classes = cssClass) { +banner.message }
+		}
 		p(classes = "muted-meta") {
 			val start = if (page.totalCount == 0) 0 else page.offset + 1
 			val end = (page.offset + page.items.size).coerceAtMost(page.totalCount)
