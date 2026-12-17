@@ -16,6 +16,17 @@ data class DraftIngredientGroup(
 	val ingredients: List<DraftIngredientItem> = emptyList(),
 )
 
+@Serializable
+data class RecipeImageBrief(
+	val heroIngredients: List<String> = emptyList(),
+	val platingNotes: String = "",
+	val portionScale: String = "",
+) {
+
+	fun isNotBlank(): Boolean =
+		heroIngredients.isNotEmpty() || platingNotes.isNotBlank() || portionScale.isNotBlank()
+}
+
 data class RecipeDraftRecord(
 	val id: Int,
 	val sourceUrl: String?,
@@ -42,18 +53,26 @@ data class RecipeDraftRecord(
 	val measurementSystem: String?,
 	val generatedTitle: String?,
 	val generatedDescription: String?,
+	val generatedIngredientGroups: List<DraftIngredientGroup> = emptyList(),
 	val generatedInstructionSteps: List<String>,
 	val generatedImageUrl: String?,
+	val imageBrief: RecipeImageBrief? = null,
 	val validationWarnings: List<RecipeValidationWarning>,
 	val aiTextModel: String?,
 	val aiImageModel: String?,
-)
+) {
+
+	val effectiveIngredientGroups: List<DraftIngredientGroup>
+		get() = generatedIngredientGroups.ifEmpty { ingredientGroups }
+}
 
 @Serializable
 data class StandardizedRecipeContent(
 	val title: String,
 	val description: String,
+	val ingredientGroups: List<DraftIngredientGroup> = emptyList(),
 	val steps: List<String>,
+	val imageBrief: RecipeImageBrief? = null,
 )
 
 @Serializable

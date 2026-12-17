@@ -130,6 +130,39 @@ class RecipeDraftPublishServiceTest {
 	}
 
 	@Test
+	fun `publishDraft prefers generated ingredients over raw ingredients when present`() {
+		val db = createInMemoryDb("editorial_publish_generated_ingredients")
+		val draftId = insertDraft(
+			dataSource = db.dataSource,
+			sourceUrl = "https://example.com/roasted-walnut-veg",
+			publishedRecipeId = null,
+			rawTitle = "Roasted Vegetables with California Walnuts",
+			generatedTitle = "Roasted Vegetables with Walnuts",
+			generatedDescription = "Tender-crisp roasted vegetables tossed with toasted walnuts.",
+			generatedIngredientsJson = """
+				[{"name":"Main","ingredients":[
+					{"text":"4 ounces baby portobello mushrooms, halved","requirement":"REQUIRED"},
+					{"text":"1/2 cup walnuts, coarsely chopped","requirement":"REQUIRED"}
+				]}]
+			""".trimIndent(),
+			generatedStepsJson = """["Roast vegetables.", "Toss with walnuts."]""",
+			generatedImageUrl = "http://localhost:8080/uploads/recipes/ai-draft-2.webp",
+		)
+		val service = RecipeDraftPublishService(dataSource = db.dataSource)
+
+		val outcome = service.publishDraft(draftId = draftId, calculateNutrition = false)
+		outcome.isOk shouldBe true
+		val result = outcome.get().shouldNotBeNull()
+
+		db.dataSource.connection.use { connection ->
+			loadIngredients(connection, result.recipeId) shouldContainExactly listOf(
+				"4 ounces baby portobello mushrooms, halved",
+				"1/2 cup walnuts, coarsely chopped",
+			)
+		}
+	}
+
+	@Test
 	fun `publishDraft rejects drafts without generated steps or required image`() {
 		val db = createInMemoryDb("editorial_publish_validation")
 		val noStepsDraftId = insertDraft(
@@ -189,6 +222,7 @@ class RecipeDraftPublishServiceTest {
 		rawImageUrl: String? = null,
 		generatedTitle: String? = null,
 		generatedDescription: String? = null,
+		generatedIngredientsJson: String? = null,
 		generatedStepsJson: String?,
 		generatedImageUrl: String?,
 	): Int = dataSource.connection.use { connection ->
@@ -204,9 +238,10 @@ class RecipeDraftPublishServiceTest {
 				raw_image_url,
 				generated_title,
 				generated_description,
+				generated_ingredients_json,
 				generated_instruction_steps_json,
 				generated_image_url
-			) VALUES (?, ?, 'AI_GENERATED', ?, ?, ?, ?, ?, ?, ?, ?)
+			) VALUES (?, ?, 'AI_GENERATED', ?, ?, ?, ?, ?, ?, ?, ?, ?)
 			""".trimIndent(),
 			Statement.RETURN_GENERATED_KEYS,
 		).use { statement ->
@@ -230,8 +265,9 @@ class RecipeDraftPublishServiceTest {
 			statement.setString(6, rawImageUrl)
 			statement.setString(7, generatedTitle)
 			statement.setString(8, generatedDescription)
-			statement.setString(9, generatedStepsJson)
-			statement.setString(10, generatedImageUrl)
+			statement.setString(9, generatedIngredientsJson)
+			statement.setString(10, generatedStepsJson)
+			statement.setString(11, generatedImageUrl)
 			statement.executeUpdate()
 			statement.generatedKeys.use { rs ->
 				rs.next()

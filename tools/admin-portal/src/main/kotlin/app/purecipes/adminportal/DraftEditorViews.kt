@@ -1,5 +1,6 @@
 package app.purecipes.adminportal
 
+import app.purecipes.backend.ai.recipe.RecipeImageBrief
 import app.purecipes.backend.ai.recipe.RecipeValidationSeverity
 import app.purecipes.backend.ai.recipe.RecipeValidationWarning
 import app.purecipes.backend.db.RecipeDraftStatus
@@ -139,6 +140,9 @@ fun FlowContent.renderImagePanel(
 		} else {
 			p(classes = "muted-meta") { +"No generated Purecipes image yet." }
 		}
+		record.imageBrief?.takeIf(RecipeImageBrief::isNotBlank)?.let { brief ->
+			renderImageBriefDetails(brief)
+		}
 		button(type = ButtonType.button, classes = "secondary outline") {
 			attributes[HX_POST] = "/drafts/${record.id}/generate-image"
 			attributes[HX_TARGET] = "#$IMAGE_PANEL_ID"
@@ -146,6 +150,30 @@ fun FlowContent.renderImagePanel(
 			attributes[HX_INDICATOR] = "#$IMAGE_LOADING_ID"
 			attributes[HX_DISABLED_ELT] = "this"
 			+(if (resolvedUrl != null) "Regenerate Image" else "Generate Image")
+		}
+	}
+}
+
+private fun FlowContent.renderImageBriefDetails(brief: RecipeImageBrief) {
+	details {
+		summary { small { +"AI Visual Plating Brief" } }
+		if (brief.heroIngredients.isNotEmpty()) {
+			p(classes = "muted-meta") {
+				strong { +"Hero ingredients: " }
+				+brief.heroIngredients.joinToString(", ")
+			}
+		}
+		if (brief.platingNotes.isNotBlank()) {
+			p(classes = "muted-meta") {
+				strong { +"Plating: " }
+				+brief.platingNotes
+			}
+		}
+		if (brief.portionScale.isNotBlank()) {
+			p(classes = "muted-meta") {
+				strong { +"Scale: " }
+				+brief.portionScale
+			}
 		}
 	}
 }
@@ -255,10 +283,10 @@ private fun FlowContent.renderEditForm(detail: RecipeDraftDetail) {
 				}
 			}
 			label {
-				+"Ingredients (use '## Group Name' for sections, '[OPTIONAL]' for optional lines)"
+				+"Standardized Ingredients (use '## Group Name' for sections, '[OPTIONAL]' for optional lines)"
 				textArea(rows = INGREDIENT_ROWS) {
 					name = "ingredientGroups"
-					+formatIngredientGroupsForEditor(record.ingredientGroups)
+					+formatIngredientGroupsForEditor(record.effectiveIngredientGroups)
 				}
 			}
 			label {

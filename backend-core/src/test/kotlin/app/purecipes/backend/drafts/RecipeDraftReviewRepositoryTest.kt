@@ -125,7 +125,10 @@ class RecipeDraftReviewRepositoryTest {
 		detail.record.generatedTitle shouldBe "Roasted Tomato Basil Soup"
 		detail.record.generatedDescription shouldBe "Velvety roasted tomato soup with fresh basil."
 		detail.record.ingredientGroups shouldHaveSize 1
-		detail.record.ingredientGroups.single().ingredients shouldHaveSize 2
+		detail.record.ingredientGroups.single().ingredients.single().text shouldBe "1 cup water"
+		detail.record.generatedIngredientGroups shouldHaveSize 1
+		detail.record.generatedIngredientGroups.single().ingredients shouldHaveSize 2
+		detail.record.effectiveIngredientGroups.single().ingredients shouldHaveSize 2
 		detail.record.generatedInstructionSteps shouldContainExactly listOf(
 			"Roast the tomatoes.",
 			"Blend with basil until smooth.",

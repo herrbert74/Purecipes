@@ -240,7 +240,9 @@ class RecipeStepGenerationService(
 			decoded.copy(
 				title = decoded.title.trim(),
 				description = decoded.description.trim(),
+				ingredientGroups = normalizeIngredientGroups(decoded.ingredientGroups),
 				steps = decoded.steps.map(String::trim).filter(String::isNotBlank),
+				imageBrief = normalizeImageBrief(decoded.imageBrief),
 			)
 		}.mapError { throwable ->
 			"Failed to parse standardized recipe JSON: ${throwable.message}"
@@ -253,6 +255,36 @@ class RecipeStepGenerationService(
 				else -> Ok(value)
 			}
 		}
+	}
+
+	private fun normalizeIngredientGroups(groups: List<DraftIngredientGroup>): List<DraftIngredientGroup> =
+		groups.mapNotNull { group ->
+			val normalizedItems = group.ingredients.mapNotNull { item ->
+				val text = item.text.trim()
+				if (text.isBlank()) {
+					null
+				} else {
+					item.copy(
+						text = text,
+						requirement = item.requirement.trim().ifBlank { "REQUIRED" }.uppercase(),
+					)
+				}
+			}
+			if (normalizedItems.isEmpty()) {
+				null
+			} else {
+				group.copy(name = group.name.trim(), ingredients = normalizedItems)
+			}
+		}
+
+	private fun normalizeImageBrief(brief: RecipeImageBrief?): RecipeImageBrief? {
+		if (brief == null) return null
+		val normalized = RecipeImageBrief(
+			heroIngredients = brief.heroIngredients.map(String::trim).filter(String::isNotBlank).distinct(),
+			platingNotes = brief.platingNotes.trim(),
+			portionScale = brief.portionScale.trim(),
+		)
+		return normalized.takeIf(RecipeImageBrief::isNotBlank)
 	}
 
 	private fun stripMarkdownCodeFence(rawText: String): String {

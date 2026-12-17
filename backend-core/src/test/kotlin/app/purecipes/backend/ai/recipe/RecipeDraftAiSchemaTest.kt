@@ -20,6 +20,8 @@ class RecipeDraftAiSchemaTest {
 		}
 
 		columns shouldContainAll listOf(
+			"generated_ingredients_json",
+			"ai_image_brief_json",
 			"ai_validation_warnings_json",
 			"ai_text_model",
 			"ai_image_model",

@@ -1,9 +1,12 @@
 package app.purecipes.adminportal
 
 import app.purecipes.backend.ai.recipe.DraftGenerationOutcome
+import app.purecipes.backend.ai.recipe.DraftIngredientGroup
+import app.purecipes.backend.ai.recipe.DraftIngredientItem
 import app.purecipes.backend.ai.recipe.ImageGenerationItemResult
 import app.purecipes.backend.ai.recipe.ImageGenerationTarget
 import app.purecipes.backend.ai.recipe.RecipeDraftAiRepository
+import app.purecipes.backend.ai.recipe.RecipeImageBrief
 import app.purecipes.backend.ai.recipe.StandardizedRecipeContent
 import app.purecipes.backend.ai.recipe.StepGenerationDraftResult
 import app.purecipes.backend.db.Db
@@ -99,8 +102,9 @@ class DraftEditorRoutesTest {
 		val saved = repository.findById(draftId).shouldNotBeNull()
 		saved.record.generatedTitle shouldBe "Roasted Tomato Basil Soup"
 		saved.record.status shouldBe RecipeDraftStatus.IN_REVIEW
-		saved.record.ingredientGroups.single().name shouldBe "Soup"
-		saved.record.ingredientGroups.single().ingredients.map { it.requirement } shouldContainExactly listOf(
+		saved.record.ingredientGroups.single().ingredients.single().text shouldBe "1 cup water"
+		saved.record.generatedIngredientGroups.single().name shouldBe "Soup"
+		saved.record.generatedIngredientGroups.single().ingredients.map { it.requirement } shouldContainExactly listOf(
 			"REQUIRED",
 			"OPTIONAL",
 		)
@@ -128,7 +132,21 @@ class DraftEditorRoutesTest {
 							content = StandardizedRecipeContent(
 								title = "Fluffy Herb Omelette",
 								description = "Light folded omelette with chives.",
+								ingredientGroups = listOf(
+									DraftIngredientGroup(
+										name = "",
+										ingredients = listOf(
+											DraftIngredientItem(text = "3 large eggs"),
+											DraftIngredientItem(text = "1 tbsp chopped fresh chives"),
+										),
+									),
+								),
 								steps = listOf("Whisk eggs with herbs.", "Cook gently and fold."),
+								imageBrief = RecipeImageBrief(
+									heroIngredients = listOf("folded golden omelette", "fresh chopped chives"),
+									platingNotes = "Folded neatly on a warm stoneware breakfast plate.",
+									portionScale = "Single-serving omelette occupying half the plate.",
+								),
 							),
 							warnings = emptyList(),
 							model = "gemini-4-neon",
@@ -156,8 +174,12 @@ class DraftEditorRoutesTest {
 
 		val stepsResponse = client.post("/drafts/$draftId/generate-steps")
 		stepsResponse.status shouldBe HttpStatusCode.OK
-		stepsResponse.bodyAsText() shouldContain "Fluffy Herb Omelette"
-		stepsResponse.bodyAsText() shouldContain "Generated standardized steps"
+		val stepsHtml = stepsResponse.bodyAsText()
+		stepsHtml shouldContain "Fluffy Herb Omelette"
+		stepsHtml shouldContain "3 large eggs"
+		stepsHtml shouldContain "AI Visual Plating Brief"
+		stepsHtml shouldContain "folded golden omelette"
+		stepsHtml shouldContain "Generated standardized steps"
 
 		val imageResponse = client.post("/drafts/$draftId/generate-image")
 		imageResponse.status shouldBe HttpStatusCode.OK

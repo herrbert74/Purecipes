@@ -2,6 +2,7 @@ package app.purecipes.backend.drafts
 
 import app.purecipes.backend.ai.recipe.DraftIngredientGroup
 import app.purecipes.backend.ai.recipe.RecipeDraftRecord
+import app.purecipes.backend.ai.recipe.RecipeImageBrief
 import app.purecipes.backend.ai.recipe.RecipeValidationWarning
 import app.purecipes.backend.db.RecipeDraftStatus
 import kotlinx.serialization.builtins.ListSerializer
@@ -31,7 +32,7 @@ private object DraftEditBindIndex {
 
 	const val GENERATED_TITLE = 1
 	const val GENERATED_DESCRIPTION = 2
-	const val RAW_INGREDIENTS_JSON = 3
+	const val GENERATED_INGREDIENTS_JSON = 3
 	const val GENERATED_STEPS_JSON = 4
 	const val GENERATED_IMAGE_URL = 5
 	const val TOTAL_TIME = 6
@@ -94,8 +95,10 @@ private const val SELECT_DETAIL_COLUMNS = """
 	measurement_system,
 	generated_title,
 	generated_description,
+	generated_ingredients_json,
 	generated_instruction_steps_json,
 	generated_image_url,
+	ai_image_brief_json,
 	ai_validation_warnings_json,
 	ai_text_model,
 	ai_image_model,
@@ -153,10 +156,9 @@ class RecipeDraftReviewRepository(
 		}
 
 	fun saveEdits(draftId: Int, update: RecipeDraftUpdate): Boolean {
-		val ingredientsJson = json.encodeToString(
-			ListSerializer(DraftIngredientGroup.serializer()),
-			update.ingredientGroups,
-		)
+		val ingredientsJson = update.ingredientGroups
+			.takeIf { it.isNotEmpty() }
+			?.let { groups -> json.encodeToString(ListSerializer(DraftIngredientGroup.serializer()), groups) }
 		val normalizedSteps = update.generatedInstructionSteps
 			.map(String::trim)
 			.filter(String::isNotBlank)
@@ -172,7 +174,7 @@ class RecipeDraftReviewRepository(
 				UPDATE recipe_drafts
 				SET generated_title = ?,
 					generated_description = ?,
-					raw_ingredients_json = ?,
+					generated_ingredients_json = ?,
 					generated_instruction_steps_json = ?,
 					generated_image_url = ?,
 					total_time = ?,
@@ -282,7 +284,7 @@ class RecipeDraftReviewRepository(
 		connection: Connection,
 		draftId: Int,
 		update: RecipeDraftUpdate,
-		ingredientsJson: String,
+		ingredientsJson: String?,
 		stepsJson: String?,
 	) {
 		statement.setString(
@@ -293,7 +295,7 @@ class RecipeDraftReviewRepository(
 			DraftEditBindIndex.GENERATED_DESCRIPTION,
 			update.generatedDescription?.trim()?.takeIf(String::isNotBlank),
 		)
-		statement.setString(DraftEditBindIndex.RAW_INGREDIENTS_JSON, ingredientsJson)
+		statement.setString(DraftEditBindIndex.GENERATED_INGREDIENTS_JSON, ingredientsJson)
 		statement.setString(DraftEditBindIndex.GENERATED_STEPS_JSON, stepsJson)
 		statement.setString(
 			DraftEditBindIndex.GENERATED_IMAGE_URL,
@@ -512,8 +514,10 @@ class RecipeDraftReviewRepository(
 			measurementSystem = rs.getString("measurement_system"),
 			generatedTitle = rs.getString("generated_title"),
 			generatedDescription = rs.getString("generated_description"),
+			generatedIngredientGroups = decodeIngredientGroups(rs.getString("generated_ingredients_json")),
 			generatedInstructionSteps = decodeStringList(rs.getString("generated_instruction_steps_json")),
 			generatedImageUrl = rs.getString("generated_image_url"),
+			imageBrief = decodeImageBrief(rs.getString("ai_image_brief_json")),
 			validationWarnings = decodeWarnings(rs.getString("ai_validation_warnings_json")),
 			aiTextModel = rs.getString("ai_text_model"),
 			aiImageModel = rs.getString("ai_image_model"),
@@ -540,6 +544,13 @@ class RecipeDraftReviewRepository(
 		return runCatching {
 			json.decodeFromString(ListSerializer(String.serializer()), rawJson)
 		}.getOrDefault(emptyList())
+	}
+
+	private fun decodeImageBrief(rawJson: String?): RecipeImageBrief? {
+		if (rawJson.isNullOrBlank()) return null
+		return runCatching {
+			json.decodeFromString(RecipeImageBrief.serializer(), rawJson)
+		}.getOrNull()?.takeIf(RecipeImageBrief::isNotBlank)
 	}
 
 	private fun decodeWarnings(rawJson: String?): List<RecipeValidationWarning> {
