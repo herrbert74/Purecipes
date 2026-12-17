@@ -57,6 +57,7 @@ private const val HX_DISABLED_ELT = "hx-disabled-elt"
 private const val INGREDIENT_ROWS = "10"
 private const val STEPS_ROWS = "12"
 private const val DESCRIPTION_ROWS = "3"
+private const val PLATING_NOTES_ROWS = "2"
 private const val NOTES_ROWS = "3"
 
 data class EditorNotice(
@@ -302,6 +303,7 @@ private fun FlowContent.renderEditForm(detail: RecipeDraftDetail) {
 					value = record.generatedImageUrl.orEmpty()
 				}
 			}
+			renderImageBriefEditorFields(record.imageBrief)
 			renderMetadataFields(detail)
 			label {
 				+"Editor Notes"
@@ -312,6 +314,30 @@ private fun FlowContent.renderEditForm(detail: RecipeDraftDetail) {
 			}
 			button(type = ButtonType.submit) { +"Save Draft" }
 		}
+	}
+}
+
+private fun kotlinx.html.FORM.renderImageBriefEditorFields(brief: RecipeImageBrief?) {
+	details {
+		open = brief?.isNotBlank() == true
+		summary { strong { +"AI Visual Plating Brief (used when generating dish photo)" } }
+		renderTextField(
+			labelText = "Hero Ingredients (comma-separated)",
+			fieldName = "imageBriefHeroIngredients",
+			fieldValue = brief?.heroIngredients.orEmpty().joinToString(", "),
+		)
+		label {
+			+"Plating Notes"
+			textArea(rows = PLATING_NOTES_ROWS) {
+				name = "imageBriefPlatingNotes"
+				+(brief?.platingNotes.orEmpty())
+			}
+		}
+		renderTextField(
+			labelText = "Portion Scale",
+			fieldName = "imageBriefPortionScale",
+			fieldValue = brief?.portionScale.orEmpty(),
+		)
 	}
 }
 

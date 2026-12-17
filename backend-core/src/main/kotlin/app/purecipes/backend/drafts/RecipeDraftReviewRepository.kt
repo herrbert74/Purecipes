@@ -35,22 +35,23 @@ private object DraftEditBindIndex {
 	const val GENERATED_INGREDIENTS_JSON = 3
 	const val GENERATED_STEPS_JSON = 4
 	const val GENERATED_IMAGE_URL = 5
-	const val TOTAL_TIME = 6
-	const val PREP_TIME = 7
-	const val COOK_TIME = 8
-	const val YIELDS = 9
-	const val LANGUAGE = 10
-	const val CUISINE = 11
-	const val MEAL_TYPE = 12
-	const val DIFFICULTY = 13
-	const val COOKING_METHOD = 14
-	const val DIETARY_PREFERENCES = 15
-	const val TAGS = 16
-	const val APPLIANCES = 17
-	const val MEASUREMENT_SYSTEM = 18
-	const val EDITOR_NOTES = 19
-	const val STATUS = 20
-	const val DRAFT_ID = 21
+	const val AI_IMAGE_BRIEF_JSON = 6
+	const val TOTAL_TIME = 7
+	const val PREP_TIME = 8
+	const val COOK_TIME = 9
+	const val YIELDS = 10
+	const val LANGUAGE = 11
+	const val CUISINE = 12
+	const val MEAL_TYPE = 13
+	const val DIFFICULTY = 14
+	const val COOKING_METHOD = 15
+	const val DIETARY_PREFERENCES = 16
+	const val TAGS = 17
+	const val APPLIANCES = 18
+	const val MEASUREMENT_SYSTEM = 19
+	const val EDITOR_NOTES = 20
+	const val STATUS = 21
+	const val DRAFT_ID = 22
 }
 
 private const val SELECT_SUMMARY_COLUMNS = """
@@ -167,6 +168,9 @@ class RecipeDraftReviewRepository(
 		} else {
 			json.encodeToString(ListSerializer(String.serializer()), normalizedSteps)
 		}
+		val imageBriefJson = update.imageBrief
+			?.takeIf(RecipeImageBrief::isNotBlank)
+			?.let { brief -> json.encodeToString(RecipeImageBrief.serializer(), brief) }
 
 		return dataSource.connection.use { connection ->
 			connection.prepareStatement(
@@ -177,6 +181,7 @@ class RecipeDraftReviewRepository(
 					generated_ingredients_json = ?,
 					generated_instruction_steps_json = ?,
 					generated_image_url = ?,
+					ai_image_brief_json = ?,
 					total_time = ?,
 					prep_time = ?,
 					cook_time = ?,
@@ -203,6 +208,7 @@ class RecipeDraftReviewRepository(
 					update = update,
 					ingredientsJson = ingredientsJson,
 					stepsJson = stepsJson,
+					imageBriefJson = imageBriefJson,
 				)
 				statement.executeUpdate() > 0
 			}
@@ -286,6 +292,7 @@ class RecipeDraftReviewRepository(
 		update: RecipeDraftUpdate,
 		ingredientsJson: String?,
 		stepsJson: String?,
+		imageBriefJson: String?,
 	) {
 		statement.setString(
 			DraftEditBindIndex.GENERATED_TITLE,
@@ -301,6 +308,7 @@ class RecipeDraftReviewRepository(
 			DraftEditBindIndex.GENERATED_IMAGE_URL,
 			update.generatedImageUrl?.trim()?.takeIf(String::isNotBlank)?.take(MAX_IMAGE_URL_LENGTH),
 		)
+		statement.setString(DraftEditBindIndex.AI_IMAGE_BRIEF_JSON, imageBriefJson)
 		setIntOrNull(statement, DraftEditBindIndex.TOTAL_TIME, update.totalTime)
 		setIntOrNull(statement, DraftEditBindIndex.PREP_TIME, update.prepTime)
 		setIntOrNull(statement, DraftEditBindIndex.COOK_TIME, update.cookTime)

@@ -87,6 +87,9 @@ class DraftEditorRoutesTest {
 				append("generatedDescription", "Smooth roasted tomato soup.")
 				append("ingredientGroups", "## Soup\n800 g tomatoes\n[OPTIONAL] Fresh basil")
 				append("generatedSteps", "Roast tomatoes.\nBlend until smooth.")
+				append("imageBriefHeroIngredients", "roasted tomato soup, fresh basil leaves")
+				append("imageBriefPlatingNotes", "Served steaming in a deep ceramic bowl with olive oil swirl.")
+				append("imageBriefPortionScale", "Single generous bowl.")
 				append("cuisine", "ITALIAN")
 				append("dietaryPreferences", "VEGETARIAN")
 				append("dietaryPreferences", "GLUTEN_FREE")
@@ -112,6 +115,12 @@ class DraftEditorRoutesTest {
 			"Roast tomatoes.",
 			"Blend until smooth.",
 		)
+		saved.record.imageBrief?.heroIngredients shouldContainExactly listOf(
+			"roasted tomato soup",
+			"fresh basil leaves",
+		)
+		saved.record.imageBrief?.platingNotes shouldBe "Served steaming in a deep ceramic bowl with olive oil swirl."
+		saved.record.imageBrief?.portionScale shouldBe "Single generous bowl."
 		saved.record.dietaryPreferences shouldContainExactly listOf("VEGETARIAN", "GLUTEN_FREE")
 		saved.record.appliances shouldContainExactly listOf("OVEN", "BLENDER")
 		saved.editorNotes shouldBe "Looks great"
