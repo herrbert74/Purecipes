@@ -31,6 +31,7 @@ Use the same names in code and on GitHub PR labels:
 | `UiTestSettings` | Settings |
 | `UiTestSubscription` | Subscription / paywall panels |
 | `UiTestAll` | Full suite (no annotation filter; PR label or Gradle tag only) |
+| `SkipUITests` | Skip the instrumented Android UI test job on a PR (e.g. backend/pipeline/docs-only changes) |
 
 Tag each test class with its feature annotation. Mark a small smoke method (or class) with
 `@UiTestEssential` in addition when it belongs in the default PR suite.
@@ -61,6 +62,7 @@ Tag each test class with its feature annotation. Mark a small smoke method (or c
 Workflow: `.github/workflows/build-test-androidtest.yml`
 
 - Push to `main`: `UiTestEssential` (all tests already run as host tests in the `test` job)
+- Pull request with `SkipUITests` label: skips the `android-test` job entirely
 - Pull request with no `UiTest*` labels: `UiTestEssential`
 - Pull request with `UiTest*` labels: those labels (Essential is unioned in unless `UiTestAll`)
 - `workflow_dispatch` input `ui_test_tags`: defaults to `UiTestAll`
