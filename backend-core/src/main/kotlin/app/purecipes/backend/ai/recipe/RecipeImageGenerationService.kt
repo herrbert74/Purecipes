@@ -16,12 +16,30 @@ private const val BYTES_PER_KB = 1024.0
 class RecipeImageGenerationService(
 	private val draftRepository: RecipeDraftAiRepository,
 	private val openSourceRepository: OpenSourceRecipeImageRepository,
-	private val geminiClient: GeminiApiClient,
+	private val imageClient: RecipeImageClient,
 	private val webpConverter: WebpImageConverter = CliWebpImageConverter(),
 	private val imageStorage: GeneratedImageStorage = LocalDirectoryImageStorage(),
 	private val conversionOptions: WebpConversionOptions = WebpConversionOptions(),
 	private val logger: (String) -> Unit = ::println,
 ) {
+
+	constructor(
+		draftRepository: RecipeDraftAiRepository,
+		openSourceRepository: OpenSourceRecipeImageRepository,
+		geminiClient: GeminiApiClient,
+		webpConverter: WebpImageConverter = CliWebpImageConverter(),
+		imageStorage: GeneratedImageStorage = LocalDirectoryImageStorage(),
+		conversionOptions: WebpConversionOptions = WebpConversionOptions(),
+		logger: (String) -> Unit = ::println,
+	) : this(
+		draftRepository = draftRepository,
+		openSourceRepository = openSourceRepository,
+		imageClient = RecipeImageClient { request -> geminiClient.generateImage(request) },
+		webpConverter = webpConverter,
+		imageStorage = imageStorage,
+		conversionOptions = conversionOptions,
+		logger = logger,
+	)
 
 	private val json = Json {
 		prettyPrint = true
@@ -329,7 +347,7 @@ class RecipeImageGenerationService(
 		request: GeminiImageRequest,
 		onStored: (StoredGeneratedImage, String) -> Unit,
 	): ImageGenerationItemResult {
-		val apiResult = geminiClient.generateImage(request)
+		val apiResult = imageClient.generateImage(request)
 		val imageResponse = apiResult.get()
 		val webpResult = imageResponse?.let { response ->
 			webpConverter.convertToWebp(response.bytes, response.mimeType, conversionOptions)
@@ -346,7 +364,7 @@ class RecipeImageGenerationService(
 				title = title,
 				target = target,
 				category = category,
-				message = apiResult.getError()?.message ?: "Gemini image generation failed",
+				message = apiResult.getError()?.message ?: "Image generation failed",
 			)
 
 			webpBytes == null -> failedImageResult(
@@ -402,7 +420,7 @@ class RecipeImageGenerationService(
 				status = "DRY_RUN",
 			)
 		} else {
-			val apiResult = geminiClient.generateImage(request)
+			val apiResult = imageClient.generateImage(request)
 			val imageResponse = apiResult.get()
 			val webpResult = imageResponse?.let { response ->
 				webpConverter.convertToWebp(response.bytes, response.mimeType, conversionOptions)

@@ -1,9 +1,8 @@
 package app.purecipes.recipepipeline.ai
 
-import app.purecipes.backend.ai.gemini.GeminiConfig
-import app.purecipes.backend.ai.gemini.HttpGeminiApiClient
 import app.purecipes.backend.ai.recipe.OpenSourceRecipeImageRepository
 import app.purecipes.backend.ai.recipe.RecipeDraftAiRepository
+import app.purecipes.backend.ai.recipe.RecipeImageClientFactory
 import app.purecipes.backend.ai.recipe.RecipeImageGenerationService
 import app.purecipes.backend.db.Db
 import java.nio.file.Path
@@ -11,6 +10,7 @@ import java.nio.file.Path
 private const val DEFAULT_CALIBRATION_COUNT = 12
 private const val ARG_DRY_RUN = "--dry-run"
 private const val ARG_COUNT_PREFIX = "--count="
+private const val ARG_PROVIDER_PREFIX = "--provider="
 private const val ARG_OUTPUT_DIR_PREFIX = "--output-dir="
 private const val ARG_MODEL_PREFIX = "--model="
 private const val ARG_IMAGE_SIZE_PREFIX = "--image-size="
@@ -20,6 +20,7 @@ private const val ARG_THINKING_LEVEL_PREFIX = "--thinking-level="
 internal data class CalibrateImagesCliConfig(
 	val outputDir: Path,
 	val count: Int,
+	val providerOverride: String?,
 	val modelOverride: String?,
 	val imageSizeOverride: String?,
 	val aspectRatioOverride: String?,
@@ -29,7 +30,9 @@ internal data class CalibrateImagesCliConfig(
 
 fun main(args: Array<String>) {
 	val cli = parseCalibrateImagesCliConfig(args)
-	val geminiConfig = GeminiConfig.fromEnvironment(
+	val provider = RecipeImageClientFactory.resolveProvider(providerOverride = cli.providerOverride)
+	val imageClient = RecipeImageClientFactory.createFromEnvironment(
+		provider = provider,
 		imageModelOverride = cli.modelOverride,
 		imageSizeOverride = cli.imageSizeOverride,
 		imageAspectRatioOverride = cli.aspectRatioOverride,
@@ -39,8 +42,9 @@ fun main(args: Array<String>) {
 	val service = RecipeImageGenerationService(
 		draftRepository = RecipeDraftAiRepository(db.dataSource),
 		openSourceRepository = OpenSourceRecipeImageRepository(db.dataSource),
-		geminiClient = HttpGeminiApiClient(geminiConfig),
+		imageClient = imageClient,
 	)
+	println("Using image provider: ${provider.name}")
 
 	val summary = service.generateCalibrationBatch(
 		outputDir = cli.outputDir,
@@ -71,6 +75,7 @@ internal fun parseCalibrateImagesCliConfig(args: Array<String>): CalibrateImages
 	return CalibrateImagesCliConfig(
 		outputDir = outputDir,
 		count = count,
+		providerOverride = parseOptionalStringArg(args, ARG_PROVIDER_PREFIX),
 		modelOverride = parseOptionalStringArg(args, ARG_MODEL_PREFIX),
 		imageSizeOverride = parseOptionalStringArg(args, ARG_IMAGE_SIZE_PREFIX),
 		aspectRatioOverride = parseOptionalStringArg(args, ARG_ASPECT_RATIO_PREFIX),

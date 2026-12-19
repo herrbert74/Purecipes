@@ -23,7 +23,7 @@ line-overrides.tsv  ──►  parsed-lines.tsv (NLP cache)  ──►  legacy K
    ```
 2. Local PostgreSQL (`purecipes`) running.
 3. Local Universal Sentence Encoder v4 model unpacked at `.use_v4/` (for Step 4 suggestions and Step 5 enrichment; see [`../backend/INGREDIENTS.md`](../backend/INGREDIENTS.md#2-local-universal-sentence-encoder-v4-model-use_v4)).
-4. `GEMINI_API_KEY` environment variable plus `cwebp` or Python Pillow (`PIL`) for Step 2 AI generation and WebP compression.
+4. An AI API key for Step 2 generation (`GEMINI_API_KEY` for text/default images, `OPENROUTER_API_KEY` for OpenRouter images, or `GAMMA_API_KEY` for Gamma images; optionally set `IMAGE_PROVIDER=gemini|openrouter|gamma`) plus `cwebp` or Python Pillow (`PIL`) for WebP compression.
 
 ---
 
@@ -65,39 +65,62 @@ Instead of scraping new URLs, populate `recipe_drafts` from existing `LEGACY_SCR
 # -PseedDrafts.minRecipeId=1 -PseedDrafts.maxRecipeId=500
 ```
 
+**Live recipe content states (`recipes.content_status`):**
+- `LEGACY_SCRAPED` — Older scraped recipe imported directly into `recipes`; excluded from public release sync until converted through staging and published.
+- `OPEN_SOURCE` — Open-licensed or public-domain recipe safe for public release (can be backfilled with generated dish images via `-PgenImages.target=open-source`).
+- `APPROVED` — Editor-reviewed and published from `recipe_drafts` with original Purecipes text and self-hosted imagery; included in public release sync.
+- `USER_CREATED` — Recipe created directly by an app user (`created_by_user_id IS NOT NULL`); included in public release status checks.
+
 ### Step 2: AI Step Standardization & Self-Hosted Dish Images (Optional for Open-Source Sources with Photos)
-Generates original Purecipes-style titles, descriptions, standardized steps (with automated validation checks), and self-hosted compressed WebP dish photos (~50–80 KB) for staged `recipe_drafts` (or `OPEN_SOURCE` recipes missing photos). Requires `GEMINI_API_KEY` in the environment (plus `cwebp` or Python Pillow). Defaults to `gemini-4-neon` for text and `gemini-nano-banana-3` (`1K`, `4:3`, `MINIMAL` thinking) for dish photography. All runs are resumable and skip already-generated items unless `force=true`.
+Generates original Purecipes-style titles, descriptions, standardized ingredients and steps (with automated validation checks), visual plating briefs (`ai_image_brief_json`), and self-hosted compressed WebP dish photos (~50–80 KB) for staged `recipe_drafts` (or `OPEN_SOURCE` recipes missing photos). Text defaults to `gemini-4-neon` (via `GEMINI_API_KEY`). Images default to `gemini-nano-banana-3` (`1K`, `4:3`, `MINIMAL` thinking), with optional `openrouter` (`OPENROUTER_API_KEY`, default `google/gemini-2.5-flash-image`) and `gamma` (`GAMMA_API_KEY`, default `slide` preset) providers selected via `--provider` / Gradle property or `IMAGE_PROVIDER`. All runs are resumable and skip already-generated items unless `regenerate=true`.
 
 ```bash
 # 1. Calibrate food-photography style on 10-15 diverse dishes (writes WebP + index.html contact sheet)
 ./gradlew :recipe-pipeline:calibrateImages -Pcalibrate.count=12 -Pcalibrate.outputDir=build/image-calibration
-# Optional: -Pcalibrate.dryRun=true -Pcalibrate.model=gemini-nano-banana-3
+# Optional:
+# -Pcalibrate.provider=gemini|openrouter|gamma   # Default: IMAGE_PROVIDER env var or gemini
+# -Pcalibrate.dryRun=true
+# -Pcalibrate.model=gemini-nano-banana-3
+# Example with OpenRouter / Gamma:
+# ./gradlew :recipe-pipeline:calibrateImages -Pcalibrate.provider=openrouter -Pcalibrate.count=12
+# ./gradlew :recipe-pipeline:calibrateImages -Pcalibrate.provider=gamma -Pcalibrate.count=12
 
-# 2. Generate standardized Purecipes titles, descriptions, steps, and automated validation warnings
+# 2. Generate standardized Purecipes titles, descriptions, ingredients, steps, image briefs, and warnings
 ./gradlew :recipe-pipeline:generateSteps -PgenSteps.limit=25
 # Optional flags:
 # -PgenSteps.draftId=42          # On-demand single-draft trigger
 # -PgenSteps.batchApi=true       # Use Gemini Batch API (50% lower bulk cost)
-# -PgenSteps.force=true          # Regenerate already-generated drafts
+# -PgenSteps.regenerate=true     # Regenerate already-generated drafts
 # -PgenSteps.dryRun=true
 # -PgenSteps.model=gemini-4-neon
 
 # 3. Generate compressed WebP dish photos (~50-80 KB) saved to PURECIPES_UPLOAD_DIR (uploads/recipes)
 ./gradlew :recipe-pipeline:generateImages -PgenImages.limit=25
 # Optional flags:
-# -PgenImages.target=drafts|open-source   # Default: drafts; open-source backfills OPEN_SOURCE recipes without photos
-# -PgenImages.draftId=42                  # On-demand single-draft trigger
-# -PgenImages.recipeId=101                # On-demand single OPEN_SOURCE recipe trigger
+# -PgenImages.target=drafts|open-source          # Default: drafts; open-source backfills OPEN_SOURCE recipes without photos
+# -PgenImages.provider=gemini|openrouter|gamma   # Default: IMAGE_PROVIDER env var or gemini
+# -PgenImages.draftId=42                         # On-demand single-draft trigger
+# -PgenImages.recipeId=101                       # On-demand single OPEN_SOURCE recipe trigger
 # -PgenImages.outputDir=/var/www/uploads/recipes
 # -PgenImages.publicBaseUrl=https://api.purecipes.app
-# -PgenImages.force=true
+# -PgenImages.regenerate=true
 # -PgenImages.dryRun=true
 # -PgenImages.model=gemini-nano-banana-3
+# Example with OpenRouter:
+# ./gradlew :recipe-pipeline:generateImages -PgenImages.provider=openrouter -PgenImages.limit=100
 
 # 4. Review, edit, regenerate on demand, and Approve & Publish locally (recipe_drafts -> local recipes)
 ./gradlew :tools:admin-portal:run
-# Opens at http://127.0.0.1:8090/drafts (override with PURECIPES_PORTAL_HOST / PURECIPES_PORTAL_PORT)
+# Opens at http://127.0.0.1:8090/drafts (override with PURECIPES_PORTAL_HOST / PURECIPES_PORTAL_PORT / IMAGE_PROVIDER)
 ```
+
+**Staging draft states (`recipe_drafts.status`):**
+- `RAW` — Newly scraped or seeded from a legacy recipe; no AI-standardized steps have been generated yet.
+- `AI_GENERATED` — AI step standardization has run (generating title, description, standardized ingredients, steps, and visual plating brief), awaiting human review.
+- `IN_REVIEW` — Saved with editor changes in `admin-portal` while review is still in progress.
+- `APPROVED` — Marked approved in `admin-portal` (held in staging until published in batch or individually).
+- `PUBLISHED` — Published into the local `recipes` table (linked via `published_recipe_id`) and skipped by future AI generation batches.
+- `REJECTED` — Rejected during editorial review; skipped by AI generation batches and excluded from publishing.
 
 ### Step 3: Parse Ingredients (`ingredient-parser-nlp`)
 Parse any uncached raw scraped ingredient lines via `recipe-pipeline/python/parse_ingredients.py` and write deterministic rows into `backend/data/ingredients/parsed-lines.tsv`:

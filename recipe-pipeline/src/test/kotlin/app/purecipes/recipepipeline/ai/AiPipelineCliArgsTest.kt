@@ -34,6 +34,7 @@ class AiPipelineCliArgsTest {
 		val cli = parseImageGenerationCliConfig(
 			arrayOf(
 				"--target=open-source",
+				"--provider=openrouter",
 				"--limit=10",
 				"--recipe-id=99",
 				"--model=gemini-nano-banana-3",
@@ -47,6 +48,7 @@ class AiPipelineCliArgsTest {
 		)
 
 		cli.options.target shouldBe ImageGenerationTarget.OPEN_SOURCE_RECIPES
+		cli.providerOverride shouldBe "openrouter"
 		cli.options.limit shouldBe 10
 		cli.options.recipeId shouldBe 99
 		cli.options.model shouldBe "gemini-nano-banana-3"
@@ -70,12 +72,14 @@ class AiPipelineCliArgsTest {
 		val cli = parseCalibrateImagesCliConfig(
 			arrayOf(
 				"--count=15",
+				"--provider=gamma",
 				"--output-dir=/tmp/calibration",
 				"--dry-run",
 			),
 		)
 
 		cli.count shouldBe 15
+		cli.providerOverride shouldBe "gamma"
 		cli.outputDir shouldBe Path.of("/tmp/calibration")
 		cli.dryRun shouldBe true
 	}

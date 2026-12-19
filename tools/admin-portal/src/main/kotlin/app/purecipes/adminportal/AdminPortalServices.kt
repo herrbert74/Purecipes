@@ -8,6 +8,7 @@ import app.purecipes.backend.ai.recipe.ImageGenerationTarget
 import app.purecipes.backend.ai.recipe.LocalDirectoryImageStorage
 import app.purecipes.backend.ai.recipe.OpenSourceRecipeImageRepository
 import app.purecipes.backend.ai.recipe.RecipeDraftAiRepository
+import app.purecipes.backend.ai.recipe.RecipeImageClientFactory
 import app.purecipes.backend.ai.recipe.RecipeImageGenerationService
 import app.purecipes.backend.ai.recipe.RecipeStepGenerationService
 import app.purecipes.backend.ai.recipe.StepGenerationDraftResult
@@ -37,18 +38,22 @@ data class AdminPortalServices(
 			val aiRepository = RecipeDraftAiRepository(dataSource)
 			val openSourceRepository = OpenSourceRecipeImageRepository(dataSource)
 			val geminiConfig = GeminiConfig.fromEnvironment()
-			val hasApiKey = geminiConfig.apiKey.isNotBlank()
-			val geminiClient = if (hasApiKey) HttpGeminiApiClient(geminiConfig) else null
+			val hasGeminiKey = geminiConfig.apiKey.isNotBlank()
+			val geminiClient = if (hasGeminiKey) HttpGeminiApiClient(geminiConfig) else null
 			val stepService = geminiClient?.let { client ->
 				RecipeStepGenerationService(repository = aiRepository, geminiClient = client)
 			}
-			val imageService = geminiClient?.let { client ->
+			val imageProvider = RecipeImageClientFactory.resolveProvider()
+			val hasImageKey = RecipeImageClientFactory.hasConfiguredApiKey(imageProvider)
+			val imageService = if (hasImageKey) {
 				RecipeImageGenerationService(
 					draftRepository = aiRepository,
 					openSourceRepository = openSourceRepository,
-					geminiClient = client,
+					imageClient = RecipeImageClientFactory.createFromEnvironment(provider = imageProvider),
 					imageStorage = LocalDirectoryImageStorage(uploadDirectory = uploadDirectory),
 				)
+			} else {
+				null
 			}
 			return AdminPortalServices(
 				draftRepository = draftRepository,
@@ -68,7 +73,7 @@ data class AdminPortalServices(
 							title = "",
 							target = ImageGenerationTarget.STAGING_DRAFTS,
 							outcome = DraftGenerationOutcome.FAILED,
-							errorMessage = "GEMINI_API_KEY is not configured in the environment.",
+							errorMessage = "API key for image provider ${imageProvider.name} is not configured.",
 						)
 				},
 			)
