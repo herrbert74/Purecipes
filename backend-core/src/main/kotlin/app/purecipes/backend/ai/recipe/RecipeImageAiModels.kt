@@ -37,7 +37,7 @@ enum class ImageGenerationTarget {
 data class ImageGenerationOptions(
 	val target: ImageGenerationTarget = ImageGenerationTarget.STAGING_DRAFTS,
 	val limit: Int? = null,
-	val force: Boolean = false,
+	val regenerate: Boolean = false,
 	val dryRun: Boolean = false,
 	val model: String? = null,
 	val draftId: Int? = null,

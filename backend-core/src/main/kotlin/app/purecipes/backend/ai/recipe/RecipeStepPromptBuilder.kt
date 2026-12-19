@@ -21,6 +21,25 @@ object RecipeStepPromptBuilder {
 		RegexOption.IGNORE_CASE,
 	)
 
+	private val assemblyCueRules: List<Pair<Regex, String>> = listOf(
+		Regex("""\bwrap\b[^.]{0,30}\bbacon\b""", RegexOption.IGNORE_CASE) to "wrapped in bacon",
+		Regex("""\bbacon[- ]wrapped\b""", RegexOption.IGNORE_CASE) to "wrapped in bacon",
+		Regex("""\bhollow\s+out\b|\bstuff\b""", RegexOption.IGNORE_CASE) to "hollowed and stuffed",
+		Regex("""\bghost\b|\bpear\s+shape\b""", RegexOption.IGNORE_CASE) to "shaped like ghosts",
+		Regex("""\bdrape\b|\bcheese\s+"?sheets?"?\b|\bdroop\s+down\b""", RegexOption.IGNORE_CASE) to
+			"draped with melted cheese sheet",
+		Regex("""\beyes\s+and\s+mouths?\b""", RegexOption.IGNORE_CASE) to "cut-out eyes and mouth",
+		Regex("""\bblood\s+sauce\b|\bladle\b[^.]{0,25}\bplates?\b""", RegexOption.IGNORE_CASE) to "served over sauce",
+		Regex("""\blayer\b|\blayered\b""", RegexOption.IGNORE_CASE) to "layered",
+		Regex("""\broll\s+up\b|\brolled\b""", RegexOption.IGNORE_CASE) to "rolled",
+		Regex("""\bskewer(?:ed|s)?\b""", RegexOption.IGNORE_CASE) to "skewered",
+		Regex("""\bstack(?:ed)?\b""", RegexOption.IGNORE_CASE) to "stacked",
+		Regex("""\bbraid(?:ed)?\b""", RegexOption.IGNORE_CASE) to "braided",
+		Regex("""\bfold\b|\bfolded\b""", RegexOption.IGNORE_CASE) to "folded",
+		Regex("""\bdrizzle\b""", RegexOption.IGNORE_CASE) to "drizzled with glaze or sauce",
+		Regex("""\bfrost(?:ed|ing)?\b""", RegexOption.IGNORE_CASE) to "frosted",
+	)
+
 	private val publisherPrefixSuffixPattern = Regex(
 		"""(?i)\b(?:jamie\s+oliver(?:'s)?|paul\s+hollywood(?:'s)?|bbc\s+good\s+food(?:'s)?|bbc\s+food(?:'s)?|""" +
 			"""serious\s+eats(?:'s)?|bon\s+app[eé]tit(?:'s)?|allrecipes(?:'s)?|food\s+network(?:'s)?|""" +
@@ -43,8 +62,8 @@ object RecipeStepPromptBuilder {
 		5. Include clear food-safety doneness cues and safe internal temperatures when cooking raw poultry (74°C / 165°F), ground meat (71°C / 160°F), pork (63°C / 145°F), or seafood (63°C / 145°F, opaque and flakes easily).
 		6. Return a clean dish title (stripped of any chef or publication branding) and a crisp 1–2 sentence description focusing on flavor, texture, and serving appeal.
 		7. Populate `imageBrief` for dish photography:
-		   - `heroIngredients`: 4 to 10 visually prominent finished-dish elements (main proteins, wraps such as crispy bacon, key vegetables/cheeses, glossy sauces, and visible garnishes—never drop signature visual ingredients that appear late in the ingredient list; omit invisible pantry basics like salt or baking powder).
-		   - `platingNotes`: 1–2 concrete sentences describing only the finished plated dish, serving vessel, visible cooked textures, and garnish placement (never describe scattered raw ingredients or prep props on the table—only mention separate accompaniments actually served alongside the dish).
+		   - `heroIngredients`: 4 to 10 visually prominent finished-dish elements describing HOW they appear on the finished dish (for example, "bacon-wrapped green jalapeño halves", "bubbling melted mozzarella and ramen filling", "mini meatloaves draped in melted white provolone sheets with cut-out eyes and mouths"—never drop signature visual ingredients or assembly techniques such as wrapping, stuffing, draping, or shaping).
+		   - `platingNotes`: 1–2 concrete sentences describing only the finished plated dish, serving vessel, visible cooked textures, exact structural form/assembly (e.g. wrapped, stuffed, layered, draped, shaped), and garnish placement (never describe scattered raw ingredients or prep props on the table—only mention separate accompaniments actually served alongside the dish).
 		   - `portionScale`: 1 short phrase giving realistic human-scale proportions and count (for example, "6 to 8 bite-sized bacon-wrapped jalapeño halves on a ceramic platter" or "a single steaming stoneware bowl").
 		8. Match the recipe's language and measurement system when provided.
 	""".trimIndent()
@@ -184,6 +203,10 @@ object RecipeStepPromptBuilder {
 			.distinct()
 			.take(MAX_EXTRACTED_FACTS)
 			.toList()
+		val extractedAssemblyCues = assemblyCueRules
+			.filter { (pattern, _) -> pattern.containsMatchIn(rawMethodText) }
+			.map { (_, cue) -> cue }
+			.distinct()
 
 		return buildString {
 			appendLine(
@@ -192,7 +215,7 @@ object RecipeStepPromptBuilder {
 			)
 			appendLine()
 			appendLine("Dish name: $cleanedTitle")
-			appendMetadataLines(draft, extractedTemperatures, extractedDurations)
+			appendMetadataLines(draft, extractedTemperatures, extractedDurations, extractedAssemblyCues)
 			appendLine()
 			appendIngredientLines(draft)
 		}.trim()
@@ -202,6 +225,7 @@ object RecipeStepPromptBuilder {
 		draft: RecipeDraftRecord,
 		extractedTemperatures: List<String>,
 		extractedDurations: List<String>,
+		extractedAssemblyCues: List<String>,
 	) {
 		val singleFields = listOf(
 			"Yields" to draft.yields,
@@ -227,6 +251,7 @@ object RecipeStepPromptBuilder {
 			"Dietary tags" to draft.dietaryPreferences,
 			"Observed cooking temperatures" to extractedTemperatures,
 			"Observed step durations" to extractedDurations,
+			"Observed assembly/shaping cues" to extractedAssemblyCues,
 		)
 		listFields.forEach { (label, values) ->
 			if (values.isNotEmpty()) {

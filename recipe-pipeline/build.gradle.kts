@@ -407,8 +407,8 @@ tasks.register<JavaExec>("generateSteps") {
 		if (model.isNotBlank()) {
 			add("--model=$model")
 		}
-		if (project.findProperty("genSteps.force")?.toString() == "true") {
-			add("--force")
+		if (project.findProperty("genSteps.regenerate")?.toString() == "true") {
+			add("--regenerate")
 		}
 		if (project.findProperty("genSteps.dryRun")?.toString() == "true") {
 			add("--dry-run")
@@ -468,8 +468,8 @@ tasks.register<JavaExec>("generateImages") {
 		if (publicBaseUrl.isNotBlank()) {
 			add("--public-base-url=$publicBaseUrl")
 		}
-		if (project.findProperty("genImages.force")?.toString() == "true") {
-			add("--force")
+		if (project.findProperty("genImages.regenerate")?.toString() == "true") {
+			add("--regenerate")
 		}
 		if (project.findProperty("genImages.dryRun")?.toString() == "true") {
 			add("--dry-run")

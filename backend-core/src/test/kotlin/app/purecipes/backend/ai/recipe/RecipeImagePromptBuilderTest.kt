@@ -14,6 +14,8 @@ class RecipeImagePromptBuilderTest {
 		RecipeImagePromptBuilder.classifyCategory("Country Sourdough Boule") shouldBe DishPhotoCategory.BREAD_SOURDOUGH
 		RecipeImagePromptBuilder.classifyCategory("Chickpea Tikka Masala") shouldBe DishPhotoCategory.CURRY
 		RecipeImagePromptBuilder.classifyCategory("Lemon Garlic Spaghetti") shouldBe DishPhotoCategory.PASTA
+		RecipeImagePromptBuilder.classifyCategory("World's Best Lasagna") shouldBe DishPhotoCategory.GENERAL
+		RecipeImagePromptBuilder.classifyCategory("Crustless Zucchini and Feta Pie") shouldBe DishPhotoCategory.GENERAL
 		RecipeImagePromptBuilder.classifyCategory("Mediterranean Quinoa Salad") shouldBe DishPhotoCategory.SALAD
 		RecipeImagePromptBuilder.classifyCategory("Dark Chocolate Tart") shouldBe DishPhotoCategory.DESSERT
 		RecipeImagePromptBuilder.classifyCategory("Caramel Apple Loaf Cake") shouldBe DishPhotoCategory.DESSERT
@@ -100,7 +102,7 @@ class RecipeImagePromptBuilderTest {
 		prompt shouldContain "bubbling melted mozzarella and ramen filling"
 		prompt shouldContain "Arranged in a single neat row on a matte stoneware platter"
 		prompt shouldContain "Realistic scale and portion: 6 bite-sized stuffed jalapeño halves"
-		prompt shouldContain "bite-sized pieces"
+		prompt shouldContain "bite-sized portions"
 		prompt shouldContain "do not place raw, whole, or uncooked ingredients"
 	}
 
@@ -132,5 +134,47 @@ class RecipeImagePromptBuilderTest {
 		)
 		surfaces.size shouldBe 3
 		(breakfastStyle.lighting != italianDinnerStyle.lighting) shouldBe true
+	}
+
+	@Test
+	fun `buildPrompt cleans noisy ingredients avoids pasta twirling on lasagna and deduplicates cuisine`() {
+		val lasagnaPrompt = RecipeImagePromptBuilder.buildPrompt(
+			dishTitle = "World's Best Lasagna",
+			ingredientLines = listOf(
+				"1 pound sweet Italian sausage",
+				"1 teaspoon salt, divided, or to taste",
+				"1 tablespoon olive oil, divided",
+				"12 lasagna noodles",
+				"16 ounces ricotta cheese",
+			),
+			cuisine = "Italian Inspired,Italian",
+		)
+
+		lasagnaPrompt shouldContain "(Italian style)"
+		lasagnaPrompt shouldNotContain "Italian Inspired,Italian"
+		lasagnaPrompt shouldNotContain "Twirled"
+		lasagnaPrompt shouldNotContain "strand"
+		lasagnaPrompt shouldContain "A neat slice served on a plate"
+		lasagnaPrompt shouldNotContain "divided"
+		lasagnaPrompt shouldNotContain "to taste"
+
+		val walnutPrompt = RecipeImagePromptBuilder.buildPrompt(
+			dishTitle = "Toasted Walnuts",
+			ingredientLines = listOf("1/4 cup California walnuts"),
+			category = DishPhotoCategory.FINGER_FOOD,
+		)
+		walnutPrompt shouldNotContain "fillings"
+
+		val jalapenoPrompt = RecipeImagePromptBuilder.buildPrompt(
+			dishTitle = "Spicy Ramen-Stuffed Jalapenos",
+			ingredientLines = listOf(
+				"1 (8 ounce) package cream cheese, softened",
+				"14 jalapeno peppers",
+				"1 (16 ounce) package bacon, or as needed",
+			),
+			category = DishPhotoCategory.FINGER_FOOD,
+		)
+		jalapenoPrompt shouldNotContain "or as needed"
+		jalapenoPrompt shouldNotContain "softened"
 	}
 }

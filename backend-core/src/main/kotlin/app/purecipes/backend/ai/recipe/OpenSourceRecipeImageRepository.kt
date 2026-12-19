@@ -39,9 +39,9 @@ class OpenSourceRecipeImageRepository(
 
 	fun findRecipesForImageGeneration(
 		limit: Int? = null,
-		force: Boolean = false,
+		regenerate: Boolean = false,
 	): List<OpenSourceRecipeImageRecord> {
-		val whereClause = if (force) {
+		val whereClause = if (regenerate) {
 			"WHERE content_status = 'OPEN_SOURCE'"
 		} else {
 			"WHERE content_status = 'OPEN_SOURCE' AND (image_url IS NULL OR image_url = '')"

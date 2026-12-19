@@ -15,7 +15,7 @@ class AiPipelineCliArgsTest {
 				"--limit=25",
 				"--draft-id=42",
 				"--model=gemini-4-hydrogen",
-				"--force",
+				"--regenerate",
 				"--dry-run",
 				"--batch-api",
 			),
@@ -24,7 +24,7 @@ class AiPipelineCliArgsTest {
 		options.limit shouldBe 25
 		options.draftId shouldBe 42
 		options.model shouldBe "gemini-4-hydrogen"
-		options.force shouldBe true
+		options.regenerate shouldBe true
 		options.dryRun shouldBe true
 		options.useBatchApi shouldBe true
 	}
@@ -42,7 +42,7 @@ class AiPipelineCliArgsTest {
 				"--thinking-level=MINIMAL",
 				"--output-dir=/tmp/purecipes-images",
 				"--public-base-url=https://api.purecipes.app",
-				"--force",
+				"--regenerate",
 			),
 		)
 
@@ -50,7 +50,7 @@ class AiPipelineCliArgsTest {
 		cli.options.limit shouldBe 10
 		cli.options.recipeId shouldBe 99
 		cli.options.model shouldBe "gemini-nano-banana-3"
-		cli.options.force shouldBe true
+		cli.options.regenerate shouldBe true
 		cli.imageSizeOverride shouldBe "1K"
 		cli.aspectRatioOverride shouldBe "4:3"
 		cli.thinkingLevelOverride shouldBe "MINIMAL"

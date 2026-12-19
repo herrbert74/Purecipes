@@ -19,16 +19,47 @@ object RecipeImagePromptBuilder {
 		"vegetable oil", "canola oil", "sunflower oil", "neutral oil",
 		"baking powder", "baking soda", "bicarbonate of soda", "yeast", "instant yeast", "active dry yeast",
 		"vanilla extract", "sugar", "caster sugar", "granulated sugar", "white sugar", "brown sugar",
-		"cornstarch", "cornflour", "flour", "all-purpose flour", "all purpose flour",
+		"cornstarch", "cornflour", "flour", "all-purpose flour", "all purpose flour", "self-rising flour",
 		"garlic powder", "onion powder", "ginger paste", "garlic paste",
-		"white vinegar", "distilled white vinegar", "apple cider vinegar",
+		"white vinegar", "distilled white vinegar", "apple cider vinegar", "vinegar",
+		"cream of tartar", "corn syrup", "worcestershire sauce",
+		"ground cumin", "ground nutmeg", "ground cloves", "ground mace", "whole cloves", "bay leaf",
+		"beef bouillon granules", "chicken bouillon granules", "bouillon", "cayenne pepper",
+		"butter", "unsalted butter", "salted butter", "egg", "eggs", "egg yolk", "egg yolks",
+		"milk", "buttermilk", "heavy cream", "confectioners' sugar", "powdered sugar", "icing sugar",
+		"baking mix", "plain dry bread crumbs", "bread crumbs", "breadcrumbs",
+	)
+
+	private val trailingNoisePattern = Regex(
+		"""(?:,?\s*(?:(?:or\s+more\s+)?(?:to\s+taste|as\s+needed|for\s+serving|for\s+garnish)|""" +
+			"""or|divided|softened(?:\s+to\s+room\s+temperature)?|at\s+room\s+temperature|""" +
+			"""melted|beaten|lightly\s+beaten|zested\s+and\s+juiced|patted\s+dry|""" +
+			"""cut\s+into\s+[^,]+|peeled,?\s*cored,?\s*and\s*chopped|optional))$""",
+		RegexOption.IGNORE_CASE,
 	)
 
 	private val heroVisualKeywords = listOf(
 		"bacon", "chicken", "beef", "pork", "lamb", "sausage", "shrimp", "prawn", "scallop", "salmon",
-		"fish", "tofu", "egg", "jalapeno", "jalapeño", "cheese", "mozzarella", "cheddar", "parmesan",
-		"feta", "ricotta", "burrata", "basil", "parsley", "cilantro", "chives", "mint", "walnut",
-		"almond", "pecan", "pistachio", "chocolate", "tomato", "mushroom", "avocado", "lemon", "lime",
+		"fish", "tofu", "jalapeno", "jalapeño", "cheese", "mozzarella", "cheddar", "parmesan",
+		"provolone", "feta", "ricotta", "burrata", "basil", "parsley", "cilantro", "chives", "mint",
+		"walnut", "almond", "pecan", "pistachio", "chocolate", "tomato", "mushroom", "avocado",
+		"lemon", "lime", "ramen", "zucchini", "apple",
+	)
+
+	private val savoryPieKeywords = listOf(
+		"zucchini", "spinach", "feta", "mushroom", "chicken", "beef", "pork", "lamb",
+		"shepherd", "cottage", "pot pie", "quiche", "frittata", "savory", "savoury",
+		"meat", "vegetable", "leek", "broccoli", "onion", "cheese", "ham", "bacon",
+	)
+
+	private val bakedLayeredKeywords = listOf(
+		"lasagna", "lasagne", "baked ziti", "casserole", "moussaka", "gratin", "mac and cheese",
+		"enchilada", "enchiladas", "baked pasta", "cannelloni", "manicotti",
+	)
+
+	private val stuffedKeywords = listOf(
+		"stuffed", "popper", "poppers", "dumpling", "dumplings", "spring roll", "spring rolls",
+		"shawarma", "wrap", "sandwich", "burger", "taco", "tacos", "burrito", "quesadilla",
 	)
 
 	private val fingerFoodKeywords = listOf(
@@ -52,7 +83,7 @@ object RecipeImagePromptBuilder {
 	)
 	private val pastaKeywords = listOf(
 		"pasta", "spaghetti", "penne", "rigatoni", "linguine", "fettuccine", "tagliatelle",
-		"lasagna", "lasagne", "gnocchi", "ravioli", "orzo", "macaroni",
+		"gnocchi", "ravioli", "orzo", "macaroni",
 	)
 	private val saladKeywords = listOf("salad", "slaw", "tabbouleh", "fattoush", "caprese", "bowl", "ceviche")
 	private val dessertKeywords = listOf(
@@ -76,12 +107,14 @@ object RecipeImagePromptBuilder {
 	): DishPhotoCategory {
 		val normalizedTitle = title.lowercase()
 		val combined = listOfNotNull(title, mealType, cuisine).joinToString(" ").lowercase()
+		val isSavoryPie = normalizedTitle.contains("pie") && containsAny(normalizedTitle, savoryPieKeywords)
 		return when {
 			containsAny(normalizedTitle, fingerFoodKeywords) ||
 				mealType.equals("SNACK", ignoreCase = true) ||
 				mealType.equals("APPETIZER", ignoreCase = true) -> DishPhotoCategory.FINGER_FOOD
 
 			containsAny(normalizedTitle, handheldKeywords) -> DishPhotoCategory.HANDHELD
+			containsAny(normalizedTitle, bakedLayeredKeywords) || isSavoryPie -> DishPhotoCategory.GENERAL
 			containsAny(combined, dessertKeywords) -> DishPhotoCategory.DESSERT
 			containsAny(combined, soupKeywords) -> DishPhotoCategory.SOUP
 			containsAny(combined, breadKeywords) -> DishPhotoCategory.BREAD_SOURDOUGH
@@ -154,8 +187,9 @@ object RecipeImagePromptBuilder {
 			mealType = mealType,
 			cuisine = cuisine,
 		)
-		val framingNote = categoryFramingDirection(category, style)
-		val cuisineClause = cuisine?.trim()?.takeIf(String::isNotBlank)?.let { " ($it style)" }.orEmpty()
+		val framingNote = categoryFramingDirection(category, style, cleanedTitle)
+		val cleanedCuisine = cleanCuisineLabel(cuisine)
+		val cuisineClause = cleanedCuisine?.let { " ($it style)" }.orEmpty()
 		val ingredientsClause = if (visualIngredients.isNotEmpty()) {
 			"The finished plated dish visibly features ${visualIngredients.joinToString(", ")}."
 		} else {
@@ -192,8 +226,9 @@ object RecipeImagePromptBuilder {
 		val parsedItems = ingredientLines
 			.mapNotNull { line ->
 				val parsed = IngredientLineParser.parse(line).parsedName.trim()
-				val normalized = parsed.lowercase()
-				parsed.takeIf { it.isNotBlank() && normalized !in nonVisualIngredients }
+				val cleaned = cleanVisualIngredient(parsed)
+				val normalized = cleaned.lowercase()
+				cleaned.takeIf { it.isNotBlank() && normalized !in nonVisualIngredients }
 			}
 			.distinctBy(String::lowercase)
 
@@ -220,45 +255,80 @@ object RecipeImagePromptBuilder {
 		else -> STANDARD_INGREDIENT_PRIORITY
 	}
 
+	private fun cleanVisualIngredient(raw: String): String {
+		var result = raw.trim()
+		var previous: String
+		do {
+			previous = result
+			result = result.replace(trailingNoisePattern, "").trim(' ', ',', ';', '-')
+		} while (result != previous)
+		return result
+	}
+
+	private fun cleanCuisineLabel(rawCuisine: String?): String? {
+		val parts = rawCuisine.orEmpty()
+			.split(",")
+			.map { it.trim().replace(Regex("""\s+inspired$""", RegexOption.IGNORE_CASE), "").trim() }
+			.filter(String::isNotBlank)
+			.distinctBy(String::lowercase)
+		return parts.firstOrNull()
+	}
+
 	private fun categoryFramingDirection(
 		category: DishPhotoCategory,
 		style: DishVisualStyle,
-	): String = when (category) {
-		DishPhotoCategory.FINGER_FOOD ->
-			"Several realistic bite-sized pieces arranged neatly on a ${style.dishware} serving platter, " +
-				"true-to-life handheld proportions, ${style.angle} showing crisp textures and fillings."
+		dishTitle: String,
+	): String {
+		val normalizedTitle = dishTitle.lowercase()
+		val isBakedSlice = containsAny(normalizedTitle, bakedLayeredKeywords) || normalizedTitle.contains("pie")
+		val isStuffed = containsAny(normalizedTitle, stuffedKeywords)
+		return when (category) {
+			DishPhotoCategory.FINGER_FOOD -> {
+				val textureDetail = if (isStuffed) {
+					"showing crisp textures and fillings"
+				} else {
+					"showing realistic crisp textures"
+				}
+				"Several realistic bite-sized portions arranged neatly on a serving platter in ${style.dishware}, " +
+					"true-to-life proportions, ${style.angle} $textureDetail."
+			}
 
-		DishPhotoCategory.HANDHELD ->
-			"Served whole or neatly halved on a small ${style.dishware} plate or wooden board to show " +
-				"realistic handheld proportions and layered fillings, ${style.angle}."
+			DishPhotoCategory.HANDHELD ->
+				"Served whole or neatly halved on a small plate in ${style.dishware} to show " +
+					"realistic handheld proportions and layered fillings, ${style.angle}."
 
-		DishPhotoCategory.SOUP ->
-			"Served steaming in a deep ${style.dishware} bowl, realistic single-serving proportions, " +
-				"${style.angle} showing rich broth sheen and fresh garnish."
+			DishPhotoCategory.SOUP ->
+				"Served steaming in a deep bowl in ${style.dishware}, realistic single-serving proportions, " +
+					"${style.angle} showing rich broth sheen and fresh garnish."
 
-		DishPhotoCategory.BREAD_SOURDOUGH ->
-			"Artisan blistered crust sliced slightly to reveal an open airy crumb, " +
-				"resting on a ${style.dishware} at realistic loaf scale, ${style.angle}."
+			DishPhotoCategory.BREAD_SOURDOUGH ->
+				"Artisan blistered crust sliced slightly to reveal an open airy crumb, " +
+					"resting on a ${style.dishware} at realistic loaf scale, ${style.angle}."
 
-		DishPhotoCategory.CURRY ->
-			"Served in a ${style.dishware} bowl with vibrant spiced sauce, herbs, and subtle steam, " +
-				"realistic single-serving proportions, ${style.angle}."
+			DishPhotoCategory.CURRY ->
+				"Served in a bowl in ${style.dishware} with vibrant spiced sauce, herbs, and subtle steam, " +
+					"realistic single-serving proportions, ${style.angle}."
 
-		DishPhotoCategory.PASTA ->
-			"Twirled generously in a shallow ${style.dishware} pasta bowl with glossy sauce clinging " +
-				"to every strand, realistic restaurant-portion scale, ${style.angle}."
+			DishPhotoCategory.PASTA ->
+				"Twirled generously in a shallow pasta bowl in ${style.dishware} with glossy sauce clinging " +
+					"to every strand, realistic restaurant-portion scale, ${style.angle}."
 
-		DishPhotoCategory.SALAD ->
-			"Crisp vibrant textures tossed loosely in a wide shallow ${style.dishware} bowl, " +
-				"realistic portion scale, ${style.angle}."
+			DishPhotoCategory.SALAD ->
+				"Crisp vibrant textures tossed loosely in a wide shallow bowl in ${style.dishware}, " +
+					"realistic portion scale, ${style.angle}."
 
-		DishPhotoCategory.DESSERT ->
-			"Plated neatly on a small ${style.dishware} dessert plate with realistic bakery-portion scale " +
-				"and clean crumb or glossy finish, ${style.angle}."
+			DishPhotoCategory.DESSERT ->
+				"Plated neatly on a small dessert plate in ${style.dishware} with realistic bakery-portion scale " +
+					"and clean crumb or glossy finish, ${style.angle}."
 
-		DishPhotoCategory.GENERAL ->
-			"Plated generously on ${style.dishware} with realistic home-cooked portion scale " +
-				"and fresh natural garnish, ${style.angle}."
+			DishPhotoCategory.GENERAL -> if (isBakedSlice) {
+				"A neat slice served on a plate in ${style.dishware} showing distinct baked layers and golden top, " +
+					"realistic single-serving portion scale, ${style.angle}."
+			} else {
+				"Plated generously on ${style.dishware} with realistic home-cooked portion scale " +
+					"and fresh natural garnish, ${style.angle}."
+			}
+		}
 	}
 
 	private fun ensureTrailingPeriod(text: String): String =

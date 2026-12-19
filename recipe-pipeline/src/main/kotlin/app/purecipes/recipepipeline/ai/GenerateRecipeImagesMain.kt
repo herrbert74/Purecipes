@@ -13,7 +13,7 @@ import app.purecipes.backend.db.Db
 import java.nio.file.Path
 
 private const val ARG_DRY_RUN = "--dry-run"
-private const val ARG_FORCE = "--force"
+private const val ARG_REGENERATE = "--regenerate"
 private const val ARG_TARGET_PREFIX = "--target="
 private const val ARG_LIMIT_PREFIX = "--limit="
 private const val ARG_DRAFT_ID_PREFIX = "--draft-id="
@@ -81,7 +81,7 @@ internal fun parseImageGenerationCliConfig(args: Array<String>): ImageGeneration
 	val options = ImageGenerationOptions(
 		target = target,
 		limit = parseOptionalIntArg(args, ARG_LIMIT_PREFIX),
-		force = hasFlag(args, ARG_FORCE),
+		regenerate = hasFlag(args, ARG_REGENERATE),
 		dryRun = hasFlag(args, ARG_DRY_RUN),
 		model = parseOptionalStringArg(args, ARG_MODEL_PREFIX),
 		draftId = parseOptionalIntArg(args, ARG_DRAFT_ID_PREFIX),

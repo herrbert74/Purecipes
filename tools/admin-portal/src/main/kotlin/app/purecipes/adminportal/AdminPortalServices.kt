@@ -54,7 +54,7 @@ data class AdminPortalServices(
 				draftRepository = draftRepository,
 				publishService = publishService,
 				generateSteps = { draftId ->
-					stepService?.generateForDraft(draftId = draftId, force = true)
+					stepService?.generateForDraft(draftId = draftId, regenerate = true)
 						?: StepGenerationDraftResult(
 							draftId = draftId,
 							outcome = DraftGenerationOutcome.FAILED,
@@ -62,7 +62,7 @@ data class AdminPortalServices(
 						)
 				},
 				generateImage = { draftId ->
-					imageService?.generateForDraft(draftId = draftId, force = true)
+					imageService?.generateForDraft(draftId = draftId, regenerate = true)
 						?: ImageGenerationItemResult(
 							id = draftId,
 							title = "",

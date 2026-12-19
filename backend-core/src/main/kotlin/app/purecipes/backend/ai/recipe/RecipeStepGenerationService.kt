@@ -31,7 +31,7 @@ class RecipeStepGenerationService(
 
 	fun generateForDraft(
 		draftId: Int,
-		force: Boolean = true,
+		regenerate: Boolean = true,
 		model: String? = null,
 		dryRun: Boolean = false,
 	): StepGenerationDraftResult {
@@ -41,14 +41,15 @@ class RecipeStepGenerationService(
 				outcome = DraftGenerationOutcome.FAILED,
 				errorMessage = "Draft $draftId not found",
 			)
-		return processSingleDraft(draft, force = force, model = model, dryRun = dryRun)
+		return processSingleDraft(draft, regenerate = regenerate, model = model, dryRun = dryRun)
 	}
 
 	fun generateBatch(options: StepGenerationOptions = StepGenerationOptions()): StepGenerationSummary =
 		if (options.draftId != null) {
+			logger("Selected 1 draft (#${options.draftId}, regenerate=${options.regenerate})")
 			val result = generateForDraft(
 				draftId = options.draftId,
-				force = options.force,
+				regenerate = options.regenerate,
 				model = options.model,
 				dryRun = options.dryRun,
 			)
@@ -56,8 +57,10 @@ class RecipeStepGenerationService(
 		} else {
 			val drafts = repository.findDraftsForStepGeneration(
 				limit = options.limit,
-				force = options.force,
+				regenerate = options.regenerate,
 			)
+			val limitLabel = options.limit?.toString() ?: "none"
+			logger("Selected ${drafts.size} draft(s) (regenerate=${options.regenerate}, limit=$limitLabel)")
 			when {
 				drafts.isEmpty() -> summarize(results = emptyList())
 				options.dryRun -> summarize(
@@ -74,7 +77,7 @@ class RecipeStepGenerationService(
 					results = drafts.map { draft ->
 						processSingleDraft(
 							draft = draft,
-							force = options.force,
+							regenerate = options.regenerate,
 							model = options.model,
 							dryRun = false,
 						)
@@ -85,11 +88,11 @@ class RecipeStepGenerationService(
 
 	private fun processSingleDraft(
 		draft: RecipeDraftRecord,
-		force: Boolean,
+		regenerate: Boolean,
 		model: String?,
 		dryRun: Boolean,
 	): StepGenerationDraftResult = when {
-		!force && draft.generatedInstructionSteps.isNotEmpty() -> StepGenerationDraftResult(
+		!regenerate && draft.generatedInstructionSteps.isNotEmpty() -> StepGenerationDraftResult(
 			draftId = draft.id,
 			outcome = DraftGenerationOutcome.SKIPPED,
 		)

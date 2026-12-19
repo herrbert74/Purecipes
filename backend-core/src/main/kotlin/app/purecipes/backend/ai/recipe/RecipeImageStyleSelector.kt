@@ -92,7 +92,7 @@ internal object RecipeImageStyleSelector {
 		"speckled cream ceramic",
 		"matte dark charcoal stoneware",
 		"warm handmade stoneware",
-		"classic white porcelain with a subtle organic rim",
+		"classic white porcelain",
 		"glazed slate-blue ceramic",
 	)
 

@@ -85,9 +85,9 @@ class RecipeStepGenerationServiceTest {
 		thirdRun.scannedCount shouldBe 0
 		calls shouldBe 2
 
-		val forcedRun = service.generateBatch(StepGenerationOptions(limit = 5, force = true))
-		forcedRun.scannedCount shouldBe 2
-		forcedRun.generatedCount shouldBe 2
+		val regeneratedRun = service.generateBatch(StepGenerationOptions(limit = 5, regenerate = true))
+		regeneratedRun.scannedCount shouldBe 2
+		regeneratedRun.generatedCount shouldBe 2
 		calls shouldBe 4
 	}
 

@@ -40,11 +40,11 @@ Use this skill whenever you need to:
    ```
 2. **Generate on a small diverse sample** (or a specific tricky draft such as a stuffed appetizer, baked dessert, or ingredient-heavy dish):
    ```bash
-   # Single draft (force overwrite during iteration):
-   ./gradlew :recipe-pipeline:generateSteps -PgenSteps.draftId=1 -PgenSteps.force=true
+   # Single draft (overwrite existing output during iteration):
+   ./gradlew :recipe-pipeline:generateSteps -PgenSteps.draftId=1 -PgenSteps.regenerate=true
 
    # Small batch:
-   ./gradlew :recipe-pipeline:generateSteps -PgenSteps.limit=6 -PgenSteps.force=true
+   ./gradlew :recipe-pipeline:generateSteps -PgenSteps.limit=6 -PgenSteps.regenerate=true
    ```
 3. **Inspect side-by-side raw vs. standardized outputs** in PostgreSQL (or in `admin-portal`):
    ```bash

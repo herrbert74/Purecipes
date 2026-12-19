@@ -89,9 +89,9 @@ class RecipeDraftAiRepository(
 
 	fun findDraftsForStepGeneration(
 		limit: Int? = null,
-		force: Boolean = false,
+		regenerate: Boolean = false,
 	): List<RecipeDraftRecord> {
-		val whereClause = if (force) {
+		val whereClause = if (regenerate) {
 			"WHERE status NOT IN ('PUBLISHED', 'REJECTED')"
 		} else {
 			"""
@@ -104,9 +104,9 @@ class RecipeDraftAiRepository(
 
 	fun findDraftsForImageGeneration(
 		limit: Int? = null,
-		force: Boolean = false,
+		regenerate: Boolean = false,
 	): List<RecipeDraftRecord> {
-		val whereClause = if (force) {
+		val whereClause = if (regenerate) {
 			"WHERE status NOT IN ('PUBLISHED', 'REJECTED')"
 		} else {
 			"""
