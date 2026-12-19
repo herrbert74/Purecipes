@@ -16,11 +16,30 @@ private const val BYTES_PER_KB = 1024.0
 class RecipeImageGenerationService(
 	private val draftRepository: RecipeDraftAiRepository,
 	private val openSourceRepository: OpenSourceRecipeImageRepository,
-	private val geminiClient: GeminiApiClient,
+	private val imageClient: RecipeImageClient,
 	private val webpConverter: WebpImageConverter = CliWebpImageConverter(),
 	private val imageStorage: GeneratedImageStorage = LocalDirectoryImageStorage(),
 	private val conversionOptions: WebpConversionOptions = WebpConversionOptions(),
+	private val logger: (String) -> Unit = ::println,
 ) {
+
+	constructor(
+		draftRepository: RecipeDraftAiRepository,
+		openSourceRepository: OpenSourceRecipeImageRepository,
+		geminiClient: GeminiApiClient,
+		webpConverter: WebpImageConverter = CliWebpImageConverter(),
+		imageStorage: GeneratedImageStorage = LocalDirectoryImageStorage(),
+		conversionOptions: WebpConversionOptions = WebpConversionOptions(),
+		logger: (String) -> Unit = ::println,
+	) : this(
+		draftRepository = draftRepository,
+		openSourceRepository = openSourceRepository,
+		imageClient = RecipeImageClient { request -> geminiClient.generateImage(request) },
+		webpConverter = webpConverter,
+		imageStorage = imageStorage,
+		conversionOptions = conversionOptions,
+		logger = logger,
+	)
 
 	private val json = Json {
 		prettyPrint = true
@@ -28,7 +47,7 @@ class RecipeImageGenerationService(
 
 	fun generateForDraft(
 		draftId: Int,
-		force: Boolean = true,
+		regenerate: Boolean = true,
 		model: String? = null,
 		dryRun: Boolean = false,
 	): ImageGenerationItemResult {
@@ -42,13 +61,13 @@ class RecipeImageGenerationService(
 				errorMessage = "Draft $draftId not found",
 			)
 		} else {
-			processDraftImage(draft, force = force, model = model, dryRun = dryRun)
+			processDraftImage(draft, regenerate = regenerate, model = model, dryRun = dryRun)
 		}
 	}
 
 	fun generateForOpenSourceRecipe(
 		recipeId: Int,
-		force: Boolean = true,
+		regenerate: Boolean = true,
 		model: String? = null,
 		dryRun: Boolean = false,
 	): ImageGenerationItemResult {
@@ -62,44 +81,55 @@ class RecipeImageGenerationService(
 				errorMessage = "OPEN_SOURCE recipe $recipeId not found",
 			)
 		} else {
-			processOpenSourceImage(recipe, force = force, model = model, dryRun = dryRun)
+			processOpenSourceImage(recipe, regenerate = regenerate, model = model, dryRun = dryRun)
 		}
 	}
 
 	fun generateBatch(options: ImageGenerationOptions = ImageGenerationOptions()): ImageGenerationSummary =
 		when {
-			options.draftId != null -> summarize(
-				listOf(
-					generateForDraft(
-						draftId = options.draftId,
-						force = options.force,
-						model = options.model,
-						dryRun = options.dryRun,
+			options.draftId != null -> {
+				logger("Selected 1 draft (#${options.draftId}, regenerate=${options.regenerate})")
+				summarize(
+					listOf(
+						generateForDraft(
+							draftId = options.draftId,
+							regenerate = options.regenerate,
+							model = options.model,
+							dryRun = options.dryRun,
+						),
 					),
-				),
-			)
+				)
+			}
 
-			options.recipeId != null -> summarize(
-				listOf(
-					generateForOpenSourceRecipe(
-						recipeId = options.recipeId,
-						force = options.force,
-						model = options.model,
-						dryRun = options.dryRun,
+			options.recipeId != null -> {
+				logger("Selected 1 open-source recipe (#${options.recipeId}, regenerate=${options.regenerate})")
+				summarize(
+					listOf(
+						generateForOpenSourceRecipe(
+							recipeId = options.recipeId,
+							regenerate = options.regenerate,
+							model = options.model,
+							dryRun = options.dryRun,
+						),
 					),
-				),
-			)
+				)
+			}
 
 			options.target == ImageGenerationTarget.OPEN_SOURCE_RECIPES -> {
 				val recipes = openSourceRepository.findRecipesForImageGeneration(
 					limit = options.limit,
-					force = options.force,
+					regenerate = options.regenerate,
+				)
+				val limitLabel = options.limit?.toString() ?: "none"
+				logger(
+					"Selected ${recipes.size} open-source recipe(s) " +
+						"(regenerate=${options.regenerate}, limit=$limitLabel)",
 				)
 				summarize(
 					recipes.map { recipe ->
 						processOpenSourceImage(
 							recipe = recipe,
-							force = options.force,
+							regenerate = options.regenerate,
 							model = options.model,
 							dryRun = options.dryRun,
 						)
@@ -110,13 +140,15 @@ class RecipeImageGenerationService(
 			else -> {
 				val drafts = draftRepository.findDraftsForImageGeneration(
 					limit = options.limit,
-					force = options.force,
+					regenerate = options.regenerate,
 				)
+				val limitLabel = options.limit?.toString() ?: "none"
+				logger("Selected ${drafts.size} draft(s) (regenerate=${options.regenerate}, limit=$limitLabel)")
 				summarize(
 					drafts.map { draft ->
 						processDraftImage(
 							draft = draft,
-							force = options.force,
+							regenerate = options.regenerate,
 							model = options.model,
 							dryRun = options.dryRun,
 						)
@@ -133,9 +165,20 @@ class RecipeImageGenerationService(
 	): CalibrationBatchSummary {
 		val candidates = draftRepository.findDraftsForImageGeneration(
 			limit = CALIBRATION_CANDIDATE_POOL_LIMIT,
-			force = true,
+			regenerate = true,
 		)
-		val selected = selectDiverseCalibrationDrafts(candidates, count)
+		val prioritizedCandidates = candidates.sortedByDescending { draft ->
+			draft.imageBrief?.isNotBlank() == true
+		}
+		val selected = selectDiverseCalibrationDrafts(prioritizedCandidates, count)
+		val missingBriefCount = selected.count { (_, draft) -> draft.imageBrief?.isNotBlank() != true }
+		if (missingBriefCount > 0) {
+			logger(
+				"Warning: $missingBriefCount of ${selected.size} calibration draft(s) have no ai_image_brief_json; " +
+					"run :recipe-pipeline:generateSteps -PgenSteps.regenerate=true first " +
+					"for accurate assembly/plating.",
+			)
+		}
 		if (!dryRun) {
 			Files.createDirectories(outputDir)
 		}
@@ -177,6 +220,8 @@ class RecipeImageGenerationService(
 			DishPhotoCategory.PASTA,
 			DishPhotoCategory.SALAD,
 			DishPhotoCategory.DESSERT,
+			DishPhotoCategory.FINGER_FOOD,
+			DishPhotoCategory.HANDHELD,
 		)
 		val buckets = candidates
 			.groupBy { draft ->
@@ -208,7 +253,7 @@ class RecipeImageGenerationService(
 
 	private fun processDraftImage(
 		draft: RecipeDraftRecord,
-		force: Boolean,
+		regenerate: Boolean,
 		model: String?,
 		dryRun: Boolean,
 	): ImageGenerationItemResult {
@@ -216,7 +261,7 @@ class RecipeImageGenerationService(
 			?: RecipeStepPromptBuilder.cleanDishTitle(draft.rawTitle)
 		val category = RecipeImagePromptBuilder.classifyCategory(title, draft.mealType, draft.cuisine)
 		return when {
-			!force && !draft.generatedImageUrl.isNullOrBlank() -> ImageGenerationItemResult(
+			!regenerate && !draft.generatedImageUrl.isNullOrBlank() -> ImageGenerationItemResult(
 				id = draft.id,
 				title = title,
 				target = ImageGenerationTarget.STAGING_DRAFTS,
@@ -252,14 +297,14 @@ class RecipeImageGenerationService(
 
 	private fun processOpenSourceImage(
 		recipe: OpenSourceRecipeImageRecord,
-		force: Boolean,
+		regenerate: Boolean,
 		model: String?,
 		dryRun: Boolean,
 	): ImageGenerationItemResult {
 		val title = RecipeStepPromptBuilder.cleanDishTitle(recipe.title)
 		val category = RecipeImagePromptBuilder.classifyCategory(title, recipe.mealType, recipe.cuisine)
 		return when {
-			!force && !recipe.imageUrl.isNullOrBlank() -> ImageGenerationItemResult(
+			!regenerate && !recipe.imageUrl.isNullOrBlank() -> ImageGenerationItemResult(
 				id = recipe.recipeId,
 				title = title,
 				target = ImageGenerationTarget.OPEN_SOURCE_RECIPES,
@@ -302,7 +347,7 @@ class RecipeImageGenerationService(
 		request: GeminiImageRequest,
 		onStored: (StoredGeneratedImage, String) -> Unit,
 	): ImageGenerationItemResult {
-		val apiResult = geminiClient.generateImage(request)
+		val apiResult = imageClient.generateImage(request)
 		val imageResponse = apiResult.get()
 		val webpResult = imageResponse?.let { response ->
 			webpConverter.convertToWebp(response.bytes, response.mimeType, conversionOptions)
@@ -319,7 +364,7 @@ class RecipeImageGenerationService(
 				title = title,
 				target = target,
 				category = category,
-				message = apiResult.getError()?.message ?: "Gemini image generation failed",
+				message = apiResult.getError()?.message ?: "Image generation failed",
 			)
 
 			webpBytes == null -> failedImageResult(
@@ -375,7 +420,7 @@ class RecipeImageGenerationService(
 				status = "DRY_RUN",
 			)
 		} else {
-			val apiResult = geminiClient.generateImage(request)
+			val apiResult = imageClient.generateImage(request)
 			val imageResponse = apiResult.get()
 			val webpResult = imageResponse?.let { response ->
 				webpConverter.convertToWebp(response.bytes, response.mimeType, conversionOptions)

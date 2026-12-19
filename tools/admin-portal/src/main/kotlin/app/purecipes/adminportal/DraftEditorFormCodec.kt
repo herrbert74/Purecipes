@@ -2,6 +2,7 @@ package app.purecipes.adminportal
 
 import app.purecipes.backend.ai.recipe.DraftIngredientGroup
 import app.purecipes.backend.ai.recipe.DraftIngredientItem
+import app.purecipes.backend.ai.recipe.RecipeImageBrief
 import app.purecipes.backend.db.RecipeDraftStatus
 import app.purecipes.backend.drafts.RecipeDraftDetail
 import app.purecipes.backend.drafts.RecipeDraftUpdate
@@ -48,6 +49,7 @@ fun parseIngredientGroupsFromEditor(rawText: String): List<DraftIngredientGroup>
 				}
 				currentName = line.removePrefix(GROUP_HEADER_PREFIX).trim()
 			}
+
 			else -> currentItems.add(parseIngredientLine(line))
 		}
 	}
@@ -104,6 +106,7 @@ fun parseDraftUpdate(params: Parameters, existing: RecipeDraftDetail): RecipeDra
 		ingredientGroups = parseIngredientGroupsFromEditor(params["ingredientGroups"].orEmpty()),
 		generatedInstructionSteps = parseStepsFromEditor(params["generatedSteps"].orEmpty()),
 		generatedImageUrl = params["generatedImageUrl"]?.trim()?.takeIf(String::isNotBlank),
+		imageBrief = parseImageBrief(params, record.imageBrief),
 		totalTime = params["totalTime"]?.trim()?.toIntOrNull(),
 		prepTime = params["prepTime"]?.trim()?.toIntOrNull(),
 		cookTime = params["cookTime"]?.trim()?.toIntOrNull(),
@@ -120,4 +123,18 @@ fun parseDraftUpdate(params: Parameters, existing: RecipeDraftDetail): RecipeDra
 		editorNotes = params["editorNotes"]?.trim()?.takeIf(String::isNotBlank),
 		status = requestedStatus,
 	)
+}
+
+private fun parseImageBrief(params: Parameters, existing: RecipeImageBrief?): RecipeImageBrief? {
+	val hasHero = params.contains("imageBriefHeroIngredients")
+	val hasPlating = params.contains("imageBriefPlatingNotes")
+	val hasScale = params.contains("imageBriefPortionScale")
+	if (!hasHero && !hasPlating && !hasScale) {
+		return existing
+	}
+	return RecipeImageBrief(
+		heroIngredients = parseCsvList(params["imageBriefHeroIngredients"]),
+		platingNotes = params["imageBriefPlatingNotes"]?.trim().orEmpty(),
+		portionScale = params["imageBriefPortionScale"]?.trim().orEmpty(),
+	).takeIf(RecipeImageBrief::isNotBlank)
 }

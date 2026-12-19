@@ -1,5 +1,6 @@
 package app.purecipes.adminportal
 
+import app.purecipes.backend.ai.recipe.RecipeImageBrief
 import app.purecipes.backend.ai.recipe.RecipeValidationSeverity
 import app.purecipes.backend.ai.recipe.RecipeValidationWarning
 import app.purecipes.backend.db.RecipeDraftStatus
@@ -56,6 +57,7 @@ private const val HX_DISABLED_ELT = "hx-disabled-elt"
 private const val INGREDIENT_ROWS = "10"
 private const val STEPS_ROWS = "12"
 private const val DESCRIPTION_ROWS = "3"
+private const val PLATING_NOTES_ROWS = "2"
 private const val NOTES_ROWS = "3"
 
 data class EditorNotice(
@@ -139,6 +141,9 @@ fun FlowContent.renderImagePanel(
 		} else {
 			p(classes = "muted-meta") { +"No generated Purecipes image yet." }
 		}
+		record.imageBrief?.takeIf(RecipeImageBrief::isNotBlank)?.let { brief ->
+			renderImageBriefDetails(brief)
+		}
 		button(type = ButtonType.button, classes = "secondary outline") {
 			attributes[HX_POST] = "/drafts/${record.id}/generate-image"
 			attributes[HX_TARGET] = "#$IMAGE_PANEL_ID"
@@ -146,6 +151,30 @@ fun FlowContent.renderImagePanel(
 			attributes[HX_INDICATOR] = "#$IMAGE_LOADING_ID"
 			attributes[HX_DISABLED_ELT] = "this"
 			+(if (resolvedUrl != null) "Regenerate Image" else "Generate Image")
+		}
+	}
+}
+
+private fun FlowContent.renderImageBriefDetails(brief: RecipeImageBrief) {
+	details {
+		summary { small { +"AI Visual Plating Brief" } }
+		if (brief.heroIngredients.isNotEmpty()) {
+			p(classes = "muted-meta") {
+				strong { +"Hero ingredients: " }
+				+brief.heroIngredients.joinToString(", ")
+			}
+		}
+		if (brief.platingNotes.isNotBlank()) {
+			p(classes = "muted-meta") {
+				strong { +"Plating: " }
+				+brief.platingNotes
+			}
+		}
+		if (brief.portionScale.isNotBlank()) {
+			p(classes = "muted-meta") {
+				strong { +"Scale: " }
+				+brief.portionScale
+			}
 		}
 	}
 }
@@ -255,10 +284,10 @@ private fun FlowContent.renderEditForm(detail: RecipeDraftDetail) {
 				}
 			}
 			label {
-				+"Ingredients (use '## Group Name' for sections, '[OPTIONAL]' for optional lines)"
+				+"Standardized Ingredients (use '## Group Name' for sections, '[OPTIONAL]' for optional lines)"
 				textArea(rows = INGREDIENT_ROWS) {
 					name = "ingredientGroups"
-					+formatIngredientGroupsForEditor(record.ingredientGroups)
+					+formatIngredientGroupsForEditor(record.effectiveIngredientGroups)
 				}
 			}
 			label {
@@ -274,6 +303,7 @@ private fun FlowContent.renderEditForm(detail: RecipeDraftDetail) {
 					value = record.generatedImageUrl.orEmpty()
 				}
 			}
+			renderImageBriefEditorFields(record.imageBrief)
 			renderMetadataFields(detail)
 			label {
 				+"Editor Notes"
@@ -284,6 +314,30 @@ private fun FlowContent.renderEditForm(detail: RecipeDraftDetail) {
 			}
 			button(type = ButtonType.submit) { +"Save Draft" }
 		}
+	}
+}
+
+private fun kotlinx.html.FORM.renderImageBriefEditorFields(brief: RecipeImageBrief?) {
+	details {
+		open = brief?.isNotBlank() == true
+		summary { strong { +"AI Visual Plating Brief (used when generating dish photo)" } }
+		renderTextField(
+			labelText = "Hero Ingredients (comma-separated)",
+			fieldName = "imageBriefHeroIngredients",
+			fieldValue = brief?.heroIngredients.orEmpty().joinToString(", "),
+		)
+		label {
+			+"Plating Notes"
+			textArea(rows = PLATING_NOTES_ROWS) {
+				name = "imageBriefPlatingNotes"
+				+(brief?.platingNotes.orEmpty())
+			}
+		}
+		renderTextField(
+			labelText = "Portion Scale",
+			fieldName = "imageBriefPortionScale",
+			fieldValue = brief?.portionScale.orEmpty(),
+		)
 	}
 }
 

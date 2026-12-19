@@ -2,6 +2,7 @@ package app.purecipes.backend.drafts
 
 import app.purecipes.backend.ai.recipe.DraftIngredientGroup
 import app.purecipes.backend.ai.recipe.DraftIngredientItem
+import app.purecipes.backend.ai.recipe.RecipeImageBrief
 import app.purecipes.backend.createInMemoryDb
 import app.purecipes.backend.db.RecipeDraftStatus
 import io.kotest.matchers.collections.shouldContainExactly
@@ -102,6 +103,11 @@ class RecipeDraftReviewRepositoryTest {
 				),
 				generatedInstructionSteps = listOf("Roast the tomatoes.", "Blend with basil until smooth."),
 				generatedImageUrl = "http://localhost:8080/uploads/recipes/ai-draft-1-soup.webp",
+				imageBrief = RecipeImageBrief(
+					heroIngredients = listOf("velvety roasted tomato soup", "fresh basil leaves", "olive oil drizzle"),
+					platingNotes = "Served steaming in a deep matte stoneware bowl.",
+					portionScale = "One single-serving ceramic soup bowl.",
+				),
 				totalTime = 45,
 				prepTime = 15,
 				cookTime = 30,
@@ -125,11 +131,20 @@ class RecipeDraftReviewRepositoryTest {
 		detail.record.generatedTitle shouldBe "Roasted Tomato Basil Soup"
 		detail.record.generatedDescription shouldBe "Velvety roasted tomato soup with fresh basil."
 		detail.record.ingredientGroups shouldHaveSize 1
-		detail.record.ingredientGroups.single().ingredients shouldHaveSize 2
+		detail.record.ingredientGroups.single().ingredients.single().text shouldBe "1 cup water"
+		detail.record.generatedIngredientGroups shouldHaveSize 1
+		detail.record.generatedIngredientGroups.single().ingredients shouldHaveSize 2
+		detail.record.effectiveIngredientGroups.single().ingredients shouldHaveSize 2
 		detail.record.generatedInstructionSteps shouldContainExactly listOf(
 			"Roast the tomatoes.",
 			"Blend with basil until smooth.",
 		)
+		detail.record.imageBrief?.heroIngredients shouldContainExactly listOf(
+			"velvety roasted tomato soup",
+			"fresh basil leaves",
+			"olive oil drizzle",
+		)
+		detail.record.imageBrief?.portionScale shouldBe "One single-serving ceramic soup bowl."
 		detail.record.cuisine shouldBe "Italian"
 		detail.record.dietaryPreferences shouldContainExactly listOf("Vegetarian", "Gluten-Free")
 		detail.record.appliances shouldContainExactly listOf("Oven", "Blender")

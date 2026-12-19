@@ -85,9 +85,9 @@ class RecipeStepGenerationServiceTest {
 		thirdRun.scannedCount shouldBe 0
 		calls shouldBe 2
 
-		val forcedRun = service.generateBatch(StepGenerationOptions(limit = 5, force = true))
-		forcedRun.scannedCount shouldBe 2
-		forcedRun.generatedCount shouldBe 2
+		val regeneratedRun = service.generateBatch(StepGenerationOptions(limit = 5, regenerate = true))
+		regeneratedRun.scannedCount shouldBe 2
+		regeneratedRun.generatedCount shouldBe 2
 		calls shouldBe 4
 	}
 
@@ -114,7 +114,21 @@ class RecipeStepGenerationServiceTest {
 							{
 								"title": "Fresh Herb Omelette",
 								"description": "Fluffy omelette folded with fresh chives.",
-								"steps": ["Whisk the eggs.", "Cook in a skillet, scatter chives over top, and fold."]
+								"ingredientGroups": [
+									{
+										"name": "",
+										"ingredients": [
+											{"text": "3 eggs", "requirement": "REQUIRED"},
+											{"text": "1 tbsp fresh chives", "requirement": "REQUIRED"}
+										]
+									}
+								],
+								"steps": ["Whisk the eggs.", "Cook in a skillet, scatter chives over top, and fold."],
+								"imageBrief": {
+									"heroIngredients": ["golden folded omelette", "chopped green chives"],
+									"platingNotes": "Folded neatly on a matte stoneware breakfast plate.",
+									"portionScale": "One single-serving folded omelette on a small plate."
+								}
 							}
 						""".trimIndent(),
 						model = "gemini-4-neon",
@@ -132,6 +146,13 @@ class RecipeStepGenerationServiceTest {
 		val updated = requireNotNull(repository.findById(draftId))
 		updated.status shouldBe RecipeDraftStatus.IN_REVIEW
 		updated.generatedTitle shouldBe "Fresh Herb Omelette"
+		updated.generatedIngredientGroups shouldHaveSize 1
+		updated.generatedIngredientGroups.single().ingredients.map { it.text } shouldBe listOf(
+			"3 eggs",
+			"1 tbsp fresh chives",
+		)
+		updated.imageBrief?.heroIngredients shouldBe listOf("golden folded omelette", "chopped green chives")
+		updated.imageBrief?.portionScale shouldBe "One single-serving folded omelette on a small plate."
 	}
 
 	@Test

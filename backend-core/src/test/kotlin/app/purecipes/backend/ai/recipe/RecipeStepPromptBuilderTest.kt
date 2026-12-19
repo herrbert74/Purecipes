@@ -71,5 +71,73 @@ class RecipeStepPromptBuilderTest {
 		prompt shouldContain "Appliances: Oven"
 		prompt shouldNotContain "grandmother"
 		prompt shouldNotContain "BBC Good Food"
+		prompt shouldContain "ingredientGroups"
+		prompt shouldContain "imageBrief"
+
+		val request = RecipeStepPromptBuilder.buildRequest(draft)
+		request.systemInstruction shouldContain "Standardize every ingredient line"
+		request.systemInstruction shouldContain "imageBrief"
+		request.systemInstruction shouldContain "heroIngredients"
+		request.responseSchema.toString() shouldContain "ingredientGroups"
+		request.responseSchema.toString() shouldContain "imageBrief"
+		request.responseSchema.toString() shouldContain "portionScale"
+	}
+
+	@Test
+	fun `buildFactualSkeletonPrompt extracts assembly and shaping cues without copying raw prose`() {
+		val draft = RecipeDraftRecord(
+			id = 9,
+			sourceUrl = "https://example.com/mini-meatloaf-ghosts",
+			publishedRecipeId = null,
+			status = RecipeDraftStatus.RAW,
+			rawTitle = "Mini Meatloaf Ghosts",
+			rawDescription = null,
+			ingredientGroups = listOf(
+				DraftIngredientGroup(
+					name = "",
+					ingredients = listOf(
+						DraftIngredientItem("1 pound lean ground beef"),
+						DraftIngredientItem("10 slices provolone cheese"),
+					),
+				),
+			),
+			rawInstructions = null,
+			rawInstructionSteps = listOf(
+				"Form each ball into a ghost (or pear) shape and place on the prepared sheet pan.",
+				"Place a slice of provolone cheese on top so it will droop down and drape over the heads.",
+				"Use the tip of a knife to form eyes and mouths, then neaten up the cheese sheets.",
+				"Combine ketchup and barbecue sauce for blood sauce; ladle onto plates and serve on top.",
+			),
+			rawImageUrl = null,
+			totalTime = 85,
+			prepTime = 15,
+			cookTime = 20,
+			yields = "8 servings",
+			language = "en",
+			cuisine = null,
+			mealType = "DINNER",
+			difficulty = null,
+			cookingMethod = null,
+			dietaryPreferences = emptyList(),
+			tags = emptyList(),
+			appliances = emptyList(),
+			measurementSystem = "IMPERIAL",
+			generatedTitle = null,
+			generatedDescription = null,
+			generatedInstructionSteps = emptyList(),
+			generatedImageUrl = null,
+			validationWarnings = emptyList(),
+			aiTextModel = null,
+			aiImageModel = null,
+		)
+
+		val prompt = RecipeStepPromptBuilder.buildFactualSkeletonPrompt(draft)
+		prompt shouldContain "Observed assembly/shaping cues:"
+		prompt shouldContain "shaped like ghosts"
+		prompt shouldContain "draped with melted cheese sheet"
+		prompt shouldContain "cut-out eyes and mouth"
+		prompt shouldContain "served over sauce"
+		prompt shouldNotContain "tip of a knife"
+		prompt shouldNotContain "neaten up"
 	}
 }

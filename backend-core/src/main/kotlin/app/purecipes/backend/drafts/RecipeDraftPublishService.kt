@@ -159,8 +159,9 @@ class RecipeDraftPublishService(
 					insertNewRecipe(connection, draft, steps, generatedImageUrl)
 				}
 
-				if (draft.ingredientGroups.isNotEmpty()) {
-					replaceIngredientGroups(connection, recipeId, draft.ingredientGroups)
+				val publishIngredients = draft.effectiveIngredientGroups
+				if (publishIngredients.isNotEmpty()) {
+					replaceIngredientGroups(connection, recipeId, publishIngredients)
 				}
 				replaceInstructionSteps(connection, recipeId, steps)
 				markDraftPublished(connection, draft.id, recipeId)

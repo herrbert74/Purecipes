@@ -90,6 +90,7 @@ jobs:
   # https://github.com/actions/runner-images/issues/9460
   android-test:
     name: UI tests (${{ matrix.api-level }}, ${{ matrix.group.name }})
+    if: github.event_name != 'pull_request' || !contains(github.event.pull_request.labels.*.name, 'SkipUITests')
     runs-on: ubuntu-latest
 
     strategy:

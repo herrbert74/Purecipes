@@ -6,6 +6,9 @@ import kotlinx.serialization.Serializable
 enum class DishPhotoCategory(
 	val label: String,
 ) {
+
+	FINGER_FOOD("Finger Food & Appetizers"),
+	HANDHELD("Sandwiches & Wraps"),
 	SOUP("Soup"),
 	BREAD_SOURDOUGH("Bread & Sourdough"),
 	CURRY("Curry"),
@@ -34,7 +37,7 @@ enum class ImageGenerationTarget {
 data class ImageGenerationOptions(
 	val target: ImageGenerationTarget = ImageGenerationTarget.STAGING_DRAFTS,
 	val limit: Int? = null,
-	val force: Boolean = false,
+	val regenerate: Boolean = false,
 	val dryRun: Boolean = false,
 	val model: String? = null,
 	val draftId: Int? = null,

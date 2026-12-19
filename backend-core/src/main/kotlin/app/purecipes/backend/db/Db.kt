@@ -64,6 +64,8 @@ class Db private constructor(
 					statement.execute(RECIPES_BACKFILL_USER_CREATED_CONTENT_STATUS_SQL)
 					statement.execute(RECIPES_CONTENT_STATUS_INDEX_SQL)
 					statement.execute(RECIPE_DRAFTS_TABLE_SQL)
+					statement.execute(RECIPE_DRAFTS_ADD_GENERATED_INGREDIENTS_JSON_SQL)
+					statement.execute(RECIPE_DRAFTS_ADD_AI_IMAGE_BRIEF_JSON_SQL)
 					statement.execute(RECIPE_DRAFTS_ADD_AI_VALIDATION_WARNINGS_JSON_SQL)
 					statement.execute(RECIPE_DRAFTS_ADD_AI_TEXT_MODEL_SQL)
 					statement.execute(RECIPE_DRAFTS_ADD_AI_IMAGE_MODEL_SQL)

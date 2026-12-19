@@ -2,6 +2,7 @@ package app.purecipes.backend.drafts
 
 import app.purecipes.backend.ai.recipe.DraftIngredientGroup
 import app.purecipes.backend.ai.recipe.RecipeDraftRecord
+import app.purecipes.backend.ai.recipe.RecipeImageBrief
 import app.purecipes.backend.db.RecipeDraftStatus
 import app.purecipes.backend.feature.nutrition.RecipeNutritionPersistResult
 
@@ -101,6 +102,7 @@ data class RecipeDraftUpdate(
 	val ingredientGroups: List<DraftIngredientGroup>,
 	val generatedInstructionSteps: List<String>,
 	val generatedImageUrl: String?,
+	val imageBrief: RecipeImageBrief? = null,
 	val totalTime: Int?,
 	val prepTime: Int?,
 	val cookTime: Int?,

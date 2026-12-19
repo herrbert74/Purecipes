@@ -407,8 +407,8 @@ tasks.register<JavaExec>("generateSteps") {
 		if (model.isNotBlank()) {
 			add("--model=$model")
 		}
-		if (project.findProperty("genSteps.force")?.toString() == "true") {
-			add("--force")
+		if (project.findProperty("genSteps.regenerate")?.toString() == "true") {
+			add("--regenerate")
 		}
 		if (project.findProperty("genSteps.dryRun")?.toString() == "true") {
 			add("--dry-run")
@@ -428,6 +428,7 @@ tasks.register<JavaExec>("generateImages") {
 	classpath = sourceSets.main.get().runtimeClasspath
 	mainClass.set("app.purecipes.recipepipeline.ai.GenerateRecipeImagesMainKt")
 	val target = project.findProperty("genImages.target")?.toString().orEmpty()
+	val provider = project.findProperty("genImages.provider")?.toString().orEmpty()
 	val limit = project.findProperty("genImages.limit")?.toString().orEmpty()
 	val draftId = project.findProperty("genImages.draftId")?.toString().orEmpty()
 	val recipeId = project.findProperty("genImages.recipeId")?.toString().orEmpty()
@@ -440,6 +441,9 @@ tasks.register<JavaExec>("generateImages") {
 	val extraArgs = buildList {
 		if (target.isNotBlank()) {
 			add("--target=$target")
+		}
+		if (provider.isNotBlank()) {
+			add("--provider=$provider")
 		}
 		if (limit.isNotBlank()) {
 			add("--limit=$limit")
@@ -468,8 +472,8 @@ tasks.register<JavaExec>("generateImages") {
 		if (publicBaseUrl.isNotBlank()) {
 			add("--public-base-url=$publicBaseUrl")
 		}
-		if (project.findProperty("genImages.force")?.toString() == "true") {
-			add("--force")
+		if (project.findProperty("genImages.regenerate")?.toString() == "true") {
+			add("--regenerate")
 		}
 		if (project.findProperty("genImages.dryRun")?.toString() == "true") {
 			add("--dry-run")
@@ -486,6 +490,7 @@ tasks.register<JavaExec>("calibrateImages") {
 	classpath = sourceSets.main.get().runtimeClasspath
 	mainClass.set("app.purecipes.recipepipeline.ai.CalibrateRecipeImagesMainKt")
 	val outputDir = project.findProperty("calibrate.outputDir")?.toString().orEmpty()
+	val provider = project.findProperty("calibrate.provider")?.toString().orEmpty()
 	val count = project.findProperty("calibrate.count")?.toString().orEmpty()
 	val model = project.findProperty("calibrate.model")?.toString().orEmpty()
 	val imageSize = project.findProperty("calibrate.imageSize")?.toString().orEmpty()
@@ -494,6 +499,9 @@ tasks.register<JavaExec>("calibrateImages") {
 	val extraArgs = buildList {
 		if (outputDir.isNotBlank()) {
 			add("--output-dir=$outputDir")
+		}
+		if (provider.isNotBlank()) {
+			add("--provider=$provider")
 		}
 		if (count.isNotBlank()) {
 			add("--count=$count")

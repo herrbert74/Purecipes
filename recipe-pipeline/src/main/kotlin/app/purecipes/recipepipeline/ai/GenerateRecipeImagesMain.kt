@@ -1,20 +1,20 @@
 package app.purecipes.recipepipeline.ai
 
-import app.purecipes.backend.ai.gemini.GeminiConfig
-import app.purecipes.backend.ai.gemini.HttpGeminiApiClient
 import app.purecipes.backend.ai.recipe.DraftGenerationOutcome
 import app.purecipes.backend.ai.recipe.ImageGenerationOptions
 import app.purecipes.backend.ai.recipe.ImageGenerationTarget
 import app.purecipes.backend.ai.recipe.LocalDirectoryImageStorage
 import app.purecipes.backend.ai.recipe.OpenSourceRecipeImageRepository
 import app.purecipes.backend.ai.recipe.RecipeDraftAiRepository
+import app.purecipes.backend.ai.recipe.RecipeImageClientFactory
 import app.purecipes.backend.ai.recipe.RecipeImageGenerationService
 import app.purecipes.backend.db.Db
 import java.nio.file.Path
 
 private const val ARG_DRY_RUN = "--dry-run"
-private const val ARG_FORCE = "--force"
+private const val ARG_REGENERATE = "--regenerate"
 private const val ARG_TARGET_PREFIX = "--target="
+private const val ARG_PROVIDER_PREFIX = "--provider="
 private const val ARG_LIMIT_PREFIX = "--limit="
 private const val ARG_DRAFT_ID_PREFIX = "--draft-id="
 private const val ARG_RECIPE_ID_PREFIX = "--recipe-id="
@@ -27,6 +27,7 @@ private const val ARG_PUBLIC_BASE_URL_PREFIX = "--public-base-url="
 
 internal data class ImageGenerationCliConfig(
 	val options: ImageGenerationOptions,
+	val providerOverride: String?,
 	val imageSizeOverride: String?,
 	val aspectRatioOverride: String?,
 	val thinkingLevelOverride: String?,
@@ -36,7 +37,9 @@ internal data class ImageGenerationCliConfig(
 
 fun main(args: Array<String>) {
 	val cli = parseImageGenerationCliConfig(args)
-	val geminiConfig = GeminiConfig.fromEnvironment(
+	val provider = RecipeImageClientFactory.resolveProvider(providerOverride = cli.providerOverride)
+	val imageClient = RecipeImageClientFactory.createFromEnvironment(
+		provider = provider,
 		imageModelOverride = cli.options.model,
 		imageSizeOverride = cli.imageSizeOverride,
 		imageAspectRatioOverride = cli.aspectRatioOverride,
@@ -50,9 +53,10 @@ fun main(args: Array<String>) {
 	val service = RecipeImageGenerationService(
 		draftRepository = RecipeDraftAiRepository(db.dataSource),
 		openSourceRepository = OpenSourceRecipeImageRepository(db.dataSource),
-		geminiClient = HttpGeminiApiClient(geminiConfig),
+		imageClient = imageClient,
 		imageStorage = storage,
 	)
+	println("Using image provider: ${provider.name}")
 
 	val summary = service.generateBatch(cli.options)
 	val modeLabel = if (cli.options.dryRun) " (dry-run)" else ""
@@ -81,7 +85,7 @@ internal fun parseImageGenerationCliConfig(args: Array<String>): ImageGeneration
 	val options = ImageGenerationOptions(
 		target = target,
 		limit = parseOptionalIntArg(args, ARG_LIMIT_PREFIX),
-		force = hasFlag(args, ARG_FORCE),
+		regenerate = hasFlag(args, ARG_REGENERATE),
 		dryRun = hasFlag(args, ARG_DRY_RUN),
 		model = parseOptionalStringArg(args, ARG_MODEL_PREFIX),
 		draftId = parseOptionalIntArg(args, ARG_DRAFT_ID_PREFIX),
@@ -89,6 +93,7 @@ internal fun parseImageGenerationCliConfig(args: Array<String>): ImageGeneration
 	)
 	return ImageGenerationCliConfig(
 		options = options,
+		providerOverride = parseOptionalStringArg(args, ARG_PROVIDER_PREFIX),
 		imageSizeOverride = parseOptionalStringArg(args, ARG_IMAGE_SIZE_PREFIX),
 		aspectRatioOverride = parseOptionalStringArg(args, ARG_ASPECT_RATIO_PREFIX),
 		thinkingLevelOverride = parseOptionalStringArg(args, ARG_THINKING_LEVEL_PREFIX),

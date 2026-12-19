@@ -9,7 +9,7 @@ import app.purecipes.backend.ai.recipe.StepGenerationOptions
 import app.purecipes.backend.db.Db
 
 private const val ARG_DRY_RUN = "--dry-run"
-private const val ARG_FORCE = "--force"
+private const val ARG_REGENERATE = "--regenerate"
 private const val ARG_BATCH_API = "--batch-api"
 private const val ARG_LIMIT_PREFIX = "--limit="
 private const val ARG_DRAFT_ID_PREFIX = "--draft-id="
@@ -50,7 +50,7 @@ fun main(args: Array<String>) {
 internal fun parseStepGenerationOptions(args: Array<String>): StepGenerationOptions =
 	StepGenerationOptions(
 		limit = parseOptionalIntArg(args, ARG_LIMIT_PREFIX),
-		force = hasFlag(args, ARG_FORCE),
+		regenerate = hasFlag(args, ARG_REGENERATE),
 		dryRun = hasFlag(args, ARG_DRY_RUN),
 		useBatchApi = hasFlag(args, ARG_BATCH_API),
 		model = parseOptionalStringArg(args, ARG_MODEL_PREFIX),
