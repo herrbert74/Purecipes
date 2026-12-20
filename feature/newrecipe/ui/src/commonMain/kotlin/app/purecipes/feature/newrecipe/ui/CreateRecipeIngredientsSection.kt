@@ -21,12 +21,11 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,6 +48,13 @@ import app.purecipes.shared.ui.component.atom.PurecipesButton
 import app.purecipes.shared.ui.component.atom.PurecipesTextButton
 import app.purecipes.shared.ui.icon.AppIcons
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.button.AdaptiveButton
+import com.mohamedrejeb.calf.ui.button.AdaptiveIconButton
+import com.mohamedrejeb.calf.ui.dialog.AdaptiveBasicAlertDialog
+import com.mohamedrejeb.calf.ui.dialog.uikit.AlertDialogIosAction
+import com.mohamedrejeb.calf.ui.dialog.uikit.AlertDialogIosActionStyle
+import com.mohamedrejeb.calf.ui.dialog.uikit.AlertDialogIosTextField
+import com.mohamedrejeb.calf.ui.dialog.uikit.rememberAlertDialogIosProperties
 
 internal const val INGREDIENTS_ADD_BUTTON_TAG = "createRecipeAddIngredientButton"
 internal const val INGREDIENTS_PASTE_BUTTON_TAG = "createRecipePasteIngredientsButton"
@@ -133,7 +139,7 @@ internal fun CreateRecipeIngredientsSection(
 			}
 		}
 
-		FilledTonalButton(
+		AdaptiveButton(
 			onClick = {
 				val newIndex = ingredientRows.items.size
 				expandedRows.keys.toList().forEach { index ->
@@ -146,6 +152,8 @@ internal fun CreateRecipeIngredientsSection(
 				.fillMaxWidth()
 				.bringIntoViewRequester(addButtonBringIntoViewRequester)
 				.testTag(INGREDIENTS_ADD_BUTTON_TAG),
+			colors = ButtonDefaults.filledTonalButtonColors(),
+			elevation = ButtonDefaults.filledTonalButtonElevation(),
 		) {
 			Text(text = "Add ingredient")
 		}
@@ -238,7 +246,7 @@ private fun IngredientRowEditor(
 				}
 			}
 			if (canRemove) {
-				IconButton(onClick = onRemoveRowClick) {
+				AdaptiveIconButton(onClick = onRemoveRowClick) {
 					Icon(
 						imageVector = AppIcons.Delete,
 						contentDescription = "Remove ingredient ${index + 1}",
@@ -316,7 +324,7 @@ private fun IngredientExpandedEditor(
 					onRowChange(row.copy(alternatives = alternatives))
 				},
 				trailing = {
-					IconButton(onClick = { onRemoveAlternativeClick(altIndex) }) {
+					AdaptiveIconButton(onClick = { onRemoveAlternativeClick(altIndex) }) {
 						Icon(
 							imageVector = AppIcons.Delete,
 							contentDescription = "Remove alternative",
@@ -413,34 +421,63 @@ private fun PasteIngredientsDialog(
 	onDismiss: () -> Unit,
 	onConfirm: (String) -> Unit,
 ) {
-	AlertDialog(
+	AdaptiveBasicAlertDialog(
 		onDismissRequest = onDismiss,
-		confirmButton = {
-			PurecipesButton(
-				text = "Paste",
-				onClick = { onConfirm(pasteText) },
-				enabled = pasteText.isNotBlank(),
-			)
-		},
-		dismissButton = {
-			PurecipesTextButton(
-				text = "Cancel",
-				onClick = onDismiss,
-			)
-		},
-		title = { Text(text = "Paste ingredient list") },
-		text = {
-			OutlinedTextField(
-				value = pasteText,
-				onValueChange = onPasteTextChange,
-				modifier = Modifier
-					.fillMaxWidth()
-					.testTag(INGREDIENTS_PASTE_FIELD_TAG),
-				label = { Text(text = "One ingredient per line") },
-				supportingText = {
-					Text(text = "Use optional: and or the same way as before.")
+		iosProperties = rememberAlertDialogIosProperties(
+			title = "Paste ingredient list",
+			text = "Use optional: and or the same way as before.",
+			actions = listOf(
+				AlertDialogIosAction(
+					title = "Paste",
+					style = AlertDialogIosActionStyle.Default,
+					onClick = { onConfirm(pasteText) },
+					enabled = pasteText.isNotBlank(),
+				),
+				AlertDialogIosAction(
+					title = "Cancel",
+					style = AlertDialogIosActionStyle.Cancel,
+					onClick = onDismiss,
+				),
+			),
+			textFields = listOf(
+				AlertDialogIosTextField(
+					placeholder = "One ingredient per line",
+					initialValue = pasteText,
+					onValueChange = onPasteTextChange,
+				),
+			),
+		),
+		materialContent = {
+			AlertDialog(
+				onDismissRequest = onDismiss,
+				confirmButton = {
+					PurecipesButton(
+						text = "Paste",
+						onClick = { onConfirm(pasteText) },
+						enabled = pasteText.isNotBlank(),
+					)
 				},
-				minLines = 5,
+				dismissButton = {
+					PurecipesTextButton(
+						text = "Cancel",
+						onClick = onDismiss,
+					)
+				},
+				title = { Text(text = "Paste ingredient list") },
+				text = {
+					OutlinedTextField(
+						value = pasteText,
+						onValueChange = onPasteTextChange,
+						modifier = Modifier
+							.fillMaxWidth()
+							.testTag(INGREDIENTS_PASTE_FIELD_TAG),
+						label = { Text(text = "One ingredient per line") },
+						supportingText = {
+							Text(text = "Use optional: and or the same way as before.")
+						},
+						minLines = 5,
+					)
+				},
 			)
 		},
 	)

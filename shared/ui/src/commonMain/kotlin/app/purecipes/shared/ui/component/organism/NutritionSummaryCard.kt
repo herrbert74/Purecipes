@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -15,6 +14,7 @@ import app.purecipes.shared.domain.model.MeasurementSystem
 import app.purecipes.shared.domain.model.NutritionSummary
 import app.purecipes.shared.ui.component.atom.headingSemantics
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import kotlin.math.roundToInt
 
 const val NUTRITION_SUMMARY_CARD_TAG = "nutritionSummaryCard"
@@ -46,7 +46,7 @@ fun NutritionSummaryCard(
 
 			when {
 				isLoading ->
-					CircularProgressIndicator(
+					AdaptiveCircularProgressIndicator(
 						strokeWidth = PurecipesTheme.space.quark,
 					)
 

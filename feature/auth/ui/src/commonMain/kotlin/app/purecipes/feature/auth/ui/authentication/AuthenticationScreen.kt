@@ -7,11 +7,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -28,9 +25,15 @@ import app.purecipes.feature.auth.ui.profile.SignedInContent
 import app.purecipes.shared.ui.component.atom.ErrorText
 import app.purecipes.shared.ui.component.atom.headingSemantics
 import app.purecipes.shared.ui.component.atom.includeInParentAccessibilityContainer
+import app.purecipes.shared.ui.component.molecule.AdaptiveScreenTopBar
 import app.purecipes.shared.ui.icon.AppIcons
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.button.AdaptiveIconButton
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
+import com.mohamedrejeb.calf.ui.navigation.UIKitUIBarButtonItem
+import com.mohamedrejeb.calf.ui.uikit.UIKitImage
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
 import purecipes.shared.ui.generated.resources.Res
 import purecipes.shared.ui.generated.resources.open_settings
@@ -70,25 +73,32 @@ fun AuthenticationScreen(
 	initializeGoogleAuthenticationProvider(googleWebClientId)
 	val consentState by viewModel.consentState.collectAsState()
 
-	Scaffold(
+	AdaptiveScaffold(
 		modifier = modifier.fillMaxSize(),
 		topBar = {
-			TopAppBar(
-				modifier = Modifier.includeInParentAccessibilityContainer(),
-				title = {
+			AdaptiveScreenTopBar(
+				title = "Account",
+				titleContent = {
 					Text(
 						text = "Account",
 						modifier = Modifier.testTag(AUTH_SCREEN_TITLE_TAG).headingSemantics(),
 					)
 				},
 				actions = {
-					IconButton(onClick = onOpenSettings) {
+					AdaptiveIconButton(onClick = onOpenSettings) {
 						Icon(
 							imageVector = AppIcons.Settings,
 							contentDescription = stringResource(Res.string.open_settings),
 						)
 					}
 				},
+				iosTrailingItems = persistentListOf(
+					UIKitUIBarButtonItem.image(
+						image = UIKitImage.Vector(AppIcons.Settings),
+						label = stringResource(Res.string.open_settings),
+						onClick = onOpenSettings,
+					),
+				),
 			)
 		},
 	) { innerPadding ->
@@ -150,13 +160,10 @@ fun AuthenticationScreen(
 @Composable
 private fun AuthenticationScreenErrorPreview() {
 	PurecipesTheme(darkTheme = false) {
-		Scaffold(
+		AdaptiveScaffold(
 			modifier = Modifier.fillMaxSize(),
 			topBar = {
-				TopAppBar(
-					modifier = Modifier.includeInParentAccessibilityContainer(),
-					title = { Text(text = "Account", modifier = Modifier.headingSemantics()) },
-				)
+				AdaptiveScreenTopBar(title = "Account")
 			},
 		) { innerPadding ->
 			Column(

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,6 +17,7 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import app.purecipes.shared.ui.icon.AppIcons
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.toggle.AdaptiveSwitch
 import org.jetbrains.compose.resources.stringResource
 import purecipes.shared.ui.generated.resources.Res
 import purecipes.shared.ui.generated.resources.private_recipe_premium
@@ -74,7 +74,7 @@ internal fun CreateRecipePrivacySection(
 						contentDescription = stringResource(Res.string.private_recipe_premium),
 					)
 				}
-				Switch(
+				AdaptiveSwitch(
 					checked = isPrivate,
 					onCheckedChange = null,
 					enabled = canMakePrivate,

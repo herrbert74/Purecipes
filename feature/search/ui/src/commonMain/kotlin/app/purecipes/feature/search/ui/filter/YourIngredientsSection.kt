@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +27,12 @@ import app.purecipes.shared.domain.model.LikelyIngredientMatch
 import app.purecipes.shared.ui.component.atom.PurecipesButton
 import app.purecipes.shared.ui.component.atom.PurecipesTextButton
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.dialog.AdaptiveBasicAlertDialog
+import com.mohamedrejeb.calf.ui.dialog.uikit.AlertDialogIosAction
+import com.mohamedrejeb.calf.ui.dialog.uikit.AlertDialogIosActionStyle
+import com.mohamedrejeb.calf.ui.dialog.uikit.AlertDialogIosTextField
+import com.mohamedrejeb.calf.ui.dialog.uikit.rememberAlertDialogIosProperties
+import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
 
@@ -154,85 +159,116 @@ internal fun AddIngredientDialog(
 		}
 	}
 
-	AlertDialog(
+	AdaptiveBasicAlertDialog(
 		onDismissRequest = onDismiss,
 		modifier = Modifier.testTag(ADD_INGREDIENT_DIALOG_TAG),
-		title = { Text(text = "Add ingredient") },
-		text = {
-			Column(verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.s)) {
-				OutlinedTextField(
-					value = query,
+		iosProperties = rememberAlertDialogIosProperties(
+			title = "Add ingredient",
+			actions = listOf(
+				AlertDialogIosAction(
+					title = confirmButtonLabel,
+					style = AlertDialogIosActionStyle.Default,
+					onClick = { onAdd(trimmedQuery) },
+					enabled = trimmedQuery.isNotEmpty(),
+				),
+				AlertDialogIosAction(
+					title = "Cancel",
+					style = AlertDialogIosActionStyle.Cancel,
+					onClick = onDismiss,
+				),
+			),
+			textFields = listOf(
+				AlertDialogIosTextField(
+					placeholder = "Ingredient name",
+					initialValue = query,
 					onValueChange = {
 						query = it
 						onQueryChange(it)
 					},
-					modifier = Modifier
-						.fillMaxWidth()
-						.testTag(ADD_INGREDIENT_NAME_FIELD_TAG),
-					label = { Text(text = "Ingredient name") },
-					singleLine = true,
-				)
-				if (catalogueMatch != null) {
-					Text(
-						text = "Matches $catalogueMatch in our catalogue.",
-						style = PurecipesTheme.typography.bodyMedium,
-						color = PurecipesTheme.colorScheme.onSurfaceVariant,
-					)
-					if (catalogueMatch !in pantryIngredients && catalogueMatch !in excludedIngredients) {
-						PurecipesTextButton(
-							text = "Use $catalogueMatch",
-							onClick = { onAdd(catalogueMatch) },
-							modifier = Modifier.testTag(ADD_INGREDIENT_USE_CATALOGUE_BUTTON_TAG),
+				),
+			),
+		),
+		materialContent = {
+			AlertDialog(
+				onDismissRequest = onDismiss,
+				title = { Text(text = "Add ingredient") },
+				text = {
+					Column(verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.s)) {
+						OutlinedTextField(
+							value = query,
+							onValueChange = {
+								query = it
+								onQueryChange(it)
+							},
+							modifier = Modifier
+								.fillMaxWidth()
+								.testTag(ADD_INGREDIENT_NAME_FIELD_TAG),
+							label = { Text(text = "Ingredient name") },
+							singleLine = true,
 						)
-					}
-				}
-				when {
-					trimmedQuery in pantryIngredients -> Text(
-						text = "Already in your pantry.",
-						style = PurecipesTheme.typography.bodyMedium,
-					)
+						if (catalogueMatch != null) {
+							Text(
+								text = "Matches $catalogueMatch in our catalogue.",
+								style = PurecipesTheme.typography.bodyMedium,
+								color = PurecipesTheme.colorScheme.onSurfaceVariant,
+							)
+							if (catalogueMatch !in pantryIngredients && catalogueMatch !in excludedIngredients) {
+								PurecipesTextButton(
+									text = "Use $catalogueMatch",
+									onClick = { onAdd(catalogueMatch) },
+									modifier = Modifier.testTag(ADD_INGREDIENT_USE_CATALOGUE_BUTTON_TAG),
+								)
+							}
+						}
+						when {
+							trimmedQuery in pantryIngredients -> Text(
+								text = "Already in your pantry.",
+								style = PurecipesTheme.typography.bodyMedium,
+							)
 
-					trimmedQuery in excludedIngredients -> Text(
-						text = "Currently excluded from search results.",
-						style = PurecipesTheme.typography.bodyMedium,
-					)
-				}
-				if (isLoading) {
-					CircularProgressIndicator()
-				}
-				preview?.exactMatches.orEmpty().forEach { match ->
-					Text(
-						text = ingredientMatchLabel(match.ingredient, match.recipeCount),
-						style = PurecipesTheme.typography.bodyMedium,
-					)
-				}
-				preview?.likelyMatches.orEmpty().forEach { match ->
-					Column(verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.xs)) {
-						Text(
-							text = "Did you mean ${match.ingredient}? " +
-								ingredientMatchCountLabel(match.recipeCount),
-							style = PurecipesTheme.typography.bodyMedium,
-						)
-						PurecipesTextButton(
-							text = "Use ${match.ingredient}",
-							onClick = { onAdd(match.ingredient) },
-						)
+							trimmedQuery in excludedIngredients -> Text(
+								text = "Currently excluded from search results.",
+								style = PurecipesTheme.typography.bodyMedium,
+							)
+						}
+						if (isLoading) {
+							AdaptiveCircularProgressIndicator()
+						}
+						preview?.exactMatches.orEmpty().forEach { match ->
+							Text(
+								text = ingredientMatchLabel(match.ingredient, match.recipeCount),
+								style = PurecipesTheme.typography.bodyMedium,
+							)
+						}
+						preview?.likelyMatches.orEmpty().forEach { match ->
+							Column(verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.xs)) {
+								Text(
+									text = "Did you mean ${match.ingredient}? " +
+										ingredientMatchCountLabel(match.recipeCount),
+									style = PurecipesTheme.typography.bodyMedium,
+								)
+								PurecipesTextButton(
+									text = "Use ${match.ingredient}",
+									onClick = { onAdd(match.ingredient) },
+								)
+							}
+						}
 					}
-				}
-			}
-		},
-		confirmButton = {
-			PurecipesButton(
-				text = confirmButtonLabel,
-				onClick = { onAdd(trimmedQuery) },
-				enabled = trimmedQuery.isNotEmpty(),
-				modifier = Modifier.testTag(ADD_INGREDIENT_CONFIRM_BUTTON_TAG),
-			)
-		},
-		dismissButton = {
-			PurecipesTextButton(
-				text = "Cancel",
-				onClick = onDismiss,
+				},
+				confirmButton = {
+					PurecipesButton(
+						text = confirmButtonLabel,
+						onClick = { onAdd(trimmedQuery) },
+						enabled = trimmedQuery.isNotEmpty(),
+						modifier = Modifier.testTag(ADD_INGREDIENT_CONFIRM_BUTTON_TAG),
+					)
+				},
+				dismissButton = {
+					PurecipesTextButton(
+						text = "Cancel",
+						onClick = onDismiss,
+					)
+				},
 			)
 		},
 	)

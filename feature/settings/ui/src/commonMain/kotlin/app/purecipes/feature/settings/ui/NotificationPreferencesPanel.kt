@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,6 +20,7 @@ import app.purecipes.shared.domain.model.NotificationPreferences
 import app.purecipes.shared.ui.component.atom.PurecipesOutlinedButton
 import app.purecipes.shared.ui.component.molecule.SectionHeader
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.toggle.AdaptiveSwitch
 
 @Composable
 internal fun NotificationPreferencesPanel(
@@ -123,7 +123,7 @@ private fun NotificationToggleRow(
 				color = PurecipesTheme.colorScheme.onSurfaceVariant,
 			)
 		}
-		Switch(
+		AdaptiveSwitch(
 			checked = checked,
 			onCheckedChange = null,
 		)

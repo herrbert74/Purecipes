@@ -6,9 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,8 +17,9 @@ import app.purecipes.shared.ui.component.atom.ErrorText
 import app.purecipes.shared.ui.component.atom.PurecipesButton
 import app.purecipes.shared.ui.component.atom.PurecipesTextButton
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.sheet.AdaptiveBottomSheet
+import com.mohamedrejeb.calf.ui.sheet.rememberAdaptiveSheetState
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CookingCookbookSheet(
 	showSheet: Boolean,
@@ -47,7 +46,10 @@ internal fun CookingCookbookSheet(
 			suggestion.trim().lowercase() !in existingCookbookNamesNormalized
 		}
 	}
-	ModalBottomSheet(onDismissRequest = onDismiss) {
+	AdaptiveBottomSheet(
+		onDismissRequest = onDismiss,
+		adaptiveSheetState = rememberAdaptiveSheetState(),
+	) {
 		Column(
 			modifier = Modifier
 				.fillMaxWidth()

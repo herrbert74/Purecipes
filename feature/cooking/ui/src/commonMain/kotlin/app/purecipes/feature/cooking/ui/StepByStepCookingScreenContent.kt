@@ -2,17 +2,15 @@ package app.purecipes.feature.cooking.ui
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.purecipes.shared.domain.model.Cuisine
 import app.purecipes.shared.domain.model.IngredientGroup
 import app.purecipes.shared.domain.model.RecipeDetails
 import app.purecipes.shared.domain.model.RecipeIngredient
-import app.purecipes.shared.ui.component.atom.BackNavigationButton
+import app.purecipes.shared.ui.component.molecule.AdaptiveScreenTopBar
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
 
 @Composable
 fun StepByStepCookingScreenContent(
@@ -25,14 +23,12 @@ fun StepByStepCookingScreenContent(
 	isFavoriteUpdating: Boolean = false,
 ) {
 	PurecipesTheme(darkTheme = darkTheme) {
-		Scaffold(
+		AdaptiveScaffold(
 			modifier = modifier.fillMaxSize(),
 			topBar = {
-				TopAppBar(
-					title = { Text(text = recipe.title) },
-					navigationIcon = {
-						BackNavigationButton(onBack = {})
-					},
+				AdaptiveScreenTopBar(
+					title = recipe.title,
+					onBack = {},
 				)
 			},
 		) { innerPadding ->

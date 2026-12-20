@@ -1,7 +1,5 @@
 package app.purecipes.feature.auth.ui.signin
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -9,6 +7,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.purecipes.shared.ui.component.atom.PurecipesButton
 import app.purecipes.shared.ui.component.atom.PurecipesTextButton
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.dialog.AdaptiveAlertDialog
 
 @Composable
 internal fun ForgotPasswordConfirmDialog(
@@ -16,25 +15,28 @@ internal fun ForgotPasswordConfirmDialog(
 	onDismiss: () -> Unit,
 	onConfirm: () -> Unit,
 ) {
-	AlertDialog(
-		modifier = Modifier.testTag(SIGN_IN_FORGOT_PASSWORD_DIALOG_TAG),
-		onDismissRequest = onDismiss,
-		confirmButton = {
+	AdaptiveAlertDialog(
+		onConfirm = onConfirm,
+		onDismiss = onDismiss,
+		confirmText = "Send email",
+		dismissText = "Cancel",
+		title = "Reset password?",
+		text = "Send a password reset email to $email?",
+		materialConfirmButton = {
 			PurecipesButton(
 				text = "Send email",
 				onClick = onConfirm,
 				modifier = Modifier.testTag(SIGN_IN_FORGOT_PASSWORD_DIALOG_CONFIRM_TAG),
 			)
 		},
-		dismissButton = {
+		materialDismissButton = {
 			PurecipesTextButton(
 				text = "Cancel",
 				onClick = onDismiss,
 				modifier = Modifier.testTag(SIGN_IN_FORGOT_PASSWORD_DIALOG_DISMISS_TAG),
 			)
 		},
-		title = { Text(text = "Reset password?") },
-		text = { Text(text = "Send a password reset email to $email?") },
+		modifier = Modifier.testTag(SIGN_IN_FORGOT_PASSWORD_DIALOG_TAG),
 	)
 }
 

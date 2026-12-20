@@ -7,11 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -20,8 +15,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import app.purecipes.feature.search.domain.model.SearchPreferences
 import app.purecipes.feature.subscription.domain.model.MonetisationDebugOverrides
 import app.purecipes.feature.subscription.ui.GoPremiumSettingsPanel
@@ -29,17 +24,17 @@ import app.purecipes.feature.subscription.ui.MonetisationDebugOverridesPanel
 import app.purecipes.shared.domain.model.MeasurementPreferences
 import app.purecipes.shared.domain.model.MeasurementSystem
 import app.purecipes.shared.domain.model.NotificationPreferences
-import app.purecipes.shared.ui.component.atom.headingSemantics
 import app.purecipes.shared.ui.component.atom.includeInParentAccessibilityContainer
-import app.purecipes.shared.ui.icon.AppIcons
+import app.purecipes.shared.ui.component.molecule.AdaptiveScreenTopBar
+import app.purecipes.shared.ui.component.molecule.adaptiveMaterialTopBarNestedScroll
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
-import org.jetbrains.compose.resources.stringResource
-import purecipes.shared.ui.generated.resources.Res
-import purecipes.shared.ui.generated.resources.back
+
+internal const val SETTINGS_CONTENT_TAG = "settingsContent"
 
 private const val PRIVACY_POLICY_URL = "https://purecipes.app/privacy"
 private const val TERMS_OF_SERVICE_URL = "https://purecipes.app/terms"
@@ -88,23 +83,15 @@ fun SettingsScreen(
 	val topAppBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(
 		rememberTopAppBarState(),
 	)
-	Scaffold(
+	AdaptiveScaffold(
 		modifier = modifier
 			.fillMaxSize()
-			.nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
+			.adaptiveMaterialTopBarNestedScroll(topAppBarScrollBehavior),
 		topBar = {
-			TopAppBar(
-				modifier = Modifier.includeInParentAccessibilityContainer(),
-				title = { Text(text = "Settings", modifier = Modifier.headingSemantics()) },
+			AdaptiveScreenTopBar(
+				title = "Settings",
+				onBack = onBack,
 				scrollBehavior = topAppBarScrollBehavior,
-				navigationIcon = {
-					IconButton(onClick = onBack) {
-						Icon(
-							imageVector = AppIcons.ArrowBack,
-							contentDescription = stringResource(Res.string.back),
-						)
-					}
-				},
 			)
 		},
 	) { innerPadding ->
@@ -112,6 +99,7 @@ fun SettingsScreen(
 			modifier = Modifier
 				.fillMaxSize()
 				.verticalScroll(scrollState)
+				.testTag(SETTINGS_CONTENT_TAG)
 				.includeInParentAccessibilityContainer()
 				.padding(innerPadding)
 				.padding(

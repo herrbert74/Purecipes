@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Devices
@@ -15,8 +13,10 @@ import app.purecipes.shared.domain.model.Appliance
 import app.purecipes.shared.domain.model.Cuisine
 import app.purecipes.shared.domain.model.MeasurementSystem
 import app.purecipes.shared.domain.model.NutritionSummary
+import app.purecipes.shared.ui.component.molecule.AdaptiveScreenTopBar
 import app.purecipes.shared.ui.component.organism.NutritionSummaryCard
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
 
@@ -175,12 +175,10 @@ internal fun CreateRecipeForm(
 @Composable
 private fun CreateRecipeFormLightPreview() {
 	PurecipesTheme(darkTheme = false) {
-		Scaffold(
+		AdaptiveScaffold(
 			modifier = Modifier.fillMaxSize(),
 			topBar = {
-				TopAppBar(
-					title = { Text(text = "Create recipe") },
-				)
+				AdaptiveScreenTopBar(title = "Create recipe")
 			},
 		) { innerPadding ->
 			Column(

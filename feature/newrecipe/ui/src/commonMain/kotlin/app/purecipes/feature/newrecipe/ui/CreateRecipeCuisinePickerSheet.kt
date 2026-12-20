@@ -8,7 +8,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
@@ -17,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import app.purecipes.shared.domain.model.Cuisine
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.sheet.AdaptiveBottomSheet
+import com.mohamedrejeb.calf.ui.sheet.rememberAdaptiveSheetState
 
 internal const val CUISINE_NONE_OPTION_TAG = "createRecipeCuisineNoneOption"
 
@@ -30,7 +31,10 @@ internal fun CreateRecipeCuisinePickerSheet(
 	val itemCount = cuisineOptions.size + 1
 	val colors = createRecipeSegmentedListColors()
 
-	ModalBottomSheet(onDismissRequest = onDismiss) {
+	AdaptiveBottomSheet(
+		onDismissRequest = onDismiss,
+		adaptiveSheetState = rememberAdaptiveSheetState(),
+	) {
 		Text(
 			text = "Cuisine",
 			style = PurecipesTheme.typography.titleMedium,

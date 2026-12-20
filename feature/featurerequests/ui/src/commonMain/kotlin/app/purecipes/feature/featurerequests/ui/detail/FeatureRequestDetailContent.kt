@@ -9,14 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,10 +23,10 @@ import app.purecipes.shared.domain.model.FeatureRequest
 import app.purecipes.shared.domain.model.FeatureRequestComment
 import app.purecipes.shared.domain.model.FeatureRequestStatus
 import app.purecipes.shared.ui.component.atom.ErrorText
-import app.purecipes.shared.ui.component.atom.headingSemantics
-import app.purecipes.shared.ui.component.atom.includeInParentAccessibilityContainer
-import app.purecipes.shared.ui.icon.AppIcons
+import app.purecipes.shared.ui.component.molecule.AdaptiveScreenTopBar
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
+import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -46,20 +41,12 @@ internal fun FeatureRequestDetailContent(
 	callbacks: FeatureRequestDetailCallbacks,
 	modifier: Modifier = Modifier,
 ) {
-	Scaffold(
+	AdaptiveScaffold(
 		modifier = modifier.fillMaxSize(),
 		topBar = {
-			TopAppBar(
-				modifier = Modifier.includeInParentAccessibilityContainer(),
-				title = { Text(text = "Feature request", modifier = Modifier.headingSemantics()) },
-				navigationIcon = {
-					IconButton(onClick = callbacks.onBack) {
-						Icon(
-							imageVector = AppIcons.ArrowBack,
-							contentDescription = "Back",
-						)
-					}
-				},
+			AdaptiveScreenTopBar(
+				title = "Feature request",
+				onBack = callbacks.onBack,
 			)
 		},
 	) { innerPadding ->
@@ -73,12 +60,12 @@ internal fun FeatureRequestDetailContent(
 			) {
 				val errorMessage = state.errorMessage
 				if (errorMessage == null) {
-					CircularProgressIndicator()
+					AdaptiveCircularProgressIndicator()
 				} else {
 					ErrorText(text = errorMessage, textAlign = TextAlign.Center)
 				}
 			}
-			return@Scaffold
+			return@AdaptiveScaffold
 		}
 
 		Column(modifier = Modifier.padding(innerPadding).fillMaxSize()) {

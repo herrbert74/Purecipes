@@ -2,7 +2,6 @@ package app.purecipes.feature.search.ui.filter
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.Text
@@ -13,6 +12,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import app.purecipes.shared.ui.icon.AppIcons
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.button.AdaptiveIconButton
 import org.jetbrains.compose.resources.stringResource
 import purecipes.shared.ui.generated.resources.Res
 import purecipes.shared.ui.generated.resources.ingredient_state_excluded
@@ -59,7 +59,7 @@ internal fun CustomIngredientChip(
 		modifier = modifier.semantics { stateDescription = chipStateDescription },
 		label = { Text(item) },
 		trailingIcon = {
-			IconButton(
+			AdaptiveIconButton(
 				onClick = onRemove,
 				modifier = Modifier
 					.size(InputChipDefaults.IconSize)

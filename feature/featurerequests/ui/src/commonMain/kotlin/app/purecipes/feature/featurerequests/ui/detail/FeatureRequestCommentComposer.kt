@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.purecipes.shared.ui.icon.AppIcons
 import app.purecipes.shared.ui.preview.PurecipesPreviewScaffold
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.button.AdaptiveIconButton
 
 internal const val FEATURE_REQUEST_COMMENT_INPUT_TAG = "featureRequestCommentInput"
 
@@ -49,7 +49,7 @@ internal fun FeatureRequestCommentComposer(
 			singleLine = true,
 			enabled = !isSending,
 		)
-		IconButton(
+		AdaptiveIconButton(
 			onClick = {
 				onSubmit(commentField)
 				commentField = ""

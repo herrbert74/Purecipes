@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,6 +23,7 @@ import app.purecipes.shared.ui.component.paging.PaginationState
 import app.purecipes.shared.ui.icon.AppIcons
 import app.purecipes.shared.ui.preview.PurecipesPreviewScaffold
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -56,7 +56,7 @@ internal fun FeatureRequestsListContent(
 		}
 		if (state.isLoading && state.featureRequests.isEmpty()) {
 			Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-				CircularProgressIndicator()
+				AdaptiveCircularProgressIndicator()
 			}
 		} else if (state.featureRequests.isEmpty() && state.totalMatches == 0) {
 			Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {

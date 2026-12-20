@@ -74,6 +74,8 @@ internal fun CreateRecipeAboutSection(
 ) {
 	var showCuisineSheet by remember { mutableStateOf(false) }
 	var showAppliancesSheet by remember { mutableStateOf(false) }
+	val showCuisinePicker = rememberShowAfterKeyboardDismissed { showCuisineSheet = true }
+	val showAppliancesPicker = rememberShowAfterKeyboardDismissed { showAppliancesSheet = true }
 	val colors = createRecipeSegmentedListColors()
 
 	Column(verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.s)) {
@@ -125,7 +127,7 @@ internal fun CreateRecipeAboutSection(
 		)
 		Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
 			SegmentedListItem(
-				onClick = { showCuisineSheet = true },
+				onClick = showCuisinePicker,
 				shapes = ListItemDefaults.segmentedShapes(
 					index = CUISINE_ITEM_INDEX,
 					count = METADATA_GROUP_ITEM_COUNT,
@@ -144,7 +146,7 @@ internal fun CreateRecipeAboutSection(
 				content = { Text(text = "Cuisine") },
 			)
 			SegmentedListItem(
-				onClick = { showAppliancesSheet = true },
+				onClick = showAppliancesPicker,
 				shapes = ListItemDefaults.segmentedShapes(
 					index = APPLIANCES_ITEM_INDEX,
 					count = METADATA_GROUP_ITEM_COUNT,

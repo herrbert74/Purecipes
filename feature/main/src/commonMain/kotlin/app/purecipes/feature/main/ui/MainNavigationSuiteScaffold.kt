@@ -28,9 +28,14 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import app.purecipes.shared.ui.component.usesNativeIosBars
 import app.purecipes.shared.ui.theme.LocalPurecipesSpace
 import app.purecipes.shared.ui.theme.LocalReducedMotion
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveNavigationBar
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
+import com.mohamedrejeb.calf.ui.navigation.UIKitUITabBarItem
+import com.mohamedrejeb.calf.ui.uikit.UIKitImage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -53,6 +58,7 @@ internal fun MainNavigationSuiteScaffold(
 		isNavBarVisible = isNavBarVisible,
 		isImeVisible = isImeVisible,
 		navSuiteType = navSuiteType,
+		hideOnIme = !usesNativeIosBars(),
 	)
 	val scaffoldState = rememberNavigationSuiteScaffoldState()
 	val scope = rememberCoroutineScope()
@@ -74,41 +80,69 @@ internal fun MainNavigationSuiteScaffold(
 	LaunchedEffect(effectiveNavBarVisible, isBottomBar, selectedTab.stackId) {
 		scrollConnection.reset(visible = effectiveNavBarVisible)
 	}
-	val bottomBarPadding = if (effectiveNavBarVisible && isBottomBar) 80.dp else 0.dp
+	val bottomBarPadding = if (effectiveNavBarVisible && isBottomBar && !isImeVisible) 80.dp else 0.dp
 	CompositionLocalProvider(
 		LocalPurecipesSpace provides PurecipesTheme.space.copy(bottomBar = bottomBarPadding),
 	) {
-		NavigationSuiteScaffold(
-			modifier = modifier.fillMaxSize(),
-			state = scaffoldState,
-			navigationItems = {
-				mainTabs.forEach { tab ->
-					NavigationSuiteItem(
-						selected = tab.stackId == selectedTab.stackId,
-						onClick = { onTabSelect(tab) },
-						icon = {
-							Icon(
-								imageVector = tab.icon,
-								contentDescription = tab.label,
-							)
-						},
-						label = { Text(text = tab.label) },
-					)
-				}
-			},
-		) {
-			Box(
-				modifier = Modifier
-					.fillMaxSize()
-					.then(
-						if (isBottomBar) {
-							Modifier.nestedScroll(scrollConnection)
-						} else {
-							Modifier
-						},
-					),
+		if (usesNativeIosBars() && isBottomBar) {
+			AdaptiveScaffold(
+				modifier = modifier.fillMaxSize(),
+				bottomBar = {
+					if (effectiveNavBarVisible) {
+						AdaptiveNavigationBar(
+							iosItems = mainTabs.map { tab ->
+								UIKitUITabBarItem(
+									title = tab.label,
+									image = UIKitImage.Vector(tab.icon),
+								)
+							},
+							iosSelectedIndex = mainTabs.indexOfFirst { tab ->
+								tab.stackId == selectedTab.stackId
+							}.coerceAtLeast(0),
+							iosOnItemSelected = { index ->
+								onTabSelect(mainTabs[index])
+							},
+						)
+					}
+				},
 			) {
-				content()
+				Box(modifier = Modifier.fillMaxSize()) {
+					content()
+				}
+			}
+		} else {
+			NavigationSuiteScaffold(
+				modifier = modifier.fillMaxSize(),
+				state = scaffoldState,
+				navigationItems = {
+					mainTabs.forEach { tab ->
+						NavigationSuiteItem(
+							selected = tab.stackId == selectedTab.stackId,
+							onClick = { onTabSelect(tab) },
+							icon = {
+								Icon(
+									imageVector = tab.icon,
+									contentDescription = tab.label,
+								)
+							},
+							label = { Text(text = tab.label) },
+						)
+					}
+				},
+			) {
+				Box(
+					modifier = Modifier
+						.fillMaxSize()
+						.then(
+							if (isBottomBar) {
+								Modifier.nestedScroll(scrollConnection)
+							} else {
+								Modifier
+							},
+						),
+				) {
+					content()
+				}
 			}
 		}
 	}
@@ -124,7 +158,8 @@ internal fun isNavigationSuiteVisible(
 	isNavBarVisible: Boolean,
 	isImeVisible: Boolean,
 	navSuiteType: NavigationSuiteType,
-): Boolean = isNavBarVisible && !(isImeVisible && isBottomBarNavigationSuite(navSuiteType))
+	hideOnIme: Boolean = true,
+): Boolean = isNavBarVisible && !(hideOnIme && isImeVisible && isBottomBarNavigationSuite(navSuiteType))
 
 internal fun shouldHideNavigationSuiteOnScroll(
 	isNavBarVisible: Boolean,

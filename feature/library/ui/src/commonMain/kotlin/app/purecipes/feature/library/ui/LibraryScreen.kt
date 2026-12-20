@@ -4,15 +4,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -25,7 +22,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import app.purecipes.feature.ads.ui.BannerAdViewModel
@@ -37,8 +33,11 @@ import app.purecipes.feature.library.ui.myrecipes.MyRecipesTabContent
 import app.purecipes.shared.domain.model.CookbookSummary
 import app.purecipes.shared.ui.component.atom.ErrorText
 import app.purecipes.shared.ui.component.atom.headingSemantics
-import app.purecipes.shared.ui.component.atom.includeInParentAccessibilityContainer
+import app.purecipes.shared.ui.component.molecule.AdaptiveScreenTopBar
+import app.purecipes.shared.ui.component.molecule.adaptiveMaterialTopBarNestedScroll
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
+import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.collections.immutable.toImmutableList
 
@@ -97,14 +96,14 @@ fun LibraryScreen(
 	val topAppBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(
 		rememberTopAppBarState(),
 	)
-	Scaffold(
+	AdaptiveScaffold(
 		modifier = modifier
 			.fillMaxSize()
-			.nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
+			.adaptiveMaterialTopBarNestedScroll(topAppBarScrollBehavior),
 		topBar = {
-			TopAppBar(
-				modifier = Modifier.includeInParentAccessibilityContainer(),
-				title = {
+			AdaptiveScreenTopBar(
+				title = "Library",
+				titleContent = {
 					Text(
 						text = "Library",
 						modifier = Modifier.testTag(LIBRARY_TITLE_TAG).headingSemantics(),
@@ -120,7 +119,7 @@ fun LibraryScreen(
 				onRequestLogIn = onRequestLogIn,
 				modifier = Modifier.padding(innerPadding),
 			)
-			return@Scaffold
+			return@AdaptiveScaffold
 		}
 
 		if (viewModel.isImportingSharedCookbook) {
@@ -130,9 +129,9 @@ fun LibraryScreen(
 					.fillMaxSize(),
 				contentAlignment = Alignment.Center,
 			) {
-				CircularProgressIndicator()
+				AdaptiveCircularProgressIndicator()
 			}
-			return@Scaffold
+			return@AdaptiveScaffold
 		}
 
 		viewModel.sharedCookbookImportErrorMessage?.let { message ->
@@ -145,7 +144,7 @@ fun LibraryScreen(
 			) {
 				ErrorText(text = message, textAlign = TextAlign.Center)
 			}
-			return@Scaffold
+			return@AdaptiveScaffold
 		}
 
 		Column(modifier = Modifier.padding(innerPadding)) {

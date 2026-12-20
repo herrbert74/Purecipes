@@ -15,9 +15,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -45,6 +43,8 @@ import app.purecipes.shared.ui.component.atom.PurecipesButton
 import app.purecipes.shared.ui.component.atom.VerticalScrollbar
 import app.purecipes.shared.ui.icon.appliance.icon
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.sheet.AdaptiveBottomSheet
+import com.mohamedrejeb.calf.ui.sheet.rememberAdaptiveSheetState
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
@@ -72,7 +72,6 @@ internal fun FilterBottomSheet(
 	keyIngredients: ImmutableSet<String>,
 	ingredientMatchPreview: IngredientMatchResponse?,
 	isIngredientMatchLoading: Boolean,
-	sheetState: SheetState,
 	onDismiss: () -> Unit,
 	onFiltersChange: (SearchFilters) -> Unit,
 	onKeyIngredientsChange: (Set<String>) -> Unit,
@@ -88,9 +87,9 @@ internal fun FilterBottomSheet(
 	isPremium: Boolean = false,
 	onOpenPaywall: (String) -> Unit = {},
 ) {
-	ModalBottomSheet(
+	AdaptiveBottomSheet(
 		onDismissRequest = onDismiss,
-		sheetState = sheetState,
+		adaptiveSheetState = rememberAdaptiveSheetState(skipPartiallyExpanded = true),
 	) {
 		FilterBottomSheetContent(
 			filters = filters,

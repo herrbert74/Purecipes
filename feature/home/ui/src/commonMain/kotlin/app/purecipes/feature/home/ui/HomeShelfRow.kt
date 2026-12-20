@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -36,6 +35,7 @@ import app.purecipes.shared.ui.component.paging.PaginationState
 import app.purecipes.shared.ui.component.paging.rememberLazyListSelectedItemReveal
 import app.purecipes.shared.ui.preview.PurecipesPreviewScaffold
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 
 internal const val HOME_SHELF_ROW_LIST_TAG_PREFIX = "homeShelfRowList:"
 internal const val HOME_SHELF_SEE_ALL_TAG_PREFIX = "homeShelfSeeAll:"
@@ -94,7 +94,7 @@ internal fun HomeShelfRow(
 				horizontal = PurecipesTheme.space.m,
 			),
 			newPageProgressIndicator = {
-				CircularProgressIndicator(
+				AdaptiveCircularProgressIndicator(
 					modifier = Modifier.padding(horizontal = PurecipesTheme.space.s),
 				)
 			},

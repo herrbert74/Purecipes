@@ -110,6 +110,7 @@ class RecipeDetailsScreenTest {
 			}
 		}
 
+		onNodeWithTag(RECIPE_DETAILS_TOP_BAR_TAG).assertIsDisplayed()
 		onNodeWithText("Roasted Carrots").assertIsDisplayed()
 		onNodeWithText("Sweet and savory side dish.").assertIsDisplayed()
 		onNodeWithTag(RECIPE_DETAILS_CONTENT_TAG)

@@ -42,6 +42,7 @@ androidx-work = "2.12.0"
 #autoBind = "2.0.0"
 babestudios-base = "3.2.1"
 buildKonfig = "0.24.1"
+calf = "1.0.0"
 compose-screenshotTesting = "0.0.1-alpha17"
 #chucker = "4.2.0"
 coil = "3.7.0"
@@ -194,6 +195,8 @@ baBeStudios-baseKotlin = { module = "io.bitbucket.babestudios:base-kotlin", vers
 baBeStudios-baseData = { module = "io.bitbucket.babestudios:base-data", version.ref = "babestudios-base" }
 baBeStudios-baseAndroid = { module = "io.bitbucket.babestudios:base-android", version.ref = "babestudios-base" }
 baBeStudios-baseCompose = { module = "io.bitbucket.babestudios:base-compose", version.ref = "babestudios-base" }
+
+calf-ui = { module = "com.mohamedrejeb.calf:calf-ui", version.ref = "calf" }
 
 coil-core = { module = "io.coil-kt.coil3:coil", version.ref = "coil" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
