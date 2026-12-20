@@ -13,13 +13,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -30,17 +27,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.purecipes.shared.ui.component.atom.headingSemantics
 import app.purecipes.shared.ui.component.atom.includeInParentAccessibilityContainer
+import app.purecipes.shared.ui.component.molecule.AdaptiveScreenTopBar
 import app.purecipes.shared.ui.component.molecule.SectionHeader
 import app.purecipes.shared.ui.component.organism.USDA_NUTRITION_ATTRIBUTION
 import app.purecipes.shared.ui.icon.AppIcons
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
-import purecipes.shared.ui.generated.resources.Res
-import purecipes.shared.ui.generated.resources.back
 
 internal const val ABOUT_VERSION_ROW_TAG = "about_version_row"
 internal const val ABOUT_OSS_ROW_TAG = "about_oss_row"
@@ -57,20 +52,12 @@ fun AboutScreen(
 	val snackbarHostState = remember { SnackbarHostState() }
 	val scope = rememberCoroutineScope()
 
-	Scaffold(
+	AdaptiveScaffold(
 		modifier = modifier.fillMaxSize(),
 		topBar = {
-			TopAppBar(
-				modifier = Modifier.includeInParentAccessibilityContainer(),
-				title = { Text(text = "About", modifier = Modifier.headingSemantics()) },
-				navigationIcon = {
-					IconButton(onClick = onBack) {
-						Icon(
-							imageVector = AppIcons.ArrowBack,
-							contentDescription = stringResource(Res.string.back),
-						)
-					}
-				},
+			AdaptiveScreenTopBar(
+				title = "About",
+				onBack = onBack,
 			)
 		},
 		snackbarHost = { SnackbarHost(hostState = snackbarHostState) },

@@ -54,6 +54,7 @@ kotlin {
 
 		commonMain {
 			dependencies {
+				api(libs.calf.ui)
 				implementation(project(":shared:domain"))
 				implementation(libs.coil.compose)
 				implementation(libs.eygraber.composePlaceholderMaterial3)

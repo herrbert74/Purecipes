@@ -3,7 +3,6 @@ package app.purecipes.feature.newrecipe.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -20,6 +19,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import app.purecipes.shared.domain.ingredient.IngredientUnitTokens
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.dropdown.AdaptiveDropDown
+import com.mohamedrejeb.calf.ui.dropdown.AdaptiveDropDownItem
 
 @Composable
 internal fun IngredientUnitField(
@@ -30,6 +31,7 @@ internal fun IngredientUnitField(
 	testTag: String? = null,
 ) {
 	var expanded by remember { mutableStateOf(false) }
+	val showUnitMenu = rememberShowAfterKeyboardDismissed { expanded = true }
 	val selectedUnit = IngredientUnitTokens.canonicalUnit(value)
 	val options = remember(selectedUnit, suggestedUnits) {
 		buildList {
@@ -72,31 +74,45 @@ internal fun IngredientUnitField(
 					},
 				)
 				.semantics { contentDescription = "Unit" }
-				.clickable { expanded = true },
+				.clickable { showUnitMenu() },
 		)
-		DropdownMenu(
+		AdaptiveDropDown(
 			expanded = expanded,
 			onDismissRequest = { expanded = false },
-		) {
-			options.forEach { unit ->
-				DropdownMenuItem(
-					text = {
-						Text(
-							text = if (unit.isBlank()) {
-								"None"
-							} else {
-								unit
-							},
-							maxLines = 1,
-							overflow = TextOverflow.Ellipsis,
-						)
+			iosItems = options.map { unit ->
+				AdaptiveDropDownItem(
+					title = if (unit.isBlank()) {
+						"None"
+					} else {
+						unit
 					},
 					onClick = {
 						onValueChange(unit)
 						expanded = false
 					},
 				)
-			}
-		}
+			},
+			materialContent = {
+				options.forEach { unit ->
+					DropdownMenuItem(
+						text = {
+							Text(
+								text = if (unit.isBlank()) {
+									"None"
+								} else {
+									unit
+								},
+								maxLines = 1,
+								overflow = TextOverflow.Ellipsis,
+							)
+						},
+						onClick = {
+							onValueChange(unit)
+							expanded = false
+						},
+					)
+				}
+			},
+		)
 	}
 }

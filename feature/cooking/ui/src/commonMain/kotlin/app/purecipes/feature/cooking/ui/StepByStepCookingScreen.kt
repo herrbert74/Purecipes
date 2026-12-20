@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,12 +29,12 @@ import app.purecipes.shared.domain.model.Cuisine
 import app.purecipes.shared.domain.model.IngredientGroup
 import app.purecipes.shared.domain.model.RecipeDetails
 import app.purecipes.shared.domain.model.RecipeIngredient
-import app.purecipes.shared.ui.component.atom.BackNavigationButton
 import app.purecipes.shared.ui.component.atom.ShowLoading
 import app.purecipes.shared.ui.component.atom.headingSemantics
-import app.purecipes.shared.ui.component.atom.includeInParentAccessibilityContainer
+import app.purecipes.shared.ui.component.molecule.AdaptiveScreenTopBar
 import app.purecipes.shared.ui.component.molecule.CenteredMessageContent
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.delay
@@ -71,19 +69,17 @@ fun StepByStepCookingRoute(
 	}
 
 	Box(modifier = modifier.fillMaxSize()) {
-		Scaffold(
+		AdaptiveScaffold(
 			modifier = Modifier.fillMaxSize(),
 			topBar = {
-				TopAppBar(
-					modifier = Modifier.includeInParentAccessibilityContainer(),
-					title = {
+				AdaptiveScreenTopBar(
+					title = viewModel.recipeDetails?.title.orEmpty(),
+					onBack = onBack,
+					titleContent = {
 						Text(
 							text = viewModel.recipeDetails?.title.orEmpty(),
 							modifier = Modifier.headingSemantics(),
 						)
-					},
-					navigationIcon = {
-						BackNavigationButton(onBack = onBack)
 					},
 				)
 			},
@@ -105,7 +101,7 @@ fun StepByStepCookingRoute(
 					)
 
 				else -> StepByStepCookingScreen(
-					recipe = viewModel.recipeDetails ?: return@Scaffold,
+					recipe = viewModel.recipeDetails ?: return@AdaptiveScaffold,
 					canManageFavorites = canManageFavorites,
 					currentPageIndex = viewModel.currentPageIndex,
 					favoriteErrorMessage = viewModel.favoriteErrorMessage,

@@ -175,6 +175,7 @@ kotlin {
 				export(project(":feature:subscription:domain"))
 				export(project(":shared:domain"))
 				export(project(":shared:data"))
+				export(libs.calf.ui)
 			}
 		}
 	}
@@ -224,6 +225,7 @@ kotlin {
 				api(project(":feature:settings:data"))
 				api(project(":shared:data"))
 				api(project(":shared:domain"))
+				api(libs.calf.ui)
 				implementation(libs.metrox.viewmodel)
 			}
 		}

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -24,9 +23,15 @@ import app.purecipes.shared.ui.component.atom.BackNavigationButton
 import app.purecipes.shared.ui.component.atom.CloseNavigationButton
 import app.purecipes.shared.ui.component.atom.headingSemantics
 import app.purecipes.shared.ui.component.atom.includeInParentAccessibilityContainer
+import app.purecipes.shared.ui.icon.AppIcons
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveTopBar
+import com.mohamedrejeb.calf.ui.navigation.UIKitUIBarButtonItem
+import com.mohamedrejeb.calf.ui.navigation.UIKitUIBarButtonSystemItem
+import com.mohamedrejeb.calf.ui.uikit.UIKitImage
 import org.jetbrains.compose.resources.stringResource
 import purecipes.shared.ui.generated.resources.Res
+import purecipes.shared.ui.generated.resources.navigate_up
 import purecipes.shared.ui.generated.resources.share_recipe
 
 const val RECIPE_DETAILS_TOP_BAR_TAG = "recipeDetailsTopBar"
@@ -65,7 +70,9 @@ internal fun RecipeDetailsTopBar(
 			)
 		}
 		val buttonAlpha = BUTTON_BACKGROUND_ALPHA * (1f - containerColor.alpha)
-		TopAppBar(
+		val shareLabel = stringResource(Res.string.share_recipe)
+		val backLabel = stringResource(Res.string.navigate_up)
+		AdaptiveTopBar(
 			title = {
 				if (titleAlpha > 0f) {
 					Text(
@@ -96,7 +103,7 @@ internal fun RecipeDetailsTopBar(
 				if (!isPrivate) {
 					ShareIconButton(
 						onShare = onShare,
-						contentDescription = stringResource(Res.string.share_recipe),
+						contentDescription = shareLabel,
 						modifier = Modifier
 							.clip(CircleShape)
 							.background(PurecipesTheme.colorScheme.surface.copy(alpha = buttonAlpha)),
@@ -109,6 +116,33 @@ internal fun RecipeDetailsTopBar(
 			modifier = Modifier
 				.testTag(RECIPE_DETAILS_TOP_BAR_TAG)
 				.includeInParentAccessibilityContainer(),
+			iosTitle = if (titleAlpha > 0f) title else "",
+			iosLeadingItems = if (showBackNavigation) {
+				listOf(
+					UIKitUIBarButtonItem.back(
+						label = backLabel,
+						onClick = onBack,
+					),
+				)
+			} else {
+				listOf(
+					UIKitUIBarButtonItem.systemItem(
+						systemItem = UIKitUIBarButtonSystemItem.Close,
+						onClick = onBack,
+					),
+				)
+			},
+			iosTrailingItems = if (isPrivate) {
+				emptyList()
+			} else {
+				listOf(
+					UIKitUIBarButtonItem.image(
+						image = UIKitImage.Vector(AppIcons.Share),
+						label = shareLabel,
+						onClick = onShare,
+					),
+				)
+			},
 		)
 	}
 }

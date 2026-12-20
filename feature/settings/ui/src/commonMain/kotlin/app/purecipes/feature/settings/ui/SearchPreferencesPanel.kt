@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,6 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.purecipes.feature.search.domain.model.SearchPreferences
 import app.purecipes.shared.ui.component.molecule.SectionHeader
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.toggle.AdaptiveSwitch
 
 internal const val SEARCH_PREFERENCES_RECIPE_FILTERS_SWITCH_TAG = "searchPreferencesRecipeFiltersSwitch"
 
@@ -53,7 +53,7 @@ internal fun SearchPreferencesPanel(
 				subtitle = "Apply diet, cuisine, and time filters when searching by name.",
 				modifier = Modifier.weight(1f).padding(end = PurecipesTheme.space.m),
 			)
-			Switch(
+			AdaptiveSwitch(
 				checked = preferences.applyRecipeFiltersToTitleSearch,
 				onCheckedChange = null,
 			)

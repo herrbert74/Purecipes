@@ -2,17 +2,16 @@ package app.purecipes.feature.library.ui
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import app.purecipes.shared.ui.component.atom.PurecipesButton
+import app.purecipes.shared.ui.component.molecule.AdaptiveScreenTopBar
 import app.purecipes.shared.ui.component.molecule.EmptyStateContent
 import app.purecipes.shared.ui.icon.AppIcons
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
 
 @Composable
 internal fun LibrarySignedOutContent(
@@ -43,12 +42,10 @@ internal fun LibrarySignedOutContent(
 @Composable
 private fun LibrarySignedOutContentLightPreview() {
 	PurecipesTheme(darkTheme = false) {
-		Scaffold(
+		AdaptiveScaffold(
 			modifier = Modifier.fillMaxSize(),
 			topBar = {
-				TopAppBar(
-					title = { Text(text = "Favorites") },
-				)
+				AdaptiveScreenTopBar(title = "Favorites")
 			},
 		) { innerPadding ->
 			LibrarySignedOutContent(

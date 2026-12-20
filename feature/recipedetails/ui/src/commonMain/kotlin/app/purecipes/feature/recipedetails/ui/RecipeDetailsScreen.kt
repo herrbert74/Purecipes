@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,6 +30,11 @@ import app.purecipes.shared.ui.component.atom.PurecipesButton
 import app.purecipes.shared.ui.component.atom.PurecipesTextButton
 import app.purecipes.shared.ui.component.atom.ShowLoading
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.dialog.AdaptiveBasicAlertDialog
+import com.mohamedrejeb.calf.ui.dialog.uikit.AlertDialogIosAction
+import com.mohamedrejeb.calf.ui.dialog.uikit.AlertDialogIosActionStyle
+import com.mohamedrejeb.calf.ui.dialog.uikit.rememberAlertDialogIosProperties
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -96,7 +100,7 @@ fun RecipeDetailsScreen(
 			.fillMaxSize()
 			.recipeDetailsEdgeSwipeBack(edgeSwipeBackState),
 	) {
-		Scaffold(
+		AdaptiveScaffold(
 			modifier = Modifier.fillMaxSize(),
 			bottomBar = {
 				BannerAd(viewModel = bannerAdViewModel)
@@ -105,100 +109,128 @@ fun RecipeDetailsScreen(
 				WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
 			),
 		) { innerPadding ->
-			if (viewModel.showMeasurementMismatchDialog) {
-				AlertDialog(
-					onDismissRequest = viewModel::dismissMeasurementMismatchDialog,
-					confirmButton = {
-						PurecipesButton(
-							text = "Convert recipe",
-							onClick = viewModel::convertCurrentRecipe,
-						)
-					},
-					dismissButton = {
-						PurecipesTextButton(
-							text = "Keep original",
-							onClick = viewModel::dismissMeasurementMismatchDialog,
-						)
-					},
-					title = { Text(text = "Measurement system mismatch") },
-					text = {
-						Column(verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.s)) {
-							Text(text = "This recipe uses measurements outside your preferred system.")
-							PurecipesTextButton(
-								text = "Update my preferences",
-								onClick = onOpenMeasurementPreferences,
+			Box(modifier = Modifier.fillMaxSize()) {
+				if (viewModel.showMeasurementMismatchDialog) {
+					AdaptiveBasicAlertDialog(
+						onDismissRequest = viewModel::dismissMeasurementMismatchDialog,
+						iosProperties = rememberAlertDialogIosProperties(
+							title = "Measurement system mismatch",
+							text = "This recipe uses measurements outside your preferred system.",
+							actions = listOf(
+								AlertDialogIosAction(
+									title = "Convert recipe",
+									style = AlertDialogIosActionStyle.Default,
+									onClick = viewModel::convertCurrentRecipe,
+								),
+								AlertDialogIosAction(
+									title = "Update my preferences",
+									style = AlertDialogIosActionStyle.Default,
+									onClick = onOpenMeasurementPreferences,
+								),
+								AlertDialogIosAction(
+									title = "Keep original",
+									style = AlertDialogIosActionStyle.Cancel,
+									onClick = viewModel::dismissMeasurementMismatchDialog,
+								),
+							),
+						),
+						materialContent = {
+							AlertDialog(
+								onDismissRequest = viewModel::dismissMeasurementMismatchDialog,
+								confirmButton = {
+									PurecipesButton(
+										text = "Convert recipe",
+										onClick = viewModel::convertCurrentRecipe,
+									)
+								},
+								dismissButton = {
+									PurecipesTextButton(
+										text = "Keep original",
+										onClick = viewModel::dismissMeasurementMismatchDialog,
+									)
+								},
+								title = { Text(text = "Measurement system mismatch") },
+								text = {
+									Column(verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.s)) {
+										Text(text = "This recipe uses measurements outside your preferred system.")
+										PurecipesTextButton(
+											text = "Update my preferences",
+											onClick = onOpenMeasurementPreferences,
+										)
+									}
+								},
 							)
-						}
-					},
-				)
-			}
-			when {
-				viewModel.isLoading -> ShowLoading(
-					modifier = Modifier
-						.fillMaxSize()
-						.padding(innerPadding)
-						.padding(top = LOADING_TOP_PADDING),
-				)
+						},
+					)
+				}
+				when {
+					viewModel.isLoading -> ShowLoading(
+						modifier = Modifier
+							.fillMaxSize()
+							.padding(innerPadding)
+							.padding(top = LOADING_TOP_PADDING),
+					)
 
-				viewModel.errorMessage != null -> RecipeDetailsMessageScreen(
-					message = viewModel.errorMessage ?: "Unknown error",
+					viewModel.errorMessage != null -> RecipeDetailsMessageScreen(
+						message = viewModel.errorMessage ?: "Unknown error",
+						onBack = onBack,
+						modifier = Modifier
+							.fillMaxSize()
+							.padding(innerPadding)
+							.padding(top = LOADING_TOP_PADDING),
+					)
+
+					viewModel.recipeDetails != null -> RecipeDetailsContent(
+						canManageFavorites = canManageFavorites,
+						favoriteErrorMessage = viewModel.favoriteErrorMessage,
+						isFavoriteUpdating = viewModel.isFavoriteUpdating,
+						isRecipeConverted = viewModel.isRecipeConverted,
+						recipe = viewModel.recipeDetails ?: return@AdaptiveScaffold,
+						recipeCookbooks = RecipeCookbooksList(viewModel.recipeCookbooks.toList()),
+						showNutrition = viewModel.recipeDetails?.nutrition?.hasDisplayableData() == true,
+						onShowNutrition = { showNutritionDialog = true },
+						onShowCookbookSheet = {
+							viewModel.prepareCookbookPicker()
+							showCookbookSheet = true
+						},
+						onStartCooking = { onStartCooking(recipeId) },
+						onToggleFavorite = viewModel::toggleFavorite,
+						modifier = Modifier.fillMaxSize(),
+						preferredMeasurementSystem = viewModel.preferredMeasurementSystem,
+						transitionKey = transitionKey,
+						bottomPadding = innerPadding.calculateBottomPadding(),
+						listState = listState,
+					)
+
+					else -> RecipeDetailsMessageScreen(
+						message = "Recipe not found",
+						onBack = onBack,
+						modifier = Modifier
+							.fillMaxSize()
+							.padding(innerPadding)
+							.padding(top = LOADING_TOP_PADDING),
+					)
+				}
+
+				RecipeDetailsTopBar(
+					title = viewModel.recipeDetails?.title ?: "Recipe details",
+					showBackNavigation = showBackNavigation,
+					isPrivate = viewModel.recipeDetails?.isPrivate == true,
 					onBack = onBack,
-					modifier = Modifier
-						.fillMaxSize()
-						.padding(innerPadding)
-						.padding(top = LOADING_TOP_PADDING),
-				)
-
-				viewModel.recipeDetails != null -> RecipeDetailsContent(
-					canManageFavorites = canManageFavorites,
-					favoriteErrorMessage = viewModel.favoriteErrorMessage,
-					isFavoriteUpdating = viewModel.isFavoriteUpdating,
-					isRecipeConverted = viewModel.isRecipeConverted,
-					recipe = viewModel.recipeDetails ?: return@Scaffold,
-					recipeCookbooks = RecipeCookbooksList(viewModel.recipeCookbooks.toList()),
-					showNutrition = viewModel.recipeDetails?.nutrition?.hasDisplayableData() == true,
-					onShowNutrition = { showNutritionDialog = true },
-					onShowCookbookSheet = {
-						viewModel.prepareCookbookPicker()
-						showCookbookSheet = true
+					onShare = viewModel::shareCurrentRecipe,
+					containerColor = if (viewModel.recipeDetails != null) {
+						PurecipesTheme.colorScheme.surface.copy(alpha = topBarAlpha)
+					} else {
+						PurecipesTheme.colorScheme.surface
 					},
-					onStartCooking = { onStartCooking(recipeId) },
-					onToggleFavorite = viewModel::toggleFavorite,
-					modifier = Modifier.fillMaxSize(),
-					preferredMeasurementSystem = viewModel.preferredMeasurementSystem,
-					transitionKey = transitionKey,
-					bottomPadding = innerPadding.calculateBottomPadding(),
-					listState = listState,
-				)
-
-				else -> RecipeDetailsMessageScreen(
-					message = "Recipe not found",
-					onBack = onBack,
-					modifier = Modifier
-						.fillMaxSize()
-						.padding(innerPadding)
-						.padding(top = LOADING_TOP_PADDING),
+					titleAlpha = if (viewModel.recipeDetails != null) {
+						titleAlpha
+					} else {
+						1f
+					},
 				)
 			}
 		}
-
-		RecipeDetailsTopBar(
-			title = viewModel.recipeDetails?.title ?: "Recipe details",
-			showBackNavigation = showBackNavigation,
-			isPrivate = viewModel.recipeDetails?.isPrivate == true,
-			onBack = onBack,
-			onShare = viewModel::shareCurrentRecipe,
-			containerColor = if (viewModel.recipeDetails != null) {
-				PurecipesTheme.colorScheme.surface.copy(alpha = topBarAlpha)
-			} else {
-				PurecipesTheme.colorScheme.surface
-			},
-			titleAlpha = if (viewModel.recipeDetails != null) {
-				titleAlpha
-			} else {
-				1f
-			},
-		)
 
 		RecipeDetailsNutritionOverlay(
 			nutrition = viewModel.recipeDetails?.nutrition,

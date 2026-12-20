@@ -11,7 +11,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +23,8 @@ import app.purecipes.shared.domain.model.Appliance
 import app.purecipes.shared.ui.component.atom.PurecipesTextButton
 import app.purecipes.shared.ui.icon.appliance.icon
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.sheet.AdaptiveBottomSheet
+import com.mohamedrejeb.calf.ui.sheet.rememberAdaptiveSheetState
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentSetOf
 
@@ -41,7 +42,10 @@ internal fun CreateRecipeAppliancesPickerSheet(
 	val itemCount = applianceOptions.size
 	val colors = createRecipeSegmentedListColors()
 
-	ModalBottomSheet(onDismissRequest = onDismiss) {
+	AdaptiveBottomSheet(
+		onDismissRequest = onDismiss,
+		adaptiveSheetState = rememberAdaptiveSheetState(),
+	) {
 		Row(
 			modifier = Modifier
 				.fillMaxWidth()

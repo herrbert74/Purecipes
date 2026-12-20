@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -21,7 +19,6 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -30,16 +27,20 @@ import app.purecipes.feature.ads.ui.BannerAdViewModel
 import app.purecipes.feature.ads.ui.InlineListBannerAdSlot
 import app.purecipes.feature.sharing.ui.ShareIconButton
 import app.purecipes.shared.domain.model.RecipeSummary
-import app.purecipes.shared.ui.component.atom.BackNavigationButton
-import app.purecipes.shared.ui.component.atom.CloseNavigationButton
 import app.purecipes.shared.ui.component.atom.ErrorText
 import app.purecipes.shared.ui.component.atom.headingSemantics
-import app.purecipes.shared.ui.component.atom.includeInParentAccessibilityContainer
+import app.purecipes.shared.ui.component.molecule.AdaptiveScreenTopBar
+import app.purecipes.shared.ui.component.molecule.adaptiveMaterialTopBarNestedScroll
 import app.purecipes.shared.ui.component.organism.RecipeCard
 import app.purecipes.shared.ui.component.paging.PaginatedLazyVerticalGrid
 import app.purecipes.shared.ui.component.paging.PaginationState
+import app.purecipes.shared.ui.icon.AppIcons
 import app.purecipes.shared.ui.theme.PurecipesTheme
 import coil3.compose.AsyncImage
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
+import com.mohamedrejeb.calf.ui.navigation.UIKitUIBarButtonItem
+import com.mohamedrejeb.calf.ui.uikit.UIKitImage
+import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
 import purecipes.shared.ui.generated.resources.Res
 import purecipes.shared.ui.generated.resources.share_cookbook
@@ -64,15 +65,17 @@ internal fun CookbookDetailContent(
 	val topAppBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(
 		rememberTopAppBarState(),
 	)
-	Scaffold(
+	AdaptiveScaffold(
 		modifier = modifier
 			.fillMaxSize()
-			.nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
+			.adaptiveMaterialTopBarNestedScroll(topAppBarScrollBehavior),
 		topBar = {
-			TopAppBar(
-				modifier = Modifier.includeInParentAccessibilityContainer(),
+			AdaptiveScreenTopBar(
+				title = title,
+				onBack = onBack,
+				useCloseNavigation = !showBackNavigation,
 				scrollBehavior = topAppBarScrollBehavior,
-				title = {
+				titleContent = {
 					Row(
 						verticalAlignment = Alignment.CenterVertically,
 						horizontalArrangement = Arrangement.spacedBy(PurecipesTheme.space.s),
@@ -94,19 +97,19 @@ internal fun CookbookDetailContent(
 						)
 					}
 				},
-				navigationIcon = {
-					if (showBackNavigation) {
-						BackNavigationButton(onBack = onBack)
-					} else {
-						CloseNavigationButton(onClose = onBack)
-					}
-				},
 				actions = {
 					ShareIconButton(
 						onShare = onShare,
 						contentDescription = stringResource(Res.string.share_cookbook),
 					)
 				},
+				iosTrailingItems = persistentListOf(
+					UIKitUIBarButtonItem.image(
+						image = UIKitImage.Vector(AppIcons.Share),
+						label = stringResource(Res.string.share_cookbook),
+						onClick = onShare,
+					),
+				),
 			)
 		},
 	) { innerPadding ->

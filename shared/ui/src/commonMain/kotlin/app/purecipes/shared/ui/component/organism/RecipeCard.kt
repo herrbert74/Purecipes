@@ -13,7 +13,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +38,7 @@ import app.purecipes.shared.ui.component.recipeImageSharedElement
 import app.purecipes.shared.ui.icon.AppIcons
 import app.purecipes.shared.ui.theme.PurecipesTheme
 import coil3.compose.AsyncImage
+import com.mohamedrejeb.calf.ui.button.AdaptiveIconButton
 import kotlinx.collections.immutable.toImmutableSet
 import org.jetbrains.compose.resources.stringResource
 import purecipes.shared.ui.generated.resources.Res
@@ -131,7 +131,7 @@ fun RecipeCard(
 							)
 						}
 						if (onEditClick != null) {
-							IconButton(
+							AdaptiveIconButton(
 								onClick = onEditClick,
 								modifier = Modifier.testTag("$RECIPE_CARD_EDIT_BUTTON_TAG_PREFIX${recipe.id}"),
 							) {
@@ -143,7 +143,7 @@ fun RecipeCard(
 							}
 						}
 						if (onDeleteClick != null) {
-							IconButton(
+							AdaptiveIconButton(
 								onClick = onDeleteClick,
 								modifier = Modifier.testTag("$RECIPE_CARD_DELETE_BUTTON_TAG_PREFIX${recipe.id}"),
 							) {

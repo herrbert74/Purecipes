@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import app.purecipes.shared.ui.icon.AppIcons
 import app.purecipes.shared.ui.preview.PurecipesPreviewScaffold
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.button.AdaptiveIconButton
 import org.jetbrains.compose.resources.stringResource
 import purecipes.shared.ui.generated.resources.Res
 import purecipes.shared.ui.generated.resources.dismiss_timer
@@ -115,7 +115,7 @@ internal fun CookingFloatingTimerChip(
 				style = PurecipesTheme.typography.titleMedium,
 				color = contentColor,
 			)
-			IconButton(onClick = onDismiss) {
+			AdaptiveIconButton(onClick = onDismiss) {
 				Icon(
 					imageVector = AppIcons.Close,
 					contentDescription = stringResource(Res.string.dismiss_timer),

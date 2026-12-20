@@ -1,12 +1,12 @@
 package app.purecipes.feature.newrecipe.ui
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import app.purecipes.shared.ui.component.atom.PurecipesButton
 import app.purecipes.shared.ui.component.atom.PurecipesTextButton
+import com.mohamedrejeb.calf.ui.dialog.AdaptiveAlertDialog
+import com.mohamedrejeb.calf.ui.dialog.uikit.AlertDialogIosActionStyle
 
 internal const val CLEAR_FORM_DIALOG_CONFIRM_TAG = "createRecipeClearFormDialogConfirm"
 
@@ -32,22 +32,26 @@ internal fun CreateRecipeClearFormDialog(
 		"Clear form"
 	}
 
-	AlertDialog(
-		onDismissRequest = onDismiss,
-		confirmButton = {
+	AdaptiveAlertDialog(
+		onConfirm = onConfirm,
+		onDismiss = onDismiss,
+		confirmText = confirmLabel,
+		dismissText = "Cancel",
+		title = title,
+		text = message,
+		materialConfirmButton = {
 			PurecipesButton(
 				text = confirmLabel,
 				onClick = onConfirm,
 				modifier = Modifier.testTag(CLEAR_FORM_DIALOG_CONFIRM_TAG),
 			)
 		},
-		dismissButton = {
+		materialDismissButton = {
 			PurecipesTextButton(
 				text = "Cancel",
 				onClick = onDismiss,
 			)
 		},
-		title = { Text(text = title) },
-		text = { Text(text = message) },
+		iosConfirmButtonStyle = AlertDialogIosActionStyle.Destructive,
 	)
 }

@@ -27,7 +27,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import app.purecipes.shared.ui.icon.AppIcons
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.button.AdaptiveIconButton
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import purecipes.shared.ui.generated.resources.Res
@@ -200,7 +200,7 @@ internal fun CreateRecipeStepCard(
 				onDragEnd = onDragEnd,
 			)
 			if (canRemove) {
-				IconButton(
+				AdaptiveIconButton(
 					onClick = onRemoveClick,
 					modifier = Modifier.testTag("$STEP_REMOVE_BUTTON_TAG_PREFIX$index"),
 				) {
@@ -228,7 +228,7 @@ internal fun CreateRecipeStepCard(
 					verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.s),
 				) {
 					Row {
-						IconButton(
+						AdaptiveIconButton(
 							onClick = onMoveUpClick,
 							enabled = canMoveUp,
 							modifier = Modifier.testTag("$STEP_MOVE_UP_BUTTON_TAG_PREFIX$index"),
@@ -238,7 +238,7 @@ internal fun CreateRecipeStepCard(
 								contentDescription = moveUpLabel,
 							)
 						}
-						IconButton(
+						AdaptiveIconButton(
 							onClick = onMoveDownClick,
 							enabled = canMoveDown,
 							modifier = Modifier.testTag("$STEP_MOVE_DOWN_BUTTON_TAG_PREFIX$index"),

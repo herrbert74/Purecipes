@@ -4,10 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
@@ -17,8 +15,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import app.purecipes.feature.library.ui.favorites.FavoritesTabContent
 import app.purecipes.shared.domain.model.Cuisine
 import app.purecipes.shared.domain.model.RecipeSummary
+import app.purecipes.shared.ui.component.molecule.AdaptiveScreenTopBar
 import app.purecipes.shared.ui.component.paging.PaginationState
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -31,12 +31,10 @@ fun LibraryScreenContent(
 	selectedTabIndex: Int = 0,
 ) {
 	PurecipesTheme(darkTheme = darkTheme) {
-		Scaffold(
+		AdaptiveScaffold(
 			modifier = modifier.fillMaxSize(),
 			topBar = {
-				TopAppBar(
-					title = { Text(text = "Library") },
-				)
+				AdaptiveScreenTopBar(title = "Library")
 			},
 		) { innerPadding ->
 			Column(modifier = Modifier.padding(innerPadding)) {

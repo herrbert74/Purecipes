@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,6 +46,7 @@ import app.purecipes.shared.ui.component.atom.PurecipesOutlinedButton
 import app.purecipes.shared.ui.component.atom.colorFamily
 import app.purecipes.shared.ui.icon.AppIcons
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.button.AdaptiveButton
 
 internal const val COOKING_FINISHED_CONTENT_TAG = "cookingFinishedContent"
 internal const val COOKING_ADD_TO_COOKBOOK_BUTTON_TAG = "cookingAddToCookbookButton"
@@ -99,11 +99,13 @@ internal fun CookingFinishedContent(
 				modifier = Modifier.fillMaxWidth(),
 				horizontalArrangement = Arrangement.spacedBy(PurecipesTheme.space.s),
 			) {
-				FilledTonalButton(
+				AdaptiveButton(
 					onClick = onToggleFavorite,
 					enabled = canManageFavorites && !isFavoriteUpdating,
 					modifier = Modifier.weight(1f),
 					shape = RoundedCornerShape(PurecipesButtonDefaults.pillCorner),
+					colors = ButtonDefaults.filledTonalButtonColors(),
+					elevation = ButtonDefaults.filledTonalButtonElevation(),
 				) {
 					FavoriteHeartIcon(
 						selected = recipe.isFavorite,
@@ -113,10 +115,12 @@ internal fun CookingFinishedContent(
 					Text(text = favoriteButtonLabel(canManageFavorites, recipe.isFavorite))
 				}
 				if (!recipe.isPrivate) {
-					FilledTonalButton(
+					AdaptiveButton(
 						onClick = onShare,
 						modifier = Modifier.weight(1f),
 						shape = RoundedCornerShape(PurecipesButtonDefaults.pillCorner),
+						colors = ButtonDefaults.filledTonalButtonColors(),
+						elevation = ButtonDefaults.filledTonalButtonElevation(),
 					) {
 						Icon(
 							imageVector = AppIcons.Share,
@@ -129,13 +133,15 @@ internal fun CookingFinishedContent(
 				}
 			}
 			if (canManageFavorites && recipe.isFavorite) {
-				FilledTonalButton(
+				AdaptiveButton(
 					onClick = onShowCookbookSheet,
 					enabled = !isFavoriteUpdating,
 					modifier = Modifier
 						.fillMaxWidth()
 						.testTag(COOKING_ADD_TO_COOKBOOK_BUTTON_TAG),
 					shape = RoundedCornerShape(PurecipesButtonDefaults.pillCorner),
+					colors = ButtonDefaults.filledTonalButtonColors(),
+					elevation = ButtonDefaults.filledTonalButtonElevation(),
 				) {
 					Icon(
 						imageVector = AppIcons.MenuBookOutlined,

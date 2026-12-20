@@ -10,10 +10,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,11 +22,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import app.purecipes.feature.analytics.domain.model.AnalyticsPremiumFeature
-import app.purecipes.shared.ui.component.atom.BackNavigationButton
 import app.purecipes.shared.ui.component.atom.ErrorText
 import app.purecipes.shared.ui.component.atom.headingSemantics
 import app.purecipes.shared.ui.component.atom.includeInParentAccessibilityContainer
+import app.purecipes.shared.ui.component.molecule.AdaptiveScreenTopBar
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
+import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.collections.immutable.toImmutableSet
 
@@ -106,25 +105,22 @@ fun CreateRecipeScreen(
 		}
 	}
 
-	Scaffold(
+	AdaptiveScaffold(
 		modifier = modifier.fillMaxSize(),
 		topBar = {
-			TopAppBar(
-				modifier = Modifier.includeInParentAccessibilityContainer(),
-				title = {
+			val title = if (recipeId != null || viewModel.isEditing) {
+				"Edit recipe"
+			} else {
+				"Create recipe"
+			}
+			AdaptiveScreenTopBar(
+				title = title,
+				onBack = onBack,
+				titleContent = {
 					Text(
-						text = if (recipeId != null || viewModel.isEditing) {
-							"Edit recipe"
-						} else {
-							"Create recipe"
-						},
+						text = title,
 						modifier = Modifier.headingSemantics(),
 					)
-				},
-				navigationIcon = {
-					if (onBack != null) {
-						BackNavigationButton(onBack = onBack)
-					}
 				},
 			)
 		},
@@ -318,17 +314,12 @@ private fun CreateRecipeSignedOutScaffold(
 	onBack: (() -> Unit)? = null,
 	onRequestLogIn: () -> Unit = {},
 ) {
-	Scaffold(
+	AdaptiveScaffold(
 		modifier = modifier.fillMaxSize(),
 		topBar = {
-			TopAppBar(
-				modifier = Modifier.includeInParentAccessibilityContainer(),
-				title = { Text(text = "Create recipe", modifier = Modifier.headingSemantics()) },
-				navigationIcon = {
-					if (onBack != null) {
-						BackNavigationButton(onBack = onBack)
-					}
-				},
+			AdaptiveScreenTopBar(
+				title = "Create recipe",
+				onBack = onBack,
 			)
 		},
 	) { innerPadding ->
@@ -345,7 +336,7 @@ private fun CreateRecipeLoadingContent(modifier: Modifier = Modifier) {
 		modifier = modifier,
 		contentAlignment = Alignment.Center,
 	) {
-		CircularProgressIndicator()
+		AdaptiveCircularProgressIndicator()
 	}
 }
 

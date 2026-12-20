@@ -4,18 +4,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import app.purecipes.feature.analytics.domain.model.toDisplayText
 import app.purecipes.shared.ui.component.atom.PurecipesButton
-import app.purecipes.shared.ui.component.atom.headingSemantics
-import app.purecipes.shared.ui.component.atom.includeInParentAccessibilityContainer
+import app.purecipes.shared.ui.component.molecule.AdaptiveScreenTopBar
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 @Composable
@@ -25,13 +23,10 @@ fun ConsentPreferencesScreen(
 ) {
 	val consentState by viewModel.consentState.collectAsState()
 
-	Scaffold(
+	AdaptiveScaffold(
 		modifier = modifier.fillMaxSize(),
 		topBar = {
-			TopAppBar(
-				modifier = Modifier.includeInParentAccessibilityContainer(),
-				title = { Text(text = "Privacy", modifier = Modifier.headingSemantics()) },
-			)
+			AdaptiveScreenTopBar(title = "Privacy")
 		},
 	) { innerPadding ->
 		Column(

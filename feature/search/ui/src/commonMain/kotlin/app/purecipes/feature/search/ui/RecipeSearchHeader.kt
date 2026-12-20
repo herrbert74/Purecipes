@@ -11,7 +11,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -35,6 +34,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
+import app.purecipes.shared.ui.component.atom.PurecipesIconButton
 import app.purecipes.shared.ui.icon.AppIcons
 import app.purecipes.shared.ui.theme.PurecipesTheme
 import org.jetbrains.compose.resources.stringResource
@@ -117,7 +117,7 @@ internal fun RecipeSearchHeader(
 						),
 					verticalAlignment = Alignment.CenterVertically,
 				) {
-					IconButton(
+					PurecipesIconButton(
 						onClick = onCloseSearch,
 					) {
 						Icon(
@@ -150,7 +150,7 @@ internal fun RecipeSearchHeader(
 						),
 						trailingIcon = {
 							if (searchQuery.isNotEmpty()) {
-								IconButton(onClick = onClearSearchText) {
+								PurecipesIconButton(onClick = onClearSearchText) {
 									Icon(
 										imageVector = AppIcons.Clear,
 										contentDescription = stringResource(Res.string.clear_search_text),
@@ -164,7 +164,7 @@ internal fun RecipeSearchHeader(
 				}
 			}
 		} else {
-			IconButton(
+			PurecipesIconButton(
 				onClick = onExpandSearch,
 				modifier = Modifier
 					.testTag(RECIPE_SEARCH_COLLAPSED_BAR_TAG)

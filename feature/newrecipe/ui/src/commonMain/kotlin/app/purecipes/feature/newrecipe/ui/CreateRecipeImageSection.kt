@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -36,6 +35,7 @@ import app.purecipes.shared.ui.component.atom.PurecipesTextButton
 import app.purecipes.shared.ui.icon.AppIcons
 import app.purecipes.shared.ui.theme.PurecipesTheme
 import coil3.compose.AsyncImage
+import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 
 @Composable
 internal fun CreateRecipeImageSection(
@@ -230,7 +230,7 @@ private fun ImageImportPlaceholder(shape: RoundedCornerShape) {
 			horizontalAlignment = Alignment.CenterHorizontally,
 			verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.s),
 		) {
-			CircularProgressIndicator()
+			AdaptiveCircularProgressIndicator()
 			Text(
 				text = "Preparing image preview...",
 				style = PurecipesTheme.typography.bodyMedium,

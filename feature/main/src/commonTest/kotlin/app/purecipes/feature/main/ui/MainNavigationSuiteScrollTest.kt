@@ -69,4 +69,20 @@ class MainNavigationSuiteScrollTest {
 			navSuiteType = NavigationSuiteType.NavigationRail,
 		) shouldBe true
 	}
+
+	@Test
+	fun nativeIosBottomBarStaysVisibleWhileKeyboardIsOpen() {
+		isNavigationSuiteVisible(
+			isNavBarVisible = true,
+			isImeVisible = true,
+			navSuiteType = NavigationSuiteType.NavigationBar,
+			hideOnIme = false,
+		) shouldBe true
+		isNavigationSuiteVisible(
+			isNavBarVisible = false,
+			isImeVisible = true,
+			navSuiteType = NavigationSuiteType.NavigationBar,
+			hideOnIme = false,
+		) shouldBe false
+	}
 }

@@ -7,15 +7,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -31,17 +26,14 @@ import app.purecipes.feature.subscription.domain.model.SubscriptionPackageIdenti
 import app.purecipes.feature.subscription.domain.model.SubscriptionPlan
 import app.purecipes.shared.ui.component.atom.PurecipesButton
 import app.purecipes.shared.ui.component.atom.PurecipesOutlinedButton
-import app.purecipes.shared.ui.component.atom.headingSemantics
-import app.purecipes.shared.ui.component.atom.includeInParentAccessibilityContainer
-import app.purecipes.shared.ui.icon.AppIcons
+import app.purecipes.shared.ui.component.molecule.AdaptiveScreenTopBar
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
+import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import org.jetbrains.compose.resources.stringResource
-import purecipes.shared.ui.generated.resources.Res
-import purecipes.shared.ui.generated.resources.back
 
 internal const val PAYWALL_SCREEN_TAG = "paywallScreen"
 internal const val PAYWALL_PREMIUM_MESSAGE_TAG = "paywallPremiumMessage"
@@ -72,22 +64,14 @@ fun PaywallScreen(
 		snackbarHostState.showSnackbar(message)
 	}
 
-	Scaffold(
+	AdaptiveScaffold(
 		modifier = modifier
 			.fillMaxSize()
 			.testTag(PAYWALL_SCREEN_TAG),
 		topBar = {
-			TopAppBar(
-				modifier = Modifier.includeInParentAccessibilityContainer(),
-				title = { Text(text = "Go Premium", modifier = Modifier.headingSemantics()) },
-				navigationIcon = {
-					IconButton(onClick = onBack) {
-						Icon(
-							imageVector = AppIcons.ArrowBack,
-							contentDescription = stringResource(Res.string.back),
-						)
-					}
-				},
+			AdaptiveScreenTopBar(
+				title = "Go Premium",
+				onBack = onBack,
 			)
 		},
 		snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
@@ -169,7 +153,7 @@ private fun LoadingContent(modifier: Modifier = Modifier) {
 		verticalArrangement = Arrangement.Center,
 		horizontalAlignment = Alignment.CenterHorizontally,
 	) {
-		CircularProgressIndicator()
+		AdaptiveCircularProgressIndicator()
 	}
 }
 

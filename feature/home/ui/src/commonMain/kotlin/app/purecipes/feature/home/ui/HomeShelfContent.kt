@@ -6,11 +6,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -19,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Devices
@@ -28,15 +24,17 @@ import app.purecipes.feature.ads.ui.BannerAdViewModel
 import app.purecipes.feature.ads.ui.InlineListBannerAdSlot
 import app.purecipes.shared.domain.model.Cuisine
 import app.purecipes.shared.domain.model.RecipeSummary
-import app.purecipes.shared.ui.component.atom.BackNavigationButton
 import app.purecipes.shared.ui.component.atom.ErrorText
 import app.purecipes.shared.ui.component.atom.headingSemantics
-import app.purecipes.shared.ui.component.atom.includeInParentAccessibilityContainer
+import app.purecipes.shared.ui.component.molecule.AdaptiveScreenTopBar
+import app.purecipes.shared.ui.component.molecule.adaptiveMaterialTopBarNestedScroll
 import app.purecipes.shared.ui.component.organism.RecipeCard
 import app.purecipes.shared.ui.component.paging.PaginatedLazyVerticalGrid
 import app.purecipes.shared.ui.component.paging.PaginationState
 import app.purecipes.shared.ui.component.paging.rememberLazyGridSelectedItemReveal
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
+import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,15 +52,15 @@ internal fun HomeShelfContent(
 	val topAppBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(
 		rememberTopAppBarState(),
 	)
-	Scaffold(
+	AdaptiveScaffold(
 		modifier = modifier
 			.fillMaxSize()
-			.nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
+			.adaptiveMaterialTopBarNestedScroll(topAppBarScrollBehavior),
 		topBar = {
-			TopAppBar(
-				modifier = Modifier.includeInParentAccessibilityContainer(),
-				scrollBehavior = topAppBarScrollBehavior,
-				title = {
+			AdaptiveScreenTopBar(
+				title = title,
+				onBack = onBack,
+				titleContent = {
 					Text(
 						text = title,
 						modifier = Modifier.headingSemantics(),
@@ -70,9 +68,7 @@ internal fun HomeShelfContent(
 						overflow = TextOverflow.Ellipsis,
 					)
 				},
-				navigationIcon = {
-					BackNavigationButton(onBack = onBack)
-				},
+				scrollBehavior = topAppBarScrollBehavior,
 			)
 		},
 	) { innerPadding ->
@@ -93,7 +89,7 @@ internal fun HomeShelfContent(
 					.padding(innerPadding),
 				contentAlignment = Alignment.Center,
 			) {
-				CircularProgressIndicator()
+				AdaptiveCircularProgressIndicator()
 			}
 
 			else -> {

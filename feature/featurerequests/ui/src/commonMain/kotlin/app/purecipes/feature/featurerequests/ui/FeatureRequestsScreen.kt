@@ -5,10 +5,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -18,11 +15,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import app.purecipes.shared.ui.component.atom.headingSemantics
-import app.purecipes.shared.ui.component.atom.includeInParentAccessibilityContainer
+import app.purecipes.shared.ui.component.molecule.AdaptiveScreenTopBar
+import app.purecipes.shared.ui.component.molecule.adaptiveMaterialTopBarNestedScroll
 import app.purecipes.shared.ui.icon.AppIcons
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.collections.immutable.toImmutableList
 
@@ -53,28 +51,21 @@ fun FeatureRequestsScreen(
 	val topAppBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(
 		rememberTopAppBarState(),
 	)
-	Scaffold(
+	AdaptiveScaffold(
 		modifier = modifier
 			.fillMaxSize()
-			.nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
+			.adaptiveMaterialTopBarNestedScroll(topAppBarScrollBehavior),
 		topBar = {
-			TopAppBar(
-				modifier = Modifier.includeInParentAccessibilityContainer(),
-				title = {
+			AdaptiveScreenTopBar(
+				title = "Feature requests",
+				onBack = onBack,
+				titleContent = {
 					Text(
 						text = "Feature requests",
 						modifier = Modifier.testTag(FEATURE_REQUESTS_TITLE_TAG).headingSemantics(),
 					)
 				},
 				scrollBehavior = topAppBarScrollBehavior,
-				navigationIcon = {
-					IconButton(onClick = onBack) {
-						Icon(
-							imageVector = AppIcons.ArrowBack,
-							contentDescription = "Back",
-						)
-					}
-				},
 			)
 		},
 		floatingActionButton = {
@@ -95,7 +86,7 @@ fun FeatureRequestsScreen(
 				onRequestLogIn = onRequestLogIn,
 				modifier = Modifier.padding(innerPadding),
 			)
-			return@Scaffold
+			return@AdaptiveScaffold
 		}
 
 		FeatureRequestsListContent(

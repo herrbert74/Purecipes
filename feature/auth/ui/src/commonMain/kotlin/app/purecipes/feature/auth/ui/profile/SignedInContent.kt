@@ -1,19 +1,15 @@
 package app.purecipes.feature.auth.ui.profile
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,7 +24,13 @@ import app.purecipes.feature.auth.domain.model.AuthProvider
 import app.purecipes.feature.auth.domain.model.AuthUser
 import app.purecipes.shared.ui.component.atom.PurecipesButton
 import app.purecipes.shared.ui.component.atom.PurecipesTextButton
+import app.purecipes.shared.ui.component.molecule.AdaptiveScreenTopBar
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.button.AdaptiveButton
+import com.mohamedrejeb.calf.ui.dialog.AdaptiveAlertDialog
+import com.mohamedrejeb.calf.ui.dialog.uikit.AlertDialogIosActionStyle
+import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
+import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 
 @Composable
 internal fun SignedInContent(
@@ -40,70 +42,75 @@ internal fun SignedInContent(
 	onDeleteAccount: () -> Unit,
 ) {
 	var showDeleteAccountDialog by remember { mutableStateOf(false) }
-	Column(verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.m)) {
-		ProfileHeader(user = user)
-		HorizontalDivider()
-		Column(verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.s)) {
-			AssistChip(
-				onClick = {},
-				label = { Text(text = user.provider.name.lowercase().replaceFirstChar { it.titlecase() }) },
+	Box {
+		Column(verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.m)) {
+			ProfileHeader(user = user)
+			HorizontalDivider()
+			Column(verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.s)) {
+				AssistChip(
+					onClick = {},
+					label = { Text(text = user.provider.name.lowercase().replaceFirstChar { it.titlecase() }) },
+				)
+			}
+			HorizontalDivider()
+			PrivacySettingsContent(
+				consentState = consentState,
+				onManagePrivacySettings = onManagePrivacySettings,
+			)
+			AdaptiveButton(
+				modifier = Modifier.fillMaxWidth(),
+				onClick = onSignOut,
+				enabled = !isBusy,
+			) {
+				if (isBusy) {
+					AdaptiveCircularProgressIndicator(
+						modifier = Modifier.size(PurecipesTheme.space.m),
+						strokeWidth = PurecipesTheme.space.quark,
+					)
+				} else {
+					Text(text = "Sign out")
+				}
+			}
+			PurecipesTextButton(
+				text = "Delete account",
+				onClick = { showDeleteAccountDialog = true },
+				enabled = !isBusy,
+				modifier = Modifier
+					.fillMaxWidth()
+					.testTag(DELETE_ACCOUNT_BUTTON_TAG),
 			)
 		}
-		HorizontalDivider()
-		PrivacySettingsContent(
-			consentState = consentState,
-			onManagePrivacySettings = onManagePrivacySettings,
-		)
-		Button(
-			modifier = Modifier.fillMaxWidth(),
-			onClick = onSignOut,
-			enabled = !isBusy,
-		) {
-			if (isBusy) {
-				CircularProgressIndicator(
-					modifier = Modifier.size(PurecipesTheme.space.m),
-					strokeWidth = PurecipesTheme.space.quark,
-				)
-			} else {
-				Text(text = "Sign out")
-			}
+		if (showDeleteAccountDialog) {
+			AdaptiveAlertDialog(
+				onConfirm = {
+					showDeleteAccountDialog = false
+					onDeleteAccount()
+				},
+				onDismiss = { showDeleteAccountDialog = false },
+				confirmText = "Delete",
+				dismissText = "Cancel",
+				title = "Delete account?",
+				text = "This permanently removes your account and signs you out. This cannot be undone.",
+				materialConfirmButton = {
+					PurecipesButton(
+						text = "Delete",
+						onClick = {
+							showDeleteAccountDialog = false
+							onDeleteAccount()
+						},
+						enabled = !isBusy,
+					)
+				},
+				materialDismissButton = {
+					PurecipesTextButton(
+						text = "Cancel",
+						onClick = { showDeleteAccountDialog = false },
+					)
+				},
+				iosConfirmButtonStyle = AlertDialogIosActionStyle.Destructive,
+				modifier = Modifier.testTag(DELETE_ACCOUNT_DIALOG_TAG),
+			)
 		}
-		PurecipesTextButton(
-			text = "Delete account",
-			onClick = { showDeleteAccountDialog = true },
-			enabled = !isBusy,
-			modifier = Modifier
-				.fillMaxWidth()
-				.testTag(DELETE_ACCOUNT_BUTTON_TAG),
-		)
-	}
-	if (showDeleteAccountDialog) {
-		AlertDialog(
-			modifier = Modifier.testTag(DELETE_ACCOUNT_DIALOG_TAG),
-			onDismissRequest = { showDeleteAccountDialog = false },
-			confirmButton = {
-				PurecipesButton(
-					text = "Delete",
-					onClick = {
-						showDeleteAccountDialog = false
-						onDeleteAccount()
-					},
-					enabled = !isBusy,
-				)
-			},
-			dismissButton = {
-				PurecipesTextButton(
-					text = "Cancel",
-					onClick = { showDeleteAccountDialog = false },
-				)
-			},
-			title = { Text(text = "Delete account?") },
-			text = {
-				Text(
-					text = "This permanently removes your account and signs you out. This cannot be undone.",
-				)
-			},
-		)
 	}
 }
 
@@ -126,10 +133,10 @@ private val signedInPreviewUser = AuthUser(
 @Composable
 private fun SignedInContentLightPreview() {
 	PurecipesTheme(darkTheme = false) {
-		Scaffold(
+		AdaptiveScaffold(
 			modifier = Modifier.fillMaxSize(),
 			topBar = {
-				TopAppBar(title = { Text(text = "Account") })
+				AdaptiveScreenTopBar(title = "Account")
 			},
 		) { innerPadding ->
 			Column(
@@ -159,10 +166,10 @@ private fun SignedInContentLightPreview() {
 @Composable
 private fun SignedInContentBusyPreview() {
 	PurecipesTheme(darkTheme = false) {
-		Scaffold(
+		AdaptiveScaffold(
 			modifier = Modifier.fillMaxSize(),
 			topBar = {
-				TopAppBar(title = { Text(text = "Account") })
+				AdaptiveScreenTopBar(title = "Account")
 			},
 		) { innerPadding ->
 			Column(

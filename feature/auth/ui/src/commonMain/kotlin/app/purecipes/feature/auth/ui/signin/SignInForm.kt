@@ -8,10 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,6 +31,9 @@ import app.purecipes.shared.ui.component.atom.PurecipesOutlinedButton
 import app.purecipes.shared.ui.component.atom.PurecipesTextButton
 import app.purecipes.shared.ui.icon.AppIcons
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.button.AdaptiveButton
+import com.mohamedrejeb.calf.ui.button.AdaptiveIconButton
+import com.mohamedrejeb.calf.ui.progress.AdaptiveCircularProgressIndicator
 import org.jetbrains.compose.resources.stringResource
 import purecipes.shared.ui.generated.resources.Res
 import purecipes.shared.ui.generated.resources.hide_password
@@ -127,7 +127,7 @@ internal fun SignInForm(
 					PasswordVisualTransformation()
 				},
 				trailingIcon = {
-					IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
+					AdaptiveIconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
 						Icon(
 							imageVector = if (isPasswordVisible) {
 								AppIcons.VisibilityOff
@@ -151,7 +151,7 @@ internal fun SignInForm(
 				enabled = !isBusy,
 				modifier = Modifier.testTag(SIGN_IN_FORGOT_PASSWORD_TAG),
 			)
-			Button(
+			AdaptiveButton(
 				modifier = Modifier
 					.fillMaxWidth()
 					.defaultMinSize(minHeight = PurecipesTheme.space.xxl),
@@ -159,7 +159,7 @@ internal fun SignInForm(
 				enabled = !isBusy,
 			) {
 				if (isBusy) {
-					CircularProgressIndicator(
+					AdaptiveCircularProgressIndicator(
 						modifier = Modifier.size(PurecipesTheme.space.m),
 						strokeWidth = PurecipesTheme.space.quark,
 					)

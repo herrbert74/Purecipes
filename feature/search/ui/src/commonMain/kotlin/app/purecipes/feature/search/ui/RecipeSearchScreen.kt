@@ -89,7 +89,6 @@ fun RecipeSearchScreen(
 	}
 
 	if (viewModel.isFilterSheetVisible) {
-		val sheetState = rememberFilterSheetState()
 		FilterBottomSheet(
 			filters = viewModel.activeFilters,
 			isSignedIn = isSignedIn,
@@ -99,7 +98,6 @@ fun RecipeSearchScreen(
 			keyIngredients = viewModel.keyIngredients.toImmutableSet(),
 			ingredientMatchPreview = viewModel.ingredientMatchPreview,
 			isIngredientMatchLoading = viewModel.isIngredientMatchLoading,
-			sheetState = sheetState,
 			onDismiss = viewModel::onFilterSheetDismiss,
 			onFiltersChange = { filters -> viewModel.onFiltersChange(filters) },
 			onKeyIngredientsChange = viewModel::onKeyIngredientsChange,

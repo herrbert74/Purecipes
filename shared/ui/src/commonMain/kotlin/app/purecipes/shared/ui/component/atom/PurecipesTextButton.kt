@@ -8,7 +8,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import app.purecipes.shared.ui.component.usesNativeIosBars
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.button.CupertinoButton
+import com.mohamedrejeb.calf.ui.button.CupertinoButtonDefaults
 
 @Composable
 fun PurecipesTextButton(
@@ -19,17 +22,37 @@ fun PurecipesTextButton(
 	isPlaceholder: Boolean = false,
 	colors: ButtonColors = ButtonDefaults.textButtonColors(),
 ) {
-	TextButton(
-		onClick = onClick,
-		enabled = enabled && !isPlaceholder,
-		modifier = modifier,
-		colors = colors,
-	) {
-		Text(
-			text = text,
-			modifier = Modifier.purecipesPlaceholder(visible = isPlaceholder),
-			style = PurecipesTheme.typography.labelLarge,
-		)
+	val isEnabled = enabled && !isPlaceholder
+	if (usesNativeIosBars()) {
+		CupertinoButton(
+			onClick = onClick,
+			enabled = isEnabled,
+			modifier = modifier,
+			colors = CupertinoButtonDefaults.plainButtonColors(
+				contentColor = colors.contentColor,
+				disabledContentColor = colors.disabledContentColor,
+			),
+			contentPadding = CupertinoButtonDefaults.PlainContentPadding,
+		) {
+			Text(
+				text = text,
+				modifier = Modifier.purecipesPlaceholder(visible = isPlaceholder),
+				style = PurecipesTheme.typography.labelLarge,
+			)
+		}
+	} else {
+		TextButton(
+			onClick = onClick,
+			enabled = isEnabled,
+			modifier = modifier,
+			colors = colors,
+		) {
+			Text(
+				text = text,
+				modifier = Modifier.purecipesPlaceholder(visible = isPlaceholder),
+				style = PurecipesTheme.typography.labelLarge,
+			)
+		}
 	}
 }
 

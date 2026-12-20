@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +17,7 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import app.purecipes.shared.ui.component.atom.PurecipesButtonDefaults
 import app.purecipes.shared.ui.theme.PurecipesTheme
+import com.mohamedrejeb.calf.ui.button.AdaptiveButton
 
 @Composable
 internal fun EmailAuthenticationActions(
@@ -37,21 +38,25 @@ internal fun EmailAuthenticationActions(
 			)
 			HorizontalDivider(modifier = Modifier.weight(1f))
 		}
-		FilledTonalButton(
+		AdaptiveButton(
 			modifier = Modifier
 				.fillMaxWidth()
 				.defaultMinSize(minHeight = PurecipesButtonDefaults.providerButtonHeight)
 				.testTag(AUTH_SIGN_IN_WITH_EMAIL_TAG),
 			onClick = onSignInClick,
+			colors = ButtonDefaults.filledTonalButtonColors(),
+			elevation = ButtonDefaults.filledTonalButtonElevation(),
 		) {
 			Text(text = "Sign in with email")
 		}
-		FilledTonalButton(
+		AdaptiveButton(
 			modifier = Modifier
 				.fillMaxWidth()
 				.defaultMinSize(minHeight = PurecipesButtonDefaults.providerButtonHeight)
 				.testTag(AUTH_CREATE_ACCOUNT_WITH_EMAIL_TAG),
 			onClick = onCreateAccountClick,
+			colors = ButtonDefaults.filledTonalButtonColors(),
+			elevation = ButtonDefaults.filledTonalButtonElevation(),
 		) {
 			Text(text = "Create account with email")
 		}
