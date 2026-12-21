@@ -9,7 +9,7 @@ import app.purecipes.shared.domain.model.SearchResultsPage
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
@@ -51,5 +51,5 @@ internal class HomeFeedRemoteDataSource(
 	}
 
 	private fun localHour(): Int =
-		Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).hour
+		Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).hour
 }

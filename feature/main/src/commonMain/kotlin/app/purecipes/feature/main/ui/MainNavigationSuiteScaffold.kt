@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
@@ -50,7 +50,7 @@ internal fun MainNavigationSuiteScaffold(
 	isNavBarVisible: Boolean = true,
 	content: @Composable () -> Unit,
 ) {
-	val adaptiveInfo = currentWindowAdaptiveInfo()
+	val adaptiveInfo = currentWindowAdaptiveInfoV2()
 	val navSuiteType = NavigationSuiteScaffoldDefaults.navigationSuiteType(adaptiveInfo)
 	val isBottomBar = isBottomBarNavigationSuite(navSuiteType)
 	val isImeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0

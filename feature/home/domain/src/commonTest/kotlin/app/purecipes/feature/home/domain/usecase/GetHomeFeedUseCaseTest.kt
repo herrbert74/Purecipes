@@ -43,7 +43,7 @@ class GetHomeFeedUseCaseTest {
 			shelfId: HomeShelfId,
 			pageNumber: Int,
 			pageSize: Int,
-			ignored: String?,
+			habitCuisine: String?,
 		): Outcome<SearchResultsPage> = emptyPage(pageNumber, pageSize)
 
 		override suspend fun getCollectionPage(

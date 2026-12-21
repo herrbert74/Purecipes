@@ -10,18 +10,18 @@ import dev.zacsweers.metro.Inject
 internal actual class CrashlyticsDataSource actual constructor() : CrashDataSource {
 
 	actual override fun logBreadcrumb(message: String) {
-		runCatching { CrashlyticsKotlin.logMessage(message) }.getOrNull()
+		runCatching { CrashlyticsKotlin.logMessage(message) }.getOrElse { }
 	}
 
 	actual override fun sendHandledException(throwable: Throwable) {
-		runCatching { CrashlyticsKotlin.sendHandledException(throwable) }.getOrNull()
+		runCatching { CrashlyticsKotlin.sendHandledException(throwable) }.getOrElse { }
 	}
 
 	actual override fun setCustomValue(key: String, value: String) {
-		runCatching { CrashlyticsKotlin.setCustomValue(key, value) }.getOrNull()
+		runCatching { CrashlyticsKotlin.setCustomValue(key, value) }.getOrElse { }
 	}
 
 	actual override fun setUserId(userId: String?) {
-		runCatching { CrashlyticsKotlin.setUserId(userId.orEmpty()) }.getOrNull()
+		runCatching { CrashlyticsKotlin.setUserId(userId.orEmpty()) }.getOrElse { }
 	}
 }
