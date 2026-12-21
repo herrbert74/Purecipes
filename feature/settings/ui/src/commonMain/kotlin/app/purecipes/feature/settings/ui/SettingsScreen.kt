@@ -133,6 +133,14 @@ fun SettingsScreen(
 				onSendTestNotification = viewModel::onSendTestNotification,
 			)
 			AboutSettingsPanel(onOpenAbout = onOpenAbout)
+			storeListingUrl()?.let { listingUrl ->
+				RateSettingsPanel(
+					onRateApp = {
+						viewModel.onRateAppOpened()
+						uriHandler.openUri(listingUrl)
+					},
+				)
+			}
 			LegalSettingsPanel(
 				onOpenPrivacyPolicy = { uriHandler.openUri(PRIVACY_POLICY_URL) },
 				onOpenTermsOfService = { uriHandler.openUri(TERMS_OF_SERVICE_URL) },
