@@ -60,7 +60,7 @@ kotlin {
 				implementation(libs.eygraber.composePlaceholderMaterial3)
 				implementation(libs.jetbrains.androidXNavigation3Ui)
 				implementation(libs.kotlin.stdlib)
-				implementation(libs.kotlinx.collectionsImmutable)
+				api(libs.kotlinx.collectionsImmutable)
 			}
 		}
 
