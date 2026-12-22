@@ -20,6 +20,7 @@ import androidx.lifecycle.lifecycleScope
 import app.purecipes.feature.ads.data.runtime.AdsAndroidRuntime
 import app.purecipes.feature.analytics.data.runtime.AnalyticsAndroidRuntime
 import app.purecipes.feature.main.ui.MainScreen
+import app.purecipes.feature.review.data.runtime.ReviewAndroidRuntime
 import app.purecipes.feature.sharing.data.runtime.SharingAndroidRuntime
 import app.purecipes.feature.sharing.domain.usecase.DeliverIncomingLinkUseCase
 import app.purecipes.shared.ui.splash.SplashTimings
@@ -151,12 +152,14 @@ class MainActivity : ComponentActivity() {
 		super.onStart()
 		AnalyticsAndroidRuntime.onActivityStarted(this)
 		AdsAndroidRuntime.onActivityStarted(this)
+		ReviewAndroidRuntime.onActivityStarted(this)
 		SharingAndroidRuntime.onActivityStarted(this)
 	}
 
 	override fun onStop() {
 		AnalyticsAndroidRuntime.onActivityStopped(this)
 		AdsAndroidRuntime.onActivityStopped(this)
+		ReviewAndroidRuntime.onActivityStopped(this)
 		SharingAndroidRuntime.onActivityStopped(this)
 		super.onStop()
 	}

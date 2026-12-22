@@ -20,6 +20,8 @@ import app.purecipes.feature.library.domain.usecase.GetCookbooksPageUseCase
 import app.purecipes.feature.library.domain.usecase.GetFavoriteRecipesPageUseCase
 import app.purecipes.feature.library.domain.usecase.ObserveCookbookMembershipEventsUseCase
 import app.purecipes.feature.library.domain.usecase.ObserveFavoriteEventsUseCase
+import app.purecipes.feature.review.domain.usecase.MaybeRequestInAppReviewUseCase
+import app.purecipes.feature.review.domain.usecase.RecordCreatedCookbookUseCase
 import app.purecipes.feature.sharing.domain.usecase.ImportCookbookShareUseCase
 import app.purecipes.shared.domain.model.CookbookSummary
 import app.purecipes.shared.domain.model.RecipeSummary
@@ -34,6 +36,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 import kotlin.time.Clock
@@ -43,6 +46,8 @@ private const val FIRST_PAGE_NUMBER = 1
 private const val PAGE_SIZE = 20
 
 private const val COVER_FETCH_PAGE_SIZE = 50
+
+private const val REVIEW_PROMPT_DELAY_MILLIS = 2_000L
 
 enum class LibraryTab {
 	Favorites,
@@ -62,6 +67,8 @@ class LibraryViewModel(
 	private val observeFavoriteEvents: ObserveFavoriteEventsUseCase,
 	private val observeCookbookMembershipEvents: ObserveCookbookMembershipEventsUseCase,
 	private val trackEvent: TrackEventUseCase,
+	private val recordCreatedCookbook: RecordCreatedCookbookUseCase,
+	private val maybeRequestInAppReview: MaybeRequestInAppReviewUseCase,
 	@Assisted sessionKey: String?,
 ) : ViewModel() {
 
@@ -71,6 +78,7 @@ class LibraryViewModel(
 	private var hasLoadedLibraryForCurrentSession = false
 	private var hasConsumedOpenMyRecipes = false
 	private var consumedCookbookShareToken: String? = null
+	private var reviewPromptJob: Job? = null
 
 	init {
 		startLibraryEventsCollection()
@@ -314,6 +322,8 @@ class LibraryViewModel(
 						cookbookName = created.name,
 					),
 				)
+				recordCreatedCookbook()
+				requestReviewPromptIfNeeded()
 				cookbooksPaginationState.refresh(initialPageKey = FIRST_PAGE_NUMBER)
 				loadCookbooksPage(FIRST_PAGE_NUMBER)
 				selectedTab = LibraryTab.Cookbooks
@@ -409,6 +419,16 @@ class LibraryViewModel(
 			if (err != null) {
 				cookbooksPaginationState.setError(IllegalStateException(err.message))
 				cookbooksErrorMessage = err.message
+			}
+		}
+	}
+
+	private fun requestReviewPromptIfNeeded() {
+		reviewPromptJob?.cancel()
+		reviewPromptJob = viewModelScope.launch {
+			delay(REVIEW_PROMPT_DELAY_MILLIS)
+			if (maybeRequestInAppReview()) {
+				trackEvent(AnalyticsEvent.InAppReviewRequested)
 			}
 		}
 	}

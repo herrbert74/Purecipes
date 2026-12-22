@@ -573,6 +573,13 @@ sealed interface AnalyticsEvent {
 		override val properties = emptyMap<String, AnalyticsValue>()
 	}
 
+	data object InAppReviewRequested : AnalyticsEvent {
+
+		override val eventName = "in_app_review_requested"
+
+		override val properties = emptyMap<String, AnalyticsValue>()
+	}
+
 	data class RecipeLoadFailed(
 		val recipeId: Int,
 		val errorKind: String,

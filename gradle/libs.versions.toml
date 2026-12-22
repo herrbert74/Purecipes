@@ -231,6 +231,7 @@ google-apiClient = { module = "com.google.api-client:google-api-client", version
 google-authOauth2Http = { module = "com.google.auth:google-auth-library-oauth2-http", version.ref = "googleAuthLibrary" }
 
 #googlePlay-appUpdateKtx = "com.google.android.play:app-update-ktx:2.1.0"
+googlePlay-review = { module = "com.google.android.play:review", version = "2.0.2" }
 #googlePlay-servicesAnalytics = "com.google.android.gms:play-services-analytics:18.1.1"
 #googlePlay-servicesLocation = "com.google.android.gms:play-services-location:21.3.0"
 #googlePlay-servicesMaps = "com.google.android.gms:play-services-maps:20.0.0"

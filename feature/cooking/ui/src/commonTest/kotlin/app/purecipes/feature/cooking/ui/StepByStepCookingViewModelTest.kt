@@ -21,6 +21,11 @@ import app.purecipes.feature.measurement.domain.usecase.ProcessRecipeDetailsForM
 import app.purecipes.feature.recipedetails.domain.repository.RecipeActivityRepository
 import app.purecipes.feature.recipedetails.domain.usecase.GetRecipeDetailsUseCase
 import app.purecipes.feature.recipedetails.domain.usecase.RecordRecipeActivityUseCase
+import app.purecipes.feature.review.domain.repository.ReviewPromptRepository
+import app.purecipes.feature.review.domain.usecase.MaybeRequestInAppReviewUseCase
+import app.purecipes.feature.review.domain.usecase.RecordAddedFavoriteUseCase
+import app.purecipes.feature.review.domain.usecase.RecordCompletedCookUseCase
+import app.purecipes.feature.review.domain.usecase.RecordCreatedCookbookUseCase
 import app.purecipes.feature.sharing.domain.repository.ShareRepository
 import app.purecipes.feature.sharing.domain.usecase.ShareRecipeUseCase
 import app.purecipes.shared.domain.model.CookbookListPage
@@ -41,7 +46,9 @@ import com.github.michaelbull.result.Ok
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -106,6 +113,73 @@ class StepByStepCookingViewModelTest {
 
 		viewModel.currentPageIndex shouldBe recipe.steps.size
 		activity.events shouldBe emptyList()
+	}
+
+	@Test
+	fun `finishing a cook records a completed cook for review`() = runViewModelTest {
+		val recipe = fakeRecipeDetails()
+		val reviewRepository = FakeReviewPromptRepository()
+		val viewModel = createViewModel(
+			recipeId = recipe.id,
+			recipe = recipe,
+			reviewPromptRepository = reviewRepository,
+		)
+		advanceUntilIdle()
+
+		repeat(recipe.steps.size) { viewModel.nextStep() }
+		runCurrent()
+
+		reviewRepository.recordedCookCount shouldBe 1
+		reviewRepository.requestCount shouldBe 0
+
+		viewModel.previousStep()
+		advanceUntilIdle()
+	}
+
+	@Test
+	fun `finishing a cook requests an in-app review after the delay`() = runViewModelTest {
+		val recipe = fakeRecipeDetails()
+		val analyticsRepository = FakeAnalyticsRepository()
+		val reviewRepository = FakeReviewPromptRepository(requestResult = true)
+		val viewModel = createViewModel(
+			recipeId = recipe.id,
+			recipe = recipe,
+			analyticsRepository = analyticsRepository,
+			reviewPromptRepository = reviewRepository,
+		)
+		advanceUntilIdle()
+
+		repeat(recipe.steps.size) { viewModel.nextStep() }
+		runCurrent()
+		reviewRepository.requestCount shouldBe 0
+
+		advanceTimeBy(2_000)
+		runCurrent()
+
+		reviewRepository.requestCount shouldBe 1
+		analyticsRepository.trackedEvents.filterIsInstance<AnalyticsEvent.InAppReviewRequested>() shouldBe listOf(
+			AnalyticsEvent.InAppReviewRequested,
+		)
+	}
+
+	@Test
+	fun `leaving the finish page before the delay skips the in-app review request`() = runViewModelTest {
+		val recipe = fakeRecipeDetails()
+		val reviewRepository = FakeReviewPromptRepository(requestResult = true)
+		val viewModel = createViewModel(
+			recipeId = recipe.id,
+			recipe = recipe,
+			reviewPromptRepository = reviewRepository,
+		)
+		advanceUntilIdle()
+
+		repeat(recipe.steps.size) { viewModel.nextStep() }
+		runCurrent()
+		viewModel.previousStep()
+		advanceUntilIdle()
+
+		reviewRepository.recordedCookCount shouldBe 1
+		reviewRepository.requestCount shouldBe 0
 	}
 
 	@Test
@@ -292,6 +366,41 @@ class StepByStepCookingViewModelTest {
 	}
 
 	@Test
+	fun `adding a favorite records it for review`() = runViewModelTest {
+		val recipe = fakeRecipeDetails()
+		val reviewRepository = FakeReviewPromptRepository()
+		val viewModel = createViewModel(
+			recipeId = recipe.id,
+			recipe = recipe,
+			reviewPromptRepository = reviewRepository,
+		)
+
+		advanceUntilIdle()
+		viewModel.toggleFavorite()
+		advanceUntilIdle()
+
+		reviewRepository.recordedFavoriteCount shouldBe 1
+		reviewRepository.requestCount shouldBe 0
+	}
+
+	@Test
+	fun `removing a favorite does not record it for review`() = runViewModelTest {
+		val recipe = fakeRecipeDetails().copy(isFavorite = true)
+		val reviewRepository = FakeReviewPromptRepository()
+		val viewModel = createViewModel(
+			recipeId = recipe.id,
+			recipe = recipe,
+			reviewPromptRepository = reviewRepository,
+		)
+
+		advanceUntilIdle()
+		viewModel.toggleFavorite()
+		advanceUntilIdle()
+
+		reviewRepository.recordedFavoriteCount shouldBe 0
+	}
+
+	@Test
 	fun `toggle favorite updates recipe state and tracks event`() = runViewModelTest {
 		val recipe = fakeRecipeDetails()
 		val favoritesRepository = FakeFavoritesRepository()
@@ -405,6 +514,36 @@ class StepByStepCookingViewModelTest {
 	}
 
 	@Test
+	fun `creating a cookbook records it for review`() = runViewModelTest {
+		val createdCookbook = CookbookSummary(
+			id = 15,
+			name = "Batch Cooking",
+			recipeCount = 0,
+			updatedAtEpochMillis = 0L,
+		)
+		val cookbooksRepository = FakeCookbooksRepository(
+			createCookbookResult = Ok(createdCookbook),
+		)
+		val recipe = fakeRecipeDetails()
+		val reviewRepository = FakeReviewPromptRepository()
+		val viewModel = createViewModel(
+			recipeId = recipe.id,
+			recipe = recipe,
+			cookbooksRepository = cookbooksRepository,
+			reviewPromptRepository = reviewRepository,
+		)
+		advanceUntilIdle()
+
+		viewModel.createCookbookAndAdd("Batch Cooking") { err ->
+			err shouldBe null
+		}
+		advanceUntilIdle()
+
+		reviewRepository.recordedCookbookCount shouldBe 1
+		reviewRepository.requestCount shouldBe 0
+	}
+
+	@Test
 	fun `create cookbook and add tracks cookbook created and recipe added`() = runViewModelTest {
 		val analyticsRepository = FakeAnalyticsRepository()
 		val createdCookbook = CookbookSummary(
@@ -506,6 +645,7 @@ class StepByStepCookingViewModelTest {
 		crashRepository: FakeCrashRepository = FakeCrashRepository(),
 		sessionKey: String? = null,
 		recipeActivityRepository: RecipeActivityRepository = FakeRecipeActivityRepository(),
+		reviewPromptRepository: ReviewPromptRepository = FakeReviewPromptRepository(),
 	): StepByStepCookingViewModel {
 		val measurementRepository = FakeMeasurementPreferencesRepository()
 		return StepByStepCookingViewModel(
@@ -515,6 +655,10 @@ class StepByStepCookingViewModelTest {
 			getCookbooksPage = GetCookbooksPageUseCase(cookbooksRepository),
 			getRecipeDetails = GetRecipeDetailsUseCase(recipeDetailsRepository),
 			recordRecipeActivity = RecordRecipeActivityUseCase(recipeActivityRepository),
+			recordCompletedCook = RecordCompletedCookUseCase(reviewPromptRepository),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewPromptRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewPromptRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewPromptRepository),
 			observeMeasurementPreferences = ObserveMeasurementPreferencesUseCase(measurementRepository),
 			processRecipeDetailsForMeasurementPreferences = ProcessRecipeDetailsForMeasurementPreferencesUseCase(),
 			removeFavoriteRecipe = RemoveFavoriteRecipeUseCase(favoritesRepository),
@@ -530,5 +674,39 @@ class StepByStepCookingViewModelTest {
 			recipeId = recipeId,
 			sessionKey = sessionKey,
 		)
+	}
+
+	private class FakeReviewPromptRepository(
+		private val requestResult: Boolean = false,
+	) : ReviewPromptRepository {
+
+		var recordedCookCount = 0
+			private set
+
+		var recordedCookbookCount = 0
+			private set
+
+		var recordedFavoriteCount = 0
+			private set
+
+		var requestCount = 0
+			private set
+
+		override suspend fun recordCompletedCook() {
+			recordedCookCount += 1
+		}
+
+		override suspend fun recordCreatedCookbook() {
+			recordedCookbookCount += 1
+		}
+
+		override suspend fun recordAddedFavorite() {
+			recordedFavoriteCount += 1
+		}
+
+		override suspend fun maybeRequestInAppReview(): Boolean {
+			requestCount += 1
+			return requestResult
+		}
 	}
 }

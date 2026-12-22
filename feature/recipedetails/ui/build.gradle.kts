@@ -28,6 +28,7 @@ kotlin {
 				api(project(":feature:navigation"))
 				api(project(":feature:recipedetails:domain"))
 				api(project(":feature:measurement:domain"))
+				api(project(":feature:review:domain"))
 				api(project(":feature:sharing:domain"))
 				implementation(project(":feature:ads:ui"))
 				implementation(project(":feature:sharing:ui"))

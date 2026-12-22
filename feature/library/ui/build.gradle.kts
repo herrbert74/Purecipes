@@ -23,6 +23,7 @@ kotlin {
 			dependencies {
 				api(project(":feature:library:domain"))
 				api(project(":feature:navigation"))
+				api(project(":feature:review:domain"))
 				api(project(":feature:sharing:domain"))
 				implementation(project(":feature:ads:ui"))
 				implementation(project(":feature:analytics:domain"))

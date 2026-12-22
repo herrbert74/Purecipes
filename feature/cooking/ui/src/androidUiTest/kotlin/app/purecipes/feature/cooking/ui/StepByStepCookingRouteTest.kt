@@ -27,6 +27,11 @@ import app.purecipes.feature.measurement.domain.usecase.ObserveMeasurementPrefer
 import app.purecipes.feature.measurement.domain.usecase.ProcessRecipeDetailsForMeasurementPreferencesUseCase
 import app.purecipes.feature.recipedetails.domain.usecase.GetRecipeDetailsUseCase
 import app.purecipes.feature.recipedetails.domain.usecase.RecordRecipeActivityUseCase
+import app.purecipes.feature.review.domain.repository.ReviewPromptRepository
+import app.purecipes.feature.review.domain.usecase.MaybeRequestInAppReviewUseCase
+import app.purecipes.feature.review.domain.usecase.RecordAddedFavoriteUseCase
+import app.purecipes.feature.review.domain.usecase.RecordCompletedCookUseCase
+import app.purecipes.feature.review.domain.usecase.RecordCreatedCookbookUseCase
 import app.purecipes.feature.sharing.domain.repository.ShareRepository
 import app.purecipes.feature.sharing.domain.usecase.ShareRecipeUseCase
 import app.purecipes.shared.domain.model.Appliance
@@ -310,6 +315,10 @@ private fun stepByStepCookingViewModelForTest(
 		getCookbooksPage = GetCookbooksPageUseCase(cookbooksRepository),
 		getRecipeDetails = GetRecipeDetailsUseCase(recipeDetailsRepository),
 		recordRecipeActivity = RecordRecipeActivityUseCase(FakeRecipeActivityRepository()),
+		recordCompletedCook = RecordCompletedCookUseCase(FakeReviewPromptRepository()),
+		recordAddedFavorite = RecordAddedFavoriteUseCase(FakeReviewPromptRepository()),
+		recordCreatedCookbook = RecordCreatedCookbookUseCase(FakeReviewPromptRepository()),
+		maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(FakeReviewPromptRepository()),
 		observeMeasurementPreferences = ObserveMeasurementPreferencesUseCase(
 			FakeMeasurementPreferencesRepository(),
 		),
@@ -327,4 +336,15 @@ private fun stepByStepCookingViewModelForTest(
 		recipeId = recipeId,
 		sessionKey = null,
 	)
+}
+
+private class FakeReviewPromptRepository : ReviewPromptRepository {
+
+	override suspend fun recordCompletedCook() = Unit
+
+	override suspend fun recordCreatedCookbook() = Unit
+
+	override suspend fun recordAddedFavorite() = Unit
+
+	override suspend fun maybeRequestInAppReview(): Boolean = false
 }

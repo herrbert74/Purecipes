@@ -228,6 +228,7 @@ dependencies {
 	implementation(project(":feature:library:data"))
 	implementation(project(":feature:newrecipe:data"))
 	implementation(project(":feature:recipedetails:data"))
+	implementation(project(":feature:review:data"))
 	implementation(project(":feature:featurerequests:data"))
 	implementation(project(":feature:home:data"))
 	implementation(project(":feature:onboarding:data"))

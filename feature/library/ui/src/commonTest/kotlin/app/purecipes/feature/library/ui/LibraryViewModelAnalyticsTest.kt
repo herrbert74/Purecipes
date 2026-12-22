@@ -14,6 +14,8 @@ import app.purecipes.feature.library.domain.usecase.GetCookbooksPageUseCase
 import app.purecipes.feature.library.domain.usecase.GetFavoriteRecipesPageUseCase
 import app.purecipes.feature.library.domain.usecase.ObserveCookbookMembershipEventsUseCase
 import app.purecipes.feature.library.domain.usecase.ObserveFavoriteEventsUseCase
+import app.purecipes.feature.review.domain.usecase.MaybeRequestInAppReviewUseCase
+import app.purecipes.feature.review.domain.usecase.RecordCreatedCookbookUseCase
 import app.purecipes.feature.sharing.domain.repository.CookbookShareRepository
 import app.purecipes.feature.sharing.domain.usecase.ImportCookbookShareUseCase
 import app.purecipes.shared.domain.model.CookbookImportResult
@@ -21,6 +23,7 @@ import app.purecipes.shared.domain.model.CookbookSummary
 import app.purecipes.shared.testfixtures.fake.FakeAnalyticsRepository
 import app.purecipes.shared.testfixtures.fake.FakeCookbooksRepository
 import app.purecipes.shared.testfixtures.fake.FakeFavoritesRepository
+import app.purecipes.shared.testfixtures.fake.FakeReviewPromptRepository
 import app.purecipes.shared.testfixtures.fake.unusedImportCookbookShareUseCase
 import app.purecipes.shared.testfixtures.runViewModelTest
 import com.github.michaelbull.result.Err
@@ -185,6 +188,8 @@ class LibraryViewModelAnalyticsTest {
 		observeFavoriteEvents = ObserveFavoriteEventsUseCase(FakeFavoritesRepository()),
 		observeCookbookMembershipEvents = ObserveCookbookMembershipEventsUseCase(cookbooksRepository),
 		trackEvent = TrackEventUseCase(analyticsRepository),
+		recordCreatedCookbook = RecordCreatedCookbookUseCase(FakeReviewPromptRepository()),
+		maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(FakeReviewPromptRepository()),
 		sessionKey = "session",
 	)
 }

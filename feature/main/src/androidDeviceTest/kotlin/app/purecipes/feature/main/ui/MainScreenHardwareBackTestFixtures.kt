@@ -51,6 +51,9 @@ import app.purecipes.feature.recipedetails.domain.usecase.GetRecipeDetailsUseCas
 import app.purecipes.feature.recipedetails.domain.usecase.ObserveRecipeViewsUseCase
 import app.purecipes.feature.recipedetails.domain.usecase.RecordRecipeActivityUseCase
 import app.purecipes.feature.recipedetails.ui.RecipeDetailsViewModel
+import app.purecipes.feature.review.domain.usecase.MaybeRequestInAppReviewUseCase
+import app.purecipes.feature.review.domain.usecase.RecordAddedFavoriteUseCase
+import app.purecipes.feature.review.domain.usecase.RecordCreatedCookbookUseCase
 import app.purecipes.feature.search.domain.usecase.GetSearchFiltersUseCase
 import app.purecipes.feature.search.domain.usecase.GetSearchPreferencesUseCase
 import app.purecipes.feature.search.domain.usecase.GetUserExcludedIngredientsUseCase
@@ -94,6 +97,7 @@ import app.purecipes.shared.testfixtures.fake.FakeRecipeActivityRepository
 import app.purecipes.shared.testfixtures.fake.FakeRecipeDetailsRepository
 import app.purecipes.shared.testfixtures.fake.FakeRecipeSearchFilterRepository
 import app.purecipes.shared.testfixtures.fake.FakeRecipeSearchRepository
+import app.purecipes.shared.testfixtures.fake.FakeReviewPromptRepository
 import app.purecipes.shared.testfixtures.fake.FakeSearchPreferencesRepository
 import app.purecipes.shared.testfixtures.fake.FakeSubscriptionRepository
 import app.purecipes.shared.testfixtures.fake.FakeUserExcludedIngredientsRepository
@@ -224,6 +228,7 @@ internal fun mainViewModelForDeviceTest(
 }
 
 private object EmptyOnboardingOverlay : OnboardingOverlay {
+
 	@Composable
 	override fun Content(onFinish: (OnboardingOutcome) -> Unit) = Unit
 }
@@ -298,6 +303,9 @@ internal fun recipeDetailsViewModelForDeviceTest(
 			override fun shareText(text: String, title: String?) = Unit
 		},
 	),
+	recordAddedFavorite = RecordAddedFavoriteUseCase(FakeReviewPromptRepository()),
+	recordCreatedCookbook = RecordCreatedCookbookUseCase(FakeReviewPromptRepository()),
+	maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(FakeReviewPromptRepository()),
 	recipeId = recipeId,
 	sessionKey = sessionKey,
 	origin = AnalyticsOrigin.SEARCH.value,
@@ -329,6 +337,8 @@ internal fun favoritesViewModelForDeviceTest(): LibraryViewModel = LibraryViewMo
 	observeFavoriteEvents = ObserveFavoriteEventsUseCase(FakeFavoritesRepository()),
 	observeCookbookMembershipEvents = ObserveCookbookMembershipEventsUseCase(FakeCookbooksRepository()),
 	trackEvent = TrackEventUseCase(FakeAnalyticsRepository()),
+	recordCreatedCookbook = RecordCreatedCookbookUseCase(FakeReviewPromptRepository()),
+	maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(FakeReviewPromptRepository()),
 	sessionKey = "hardware-back-test",
 )
 
