@@ -113,6 +113,10 @@ class SettingsViewModel(
 		setAdsDisplayOverride(override)
 	}
 
+	fun onRateAppOpened() {
+		trackEvent(AnalyticsEvent.StoreRatingOpened)
+	}
+
 	fun onSettingsScrollOffsetChange(offset: Int) {
 		settingsScrollOffset = offset
 	}

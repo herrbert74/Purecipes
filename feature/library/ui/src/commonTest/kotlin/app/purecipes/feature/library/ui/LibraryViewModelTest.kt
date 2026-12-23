@@ -2,6 +2,7 @@ package app.purecipes.feature.library.ui
 
 import app.purecipes.base.kotlin.result.Failure
 import app.purecipes.base.kotlin.result.Outcome
+import app.purecipes.feature.analytics.domain.model.AnalyticsEvent
 import app.purecipes.feature.analytics.domain.usecase.TrackEventUseCase
 import app.purecipes.feature.library.domain.model.CookbookMembershipEvent
 import app.purecipes.feature.library.domain.model.FavoriteEvent
@@ -14,6 +15,8 @@ import app.purecipes.feature.library.domain.usecase.GetCookbooksPageUseCase
 import app.purecipes.feature.library.domain.usecase.GetFavoriteRecipesPageUseCase
 import app.purecipes.feature.library.domain.usecase.ObserveCookbookMembershipEventsUseCase
 import app.purecipes.feature.library.domain.usecase.ObserveFavoriteEventsUseCase
+import app.purecipes.feature.review.domain.usecase.MaybeRequestInAppReviewUseCase
+import app.purecipes.feature.review.domain.usecase.RecordCreatedCookbookUseCase
 import app.purecipes.feature.sharing.domain.repository.CookbookShareRepository
 import app.purecipes.feature.sharing.domain.usecase.ImportCookbookShareUseCase
 import app.purecipes.shared.domain.model.CookbookImportResult
@@ -25,12 +28,15 @@ import app.purecipes.shared.domain.model.SearchResultsPage
 import app.purecipes.shared.testfixtures.fake.FakeAnalyticsRepository
 import app.purecipes.shared.testfixtures.fake.FakeCookbooksRepository
 import app.purecipes.shared.testfixtures.fake.FakeFavoritesRepository
+import app.purecipes.shared.testfixtures.fake.FakeReviewPromptRepository
 import app.purecipes.shared.testfixtures.fake.unusedImportCookbookShareUseCase
 import app.purecipes.shared.testfixtures.runViewModelTest
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlin.random.Random
 import kotlin.test.Test
 
@@ -82,6 +88,8 @@ class LibraryViewModelTest {
 			observeFavoriteEvents = ObserveFavoriteEventsUseCase(favoritesRepo),
 			observeCookbookMembershipEvents = ObserveCookbookMembershipEventsUseCase(FakeCookbooksRepository()),
 			trackEvent = TrackEventUseCase(FakeAnalyticsRepository()),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(FakeReviewPromptRepository()),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(FakeReviewPromptRepository()),
 			sessionKey = "session",
 		)
 
@@ -108,6 +116,8 @@ class LibraryViewModelTest {
 			observeFavoriteEvents = ObserveFavoriteEventsUseCase(favoritesRepo),
 			observeCookbookMembershipEvents = ObserveCookbookMembershipEventsUseCase(FakeCookbooksRepository()),
 			trackEvent = TrackEventUseCase(FakeAnalyticsRepository()),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(FakeReviewPromptRepository()),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(FakeReviewPromptRepository()),
 			sessionKey = "session",
 		)
 
@@ -149,6 +159,8 @@ class LibraryViewModelTest {
 			observeFavoriteEvents = ObserveFavoriteEventsUseCase(favoritesRepo),
 			observeCookbookMembershipEvents = ObserveCookbookMembershipEventsUseCase(FakeCookbooksRepository()),
 			trackEvent = TrackEventUseCase(FakeAnalyticsRepository()),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(FakeReviewPromptRepository()),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(FakeReviewPromptRepository()),
 			sessionKey = "session",
 		)
 
@@ -257,6 +269,72 @@ class LibraryViewModelTest {
 
 		kotlin.test.assertEquals(emptyList(), viewModel.savedRecipes.toList())
 		kotlin.test.assertEquals(0, viewModel.totalSavedMatches)
+	}
+
+	@Test
+	fun `creating a cookbook records it and requests a review after the delay`() = runViewModelTest {
+		val created = CookbookSummary(
+			id = 22,
+			name = "Meal Prep",
+			recipeCount = 0,
+			updatedAtEpochMillis = 0L,
+		)
+		val cookbooksRepository = FakeCookbooksRepository(createCookbookResult = Ok(created))
+		val analyticsRepository = FakeAnalyticsRepository()
+		val reviewRepository = FakeReviewPromptRepository(requestResult = true)
+		val viewModel = favoritesViewModel(
+			cookbooksRepository = cookbooksRepository,
+			analyticsRepository = analyticsRepository,
+			reviewPromptRepository = reviewRepository,
+		)
+
+		viewModel.createCookbookFromName("Meal Prep") {}
+		runCurrent()
+
+		kotlin.test.assertEquals(1, reviewRepository.recordedCookbookCount)
+		kotlin.test.assertEquals(0, reviewRepository.requestCount)
+
+		advanceTimeBy(2_000)
+		runCurrent()
+
+		kotlin.test.assertEquals(1, reviewRepository.requestCount)
+		kotlin.test.assertEquals(
+			listOf(AnalyticsEvent.InAppReviewRequested),
+			analyticsRepository.trackedEvents.filterIsInstance<AnalyticsEvent.InAppReviewRequested>(),
+		)
+	}
+
+	@Test
+	fun `duplicate cookbook name does not record a cookbook for review`() = runViewModelTest {
+		val existingCookbook = CookbookSummary(
+			id = 10,
+			name = "Weeknight Dinners",
+			recipeCount = 0,
+			updatedAtEpochMillis = 0L,
+		)
+		val cookbooksRepository = FakeCookbooksRepository(
+			cookbooksPageResult = Ok(
+				CookbookListPage(
+					items = listOf(existingCookbook),
+					pageNumber = 1,
+					pageSize = 20,
+					totalMatches = 1,
+				),
+			),
+		)
+		val reviewRepository = FakeReviewPromptRepository()
+		val viewModel = favoritesViewModel(
+			cookbooksRepository = cookbooksRepository,
+			reviewPromptRepository = reviewRepository,
+		)
+		viewModel.loadLibrary()
+		advanceUntilIdle()
+
+		viewModel.createCookbookFromName("  weeknight dinners ") { }
+		advanceUntilIdle()
+
+		kotlin.test.assertEquals(0, reviewRepository.recordedCookbookCount)
+		kotlin.test.assertEquals(0, reviewRepository.requestCount)
 	}
 
 	@Test
@@ -443,6 +521,7 @@ class LibraryViewModelTest {
 		sessionKey: String? = "session",
 		analyticsRepository: FakeAnalyticsRepository = FakeAnalyticsRepository(),
 		importCookbookShare: ImportCookbookShareUseCase = unusedImportCookbookShareUseCase(),
+		reviewPromptRepository: FakeReviewPromptRepository = FakeReviewPromptRepository(),
 	): LibraryViewModel = LibraryViewModel(
 		getFavoriteRecipesPage = GetFavoriteRecipesPageUseCase(favoritesRepository),
 		getCookbooksPage = GetCookbooksPageUseCase(cookbooksRepository),
@@ -454,6 +533,8 @@ class LibraryViewModelTest {
 		observeCookbookMembershipEvents = ObserveCookbookMembershipEventsUseCase(cookbooksRepository),
 		observeFavoriteEvents = ObserveFavoriteEventsUseCase(favoritesRepository),
 		trackEvent = TrackEventUseCase(analyticsRepository),
+		recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewPromptRepository),
+		maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewPromptRepository),
 		sessionKey = sessionKey,
 	)
 }

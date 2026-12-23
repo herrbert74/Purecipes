@@ -29,6 +29,9 @@ import app.purecipes.feature.measurement.domain.usecase.ObserveMeasurementPrefer
 import app.purecipes.feature.measurement.domain.usecase.ProcessRecipeDetailsForMeasurementPreferencesUseCase
 import app.purecipes.feature.recipedetails.domain.usecase.GetRecipeDetailsUseCase
 import app.purecipes.feature.recipedetails.domain.usecase.RecordRecipeActivityUseCase
+import app.purecipes.feature.review.domain.usecase.MaybeRequestInAppReviewUseCase
+import app.purecipes.feature.review.domain.usecase.RecordAddedFavoriteUseCase
+import app.purecipes.feature.review.domain.usecase.RecordCreatedCookbookUseCase
 import app.purecipes.feature.sharing.domain.usecase.ShareRecipeUseCase
 import app.purecipes.shared.domain.model.CookbookRef
 import app.purecipes.shared.domain.model.CookbookSummary
@@ -47,10 +50,13 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 private const val COOKBOOK_PICKER_PAGE_SIZE = 100
+
+private const val REVIEW_PROMPT_DELAY_MILLIS = 2_000L
 
 @AssistedInject
 class RecipeDetailsViewModel(
@@ -71,12 +77,17 @@ class RecipeDetailsViewModel(
 	private val createCookbook: CreateCookbookUseCase,
 	private val addRecipeToCookbook: AddRecipeToCookbookUseCase,
 	private val shareRecipe: ShareRecipeUseCase,
+	private val recordAddedFavorite: RecordAddedFavoriteUseCase,
+	private val recordCreatedCookbook: RecordCreatedCookbookUseCase,
+	private val maybeRequestInAppReview: MaybeRequestInAppReviewUseCase,
 	@Assisted private val recipeId: Int,
 	@Assisted sessionKey: String?,
 	@Assisted private val origin: String,
 ) : ViewModel() {
 
 	private var activeSessionKey: String? = sessionKey
+
+	private var reviewPromptJob: Job? = null
 
 	private val analyticsOrigin: AnalyticsOrigin =
 		AnalyticsOrigin.fromValue(origin) ?: AnalyticsOrigin.SEARCH
@@ -246,6 +257,10 @@ class RecipeDetailsViewModel(
 			if (outcome.getError() == null) {
 				baseRecipeDetails = baseRecipeDetails?.copy(isFavorite = !currentRecipe.isFavorite)
 				recipeDetails = currentRecipe.copy(isFavorite = !currentRecipe.isFavorite)
+				if (!currentRecipe.isFavorite) {
+					recordAddedFavorite()
+					requestReviewPromptIfNeeded()
+				}
 				trackEvent(
 					AnalyticsEvent.FavoriteChanged(
 						recipeId = currentRecipe.id,
@@ -324,6 +339,8 @@ class RecipeDetailsViewModel(
 						cookbookName = created.name,
 					),
 				)
+				recordCreatedCookbook()
+				requestReviewPromptIfNeeded()
 				val addOutcome = addRecipeToCookbook(created.id, recipe.id)
 				val err = addOutcome.getError()?.message
 				if (err == null) {
@@ -448,6 +465,16 @@ class RecipeDetailsViewModel(
 			errorMessage = error?.message
 			isLoading = false
 			refreshCookbookMembership()
+		}
+	}
+
+	private fun requestReviewPromptIfNeeded() {
+		reviewPromptJob?.cancel()
+		reviewPromptJob = viewModelScope.launch {
+			delay(REVIEW_PROMPT_DELAY_MILLIS)
+			if (maybeRequestInAppReview()) {
+				trackEvent(AnalyticsEvent.InAppReviewRequested)
+			}
 		}
 	}
 

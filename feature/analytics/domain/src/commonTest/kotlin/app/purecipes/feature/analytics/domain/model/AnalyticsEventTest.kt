@@ -618,6 +618,22 @@ class AnalyticsEventTest {
 	}
 
 	@Test
+	fun `StoreRatingOpened has correct event name and properties`() {
+		val event = AnalyticsEvent.StoreRatingOpened
+
+		event.eventName shouldBe "store_rating_opened"
+		event.properties shouldBe emptyMap()
+	}
+
+	@Test
+	fun `InAppReviewRequested has correct event name and properties`() {
+		val event = AnalyticsEvent.InAppReviewRequested
+
+		event.eventName shouldBe "in_app_review_requested"
+		event.properties shouldBe emptyMap()
+	}
+
+	@Test
 	fun `RecipeLoadFailed has correct event name and properties`() {
 		val event = AnalyticsEvent.RecipeLoadFailed(
 			recipeId = 42,

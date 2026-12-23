@@ -27,6 +27,10 @@ import app.purecipes.feature.measurement.domain.usecase.ObserveMeasurementPrefer
 import app.purecipes.feature.measurement.domain.usecase.ProcessRecipeDetailsForMeasurementPreferencesUseCase
 import app.purecipes.feature.recipedetails.domain.usecase.GetRecipeDetailsUseCase
 import app.purecipes.feature.recipedetails.domain.usecase.RecordRecipeActivityUseCase
+import app.purecipes.feature.review.domain.usecase.MaybeRequestInAppReviewUseCase
+import app.purecipes.feature.review.domain.usecase.RecordAddedFavoriteUseCase
+import app.purecipes.feature.review.domain.usecase.RecordCompletedCookUseCase
+import app.purecipes.feature.review.domain.usecase.RecordCreatedCookbookUseCase
 import app.purecipes.feature.sharing.domain.usecase.ShareRecipeUseCase
 import app.purecipes.shared.domain.model.CookbookSummary
 import app.purecipes.shared.domain.model.MeasurementPreferences
@@ -42,11 +46,14 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlin.time.TimeSource
 
 private const val COOKBOOK_PICKER_PAGE_SIZE = 100
+
+private const val REVIEW_PROMPT_DELAY_MILLIS = 2_000L
 
 @AssistedInject
 class StepByStepCookingViewModel(
@@ -56,6 +63,10 @@ class StepByStepCookingViewModel(
 	private val getCookbooksPage: GetCookbooksPageUseCase,
 	private val getRecipeDetails: GetRecipeDetailsUseCase,
 	private val recordRecipeActivity: RecordRecipeActivityUseCase,
+	private val recordCompletedCook: RecordCompletedCookUseCase,
+	private val recordAddedFavorite: RecordAddedFavoriteUseCase,
+	private val recordCreatedCookbook: RecordCreatedCookbookUseCase,
+	private val maybeRequestInAppReview: MaybeRequestInAppReviewUseCase,
 	private val observeMeasurementPreferences: ObserveMeasurementPreferencesUseCase,
 	private val processRecipeDetailsForMeasurementPreferences: ProcessRecipeDetailsForMeasurementPreferencesUseCase,
 	private val removeFavoriteRecipe: RemoveFavoriteRecipeUseCase,
@@ -108,9 +119,13 @@ class StepByStepCookingViewModel(
 
 	private var hasRecordedCookComplete = false
 
+	private var hasHandledReviewPrompt = false
+
 	private var hasTrackedCookingAbandoned = false
 
 	private var favoriteEventsJob: Job? = null
+
+	private var reviewPromptJob: Job? = null
 
 	init {
 		viewModelScope.launch {
@@ -124,6 +139,7 @@ class StepByStepCookingViewModel(
 	}
 
 	override fun onCleared() {
+		reviewPromptJob?.cancel()
 		trackCookingAbandonedIfNeeded()
 		super.onCleared()
 	}
@@ -185,6 +201,9 @@ class StepByStepCookingViewModel(
 			if (outcome.getError() == null) {
 				baseRecipeDetails = baseRecipeDetails?.copy(isFavorite = !currentRecipe.isFavorite)
 				recipeDetails = currentRecipe.copy(isFavorite = !currentRecipe.isFavorite)
+				if (!currentRecipe.isFavorite) {
+					recordAddedFavorite()
+				}
 				trackEvent(
 					AnalyticsEvent.FavoriteChanged(
 						recipeId = currentRecipe.id,
@@ -280,6 +299,7 @@ class StepByStepCookingViewModel(
 						cookbookName = created.name,
 					),
 				)
+				recordCreatedCookbook()
 				val addOutcome = addRecipeToCookbook(created.id, recipe.id)
 				val err = addOutcome.getError()?.message
 				if (err == null) {
@@ -349,6 +369,9 @@ class StepByStepCookingViewModel(
 			favoriteErrorMessage = null
 			recipeDetails = null
 			hasTrackedCookingCompleted = false
+			hasHandledReviewPrompt = false
+			reviewPromptJob?.cancel()
+			reviewPromptJob = null
 
 			val outcome = getRecipeDetails(recipeId)
 			baseRecipeDetails = outcome.get()
@@ -392,6 +415,7 @@ class StepByStepCookingViewModel(
 		}
 		trackCookingCompletedIfNeeded()
 		recordCookCompleteIfNeeded()
+		requestReviewPromptIfNeeded()
 	}
 
 	private fun recordCookCompleteIfNeeded() {
@@ -402,6 +426,30 @@ class StepByStepCookingViewModel(
 		val id = recipeId
 		viewModelScope.launch {
 			recordRecipeActivity(id, RecipeActivityEvent.COOK_COMPLETE)
+		}
+	}
+
+	private fun requestReviewPromptIfNeeded() {
+		if (!isOnFinishPage()) {
+			reviewPromptJob?.cancel()
+			reviewPromptJob = null
+			return
+		}
+		if (hasHandledReviewPrompt) {
+			return
+		}
+		hasHandledReviewPrompt = true
+		viewModelScope.launch {
+			recordCompletedCook()
+		}
+		reviewPromptJob = viewModelScope.launch {
+			delay(REVIEW_PROMPT_DELAY_MILLIS)
+			if (!isOnFinishPage()) {
+				return@launch
+			}
+			if (maybeRequestInAppReview()) {
+				trackEvent(AnalyticsEvent.InAppReviewRequested)
+			}
 		}
 	}
 

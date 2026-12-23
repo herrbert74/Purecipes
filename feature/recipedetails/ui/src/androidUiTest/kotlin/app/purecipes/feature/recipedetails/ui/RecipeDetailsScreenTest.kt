@@ -26,6 +26,9 @@ import app.purecipes.feature.measurement.domain.usecase.ObserveMeasurementPrefer
 import app.purecipes.feature.measurement.domain.usecase.ProcessRecipeDetailsForMeasurementPreferencesUseCase
 import app.purecipes.feature.recipedetails.domain.usecase.GetRecipeDetailsUseCase
 import app.purecipes.feature.recipedetails.domain.usecase.RecordRecipeActivityUseCase
+import app.purecipes.feature.review.domain.usecase.MaybeRequestInAppReviewUseCase
+import app.purecipes.feature.review.domain.usecase.RecordAddedFavoriteUseCase
+import app.purecipes.feature.review.domain.usecase.RecordCreatedCookbookUseCase
 import app.purecipes.feature.sharing.domain.repository.ShareRepository
 import app.purecipes.feature.sharing.domain.usecase.ShareRecipeUseCase
 import app.purecipes.shared.domain.model.Appliance
@@ -43,6 +46,7 @@ import app.purecipes.shared.testfixtures.fake.FakeFavoritesRepository
 import app.purecipes.shared.testfixtures.fake.FakeMeasurementPreferencesRepository
 import app.purecipes.shared.testfixtures.fake.FakeRecipeActivityRepository
 import app.purecipes.shared.testfixtures.fake.FakeRecipeDetailsRepository
+import app.purecipes.shared.testfixtures.fake.FakeReviewPromptRepository
 import app.purecipes.shared.testfixtures.fake.fakeRecipeDetails
 import app.purecipes.shared.testfixtures.fake.recipeIngredients
 import app.purecipes.shared.testfixtures.uitest.UiTestEssential
@@ -286,6 +290,9 @@ private fun recipeDetailsViewModelForTest(
 		},
 	),
 	recordRecipeActivity = RecordRecipeActivityUseCase(FakeRecipeActivityRepository()),
+	recordAddedFavorite = RecordAddedFavoriteUseCase(FakeReviewPromptRepository()),
+	recordCreatedCookbook = RecordCreatedCookbookUseCase(FakeReviewPromptRepository()),
+	maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(FakeReviewPromptRepository()),
 	recipeId = RECIPE_ID,
 	sessionKey = SESSION_KEY,
 	origin = AnalyticsOrigin.SEARCH.value,

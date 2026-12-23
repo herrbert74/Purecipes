@@ -63,6 +63,16 @@ class SettingsViewModelTest {
 	}
 
 	@Test
+	fun `rate app opened tracks store rating opened`() = runViewModelTest {
+		val analyticsRepository = FakeAnalyticsRepository()
+		val viewModel = createViewModel(analyticsRepository = analyticsRepository)
+
+		viewModel.onRateAppOpened()
+
+		analyticsRepository.trackedEvents shouldBe listOf(AnalyticsEvent.StoreRatingOpened)
+	}
+
+	@Test
 	fun `settings scroll offset is retained`() = runViewModelTest {
 		val viewModel = createViewModel()
 

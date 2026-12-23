@@ -5,7 +5,9 @@
 //  Created by Zsolt Bertalan on 24/02/2026.
 //
 
+import StoreKit
 import SwiftUI
+import UIKit
 import umbrella
 
 #if canImport(FBSDKCoreKit)
@@ -50,6 +52,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         IosAdsInitializer.shared.initialize()
 
         installAnalyticsBridges()
+        installReviewBridge()
 
         return true
     }
@@ -111,6 +114,18 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         }
         IosIncomingLinkHandler.shared.handle(url: urlString)
         return true
+    }
+
+    private func installReviewBridge() {
+        IosReviewNativeBridge.shared.registerHandler {
+            DispatchQueue.main.async {
+                let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+                guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else {
+                    return
+                }
+                AppStore.requestReview(in: scene)
+            }
+        }
     }
 
     private func installAnalyticsBridges() {

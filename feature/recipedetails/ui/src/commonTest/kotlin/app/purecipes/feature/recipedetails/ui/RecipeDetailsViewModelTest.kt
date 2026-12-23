@@ -26,6 +26,9 @@ import app.purecipes.feature.measurement.domain.usecase.ProcessRecipeDetailsForM
 import app.purecipes.feature.recipedetails.domain.repository.RecipeDetailsRepository
 import app.purecipes.feature.recipedetails.domain.usecase.GetRecipeDetailsUseCase
 import app.purecipes.feature.recipedetails.domain.usecase.RecordRecipeActivityUseCase
+import app.purecipes.feature.review.domain.usecase.MaybeRequestInAppReviewUseCase
+import app.purecipes.feature.review.domain.usecase.RecordAddedFavoriteUseCase
+import app.purecipes.feature.review.domain.usecase.RecordCreatedCookbookUseCase
 import app.purecipes.feature.sharing.domain.repository.ShareRepository
 import app.purecipes.feature.sharing.domain.usecase.ShareRecipeUseCase
 import app.purecipes.shared.domain.model.CookbookListPage
@@ -45,6 +48,7 @@ import app.purecipes.shared.testfixtures.fake.FakeFavoritesRepository
 import app.purecipes.shared.testfixtures.fake.FakeMeasurementPreferencesRepository
 import app.purecipes.shared.testfixtures.fake.FakeRecipeActivityRepository
 import app.purecipes.shared.testfixtures.fake.FakeRecipeDetailsRepository
+import app.purecipes.shared.testfixtures.fake.FakeReviewPromptRepository
 import app.purecipes.shared.testfixtures.fake.fakeRecipeDetails
 import app.purecipes.shared.testfixtures.fake.recipeIngredients
 import app.purecipes.shared.testfixtures.runViewModelTest
@@ -54,13 +58,16 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecipeDetailsViewModelTest {
 
 	private val fakeCookbooksRepository = FakeCookbooksRepository()
+	private val reviewPromptRepository = FakeReviewPromptRepository()
 	private val shareRecipe = ShareRecipeUseCase(
 		object : ShareRepository {
 			override fun shareText(text: String, title: String?) = Unit
@@ -104,6 +111,9 @@ class RecipeDetailsViewModelTest {
 			addRecipeToCookbook = AddRecipeToCookbookUseCase(fakeCookbooksRepository),
 			shareRecipe = shareRecipe,
 			recordRecipeActivity = RecordRecipeActivityUseCase(FakeRecipeActivityRepository()),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewPromptRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewPromptRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewPromptRepository),
 		)
 
 		advanceUntilIdle()
@@ -164,6 +174,9 @@ class RecipeDetailsViewModelTest {
 			addRecipeToCookbook = AddRecipeToCookbookUseCase(fakeCookbooksRepository),
 			shareRecipe = shareRecipe,
 			recordRecipeActivity = RecordRecipeActivityUseCase(FakeRecipeActivityRepository()),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewPromptRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewPromptRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewPromptRepository),
 		)
 
 		advanceUntilIdle()
@@ -199,6 +212,9 @@ class RecipeDetailsViewModelTest {
 			addRecipeToCookbook = AddRecipeToCookbookUseCase(fakeCookbooksRepository),
 			shareRecipe = shareRecipe,
 			recordRecipeActivity = RecordRecipeActivityUseCase(activity),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewPromptRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewPromptRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewPromptRepository),
 		)
 
 		advanceUntilIdle()
@@ -234,6 +250,9 @@ class RecipeDetailsViewModelTest {
 			addRecipeToCookbook = AddRecipeToCookbookUseCase(fakeCookbooksRepository),
 			shareRecipe = shareRecipe,
 			recordRecipeActivity = RecordRecipeActivityUseCase(activity),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewPromptRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewPromptRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewPromptRepository),
 		)
 
 		advanceUntilIdle()
@@ -267,6 +286,9 @@ class RecipeDetailsViewModelTest {
 			addRecipeToCookbook = AddRecipeToCookbookUseCase(fakeCookbooksRepository),
 			shareRecipe = shareRecipe,
 			recordRecipeActivity = RecordRecipeActivityUseCase(FakeRecipeActivityRepository()),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewPromptRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewPromptRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewPromptRepository),
 		)
 		advanceUntilIdle()
 		viewModel.recipeDetails?.isFavorite shouldBe false
@@ -304,6 +326,9 @@ class RecipeDetailsViewModelTest {
 			addRecipeToCookbook = AddRecipeToCookbookUseCase(fakeCookbooksRepository),
 			shareRecipe = shareRecipe,
 			recordRecipeActivity = RecordRecipeActivityUseCase(FakeRecipeActivityRepository()),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewPromptRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewPromptRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewPromptRepository),
 		)
 
 		advanceUntilIdle()
@@ -345,6 +370,9 @@ class RecipeDetailsViewModelTest {
 			addRecipeToCookbook = AddRecipeToCookbookUseCase(fakeCookbooksRepository),
 			shareRecipe = shareRecipe,
 			recordRecipeActivity = RecordRecipeActivityUseCase(FakeRecipeActivityRepository()),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewPromptRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewPromptRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewPromptRepository),
 		)
 
 		advanceUntilIdle()
@@ -387,12 +415,104 @@ class RecipeDetailsViewModelTest {
 			addRecipeToCookbook = AddRecipeToCookbookUseCase(fakeCookbooksRepository),
 			shareRecipe = shareRecipe,
 			recordRecipeActivity = RecordRecipeActivityUseCase(FakeRecipeActivityRepository()),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewPromptRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewPromptRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewPromptRepository),
 		)
 
 		advanceUntilIdle()
 		viewModel.shareCurrentRecipe()
 
 		analyticsRepository.trackedEvents.filterIsInstance<AnalyticsEvent.RecipeShared>() shouldBe emptyList()
+	}
+
+	@Test
+	fun `adding a favorite records it and requests a review after the delay`() = runViewModelTest {
+		val repository = FakeRecipeDetailsRepository(Ok(fakeRecipeDetails()))
+		val favoritesRepository = FakeFavoritesRepository()
+		val analyticsRepository = FakeAnalyticsRepository()
+		val reviewRepository = FakeReviewPromptRepository(requestResult = true)
+		val measurementRepository = FakeMeasurementPreferencesRepository()
+		val viewModel = RecipeDetailsViewModel(
+			recipeId = 42,
+			addFavoriteRecipe = AddFavoriteRecipeUseCase(favoritesRepository),
+			getRecipeDetails = GetRecipeDetailsUseCase(repository),
+			observeMeasurementPreferences = ObserveMeasurementPreferencesUseCase(measurementRepository),
+			markMeasurementMismatchSeen = MarkMeasurementMismatchSeenUseCase(measurementRepository),
+			processRecipeDetailsForMeasurementPreferences = ProcessRecipeDetailsForMeasurementPreferencesUseCase(),
+			removeFavoriteRecipe = RemoveFavoriteRecipeUseCase(favoritesRepository),
+			observeFavoriteEvents = ObserveFavoriteEventsUseCase(favoritesRepository),
+			observeCookbookMembershipEvents = ObserveCookbookMembershipEventsUseCase(fakeCookbooksRepository),
+			trackEvent = TrackEventUseCase(analyticsRepository),
+			logBreadcrumb = LogBreadcrumbUseCase(FakeCrashRepository()),
+			sendHandledException = SendHandledExceptionUseCase(FakeCrashRepository()),
+			sessionKey = null,
+			origin = AnalyticsOrigin.SEARCH.value,
+			getRecipeCookbooks = GetRecipeCookbooksUseCase(fakeCookbooksRepository),
+			getCookbooksPage = GetCookbooksPageUseCase(fakeCookbooksRepository),
+			createCookbook = CreateCookbookUseCase(fakeCookbooksRepository),
+			addRecipeToCookbook = AddRecipeToCookbookUseCase(fakeCookbooksRepository),
+			shareRecipe = shareRecipe,
+			recordRecipeActivity = RecordRecipeActivityUseCase(FakeRecipeActivityRepository()),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewRepository),
+		)
+
+		advanceUntilIdle()
+		viewModel.toggleFavorite()
+		runCurrent()
+
+		reviewRepository.recordedFavoriteCount shouldBe 1
+		reviewRepository.requestCount shouldBe 0
+
+		advanceTimeBy(2_000)
+		runCurrent()
+
+		reviewRepository.requestCount shouldBe 1
+		analyticsRepository.trackedEvents.filterIsInstance<AnalyticsEvent.InAppReviewRequested>() shouldBe listOf(
+			AnalyticsEvent.InAppReviewRequested,
+		)
+	}
+
+	@Test
+	fun `removing a favorite does not record it for review`() = runViewModelTest {
+		val repository = FakeRecipeDetailsRepository(Ok(fakeRecipeDetails().copy(isFavorite = true)))
+		val favoritesRepository = FakeFavoritesRepository()
+		val reviewRepository = FakeReviewPromptRepository()
+		val measurementRepository = FakeMeasurementPreferencesRepository()
+		val viewModel = RecipeDetailsViewModel(
+			recipeId = 42,
+			addFavoriteRecipe = AddFavoriteRecipeUseCase(favoritesRepository),
+			getRecipeDetails = GetRecipeDetailsUseCase(repository),
+			observeMeasurementPreferences = ObserveMeasurementPreferencesUseCase(measurementRepository),
+			markMeasurementMismatchSeen = MarkMeasurementMismatchSeenUseCase(measurementRepository),
+			processRecipeDetailsForMeasurementPreferences = ProcessRecipeDetailsForMeasurementPreferencesUseCase(),
+			removeFavoriteRecipe = RemoveFavoriteRecipeUseCase(favoritesRepository),
+			observeFavoriteEvents = ObserveFavoriteEventsUseCase(favoritesRepository),
+			observeCookbookMembershipEvents = ObserveCookbookMembershipEventsUseCase(fakeCookbooksRepository),
+			trackEvent = TrackEventUseCase(FakeAnalyticsRepository()),
+			logBreadcrumb = LogBreadcrumbUseCase(FakeCrashRepository()),
+			sendHandledException = SendHandledExceptionUseCase(FakeCrashRepository()),
+			sessionKey = null,
+			origin = AnalyticsOrigin.SEARCH.value,
+			getRecipeCookbooks = GetRecipeCookbooksUseCase(fakeCookbooksRepository),
+			getCookbooksPage = GetCookbooksPageUseCase(fakeCookbooksRepository),
+			createCookbook = CreateCookbookUseCase(fakeCookbooksRepository),
+			addRecipeToCookbook = AddRecipeToCookbookUseCase(fakeCookbooksRepository),
+			shareRecipe = shareRecipe,
+			recordRecipeActivity = RecordRecipeActivityUseCase(FakeRecipeActivityRepository()),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewRepository),
+		)
+
+		advanceUntilIdle()
+		viewModel.toggleFavorite()
+		advanceUntilIdle()
+
+		reviewRepository.recordedFavoriteCount shouldBe 0
+		reviewRepository.requestCount shouldBe 0
 	}
 
 	@Test
@@ -421,6 +541,9 @@ class RecipeDetailsViewModelTest {
 			addRecipeToCookbook = AddRecipeToCookbookUseCase(fakeCookbooksRepository),
 			shareRecipe = shareRecipe,
 			recordRecipeActivity = RecordRecipeActivityUseCase(FakeRecipeActivityRepository()),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewPromptRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewPromptRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewPromptRepository),
 		)
 
 		advanceUntilIdle()
@@ -457,6 +580,9 @@ class RecipeDetailsViewModelTest {
 			addRecipeToCookbook = AddRecipeToCookbookUseCase(fakeCookbooksRepository),
 			shareRecipe = shareRecipe,
 			recordRecipeActivity = RecordRecipeActivityUseCase(FakeRecipeActivityRepository()),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewPromptRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewPromptRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewPromptRepository),
 		)
 
 		advanceUntilIdle()
@@ -501,6 +627,9 @@ class RecipeDetailsViewModelTest {
 			addRecipeToCookbook = AddRecipeToCookbookUseCase(cookbooksRepository),
 			shareRecipe = shareRecipe,
 			recordRecipeActivity = RecordRecipeActivityUseCase(FakeRecipeActivityRepository()),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewPromptRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewPromptRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewPromptRepository),
 		)
 
 		advanceUntilIdle()
@@ -547,6 +676,9 @@ class RecipeDetailsViewModelTest {
 			addRecipeToCookbook = AddRecipeToCookbookUseCase(cookbooksRepository),
 			shareRecipe = shareRecipe,
 			recordRecipeActivity = RecordRecipeActivityUseCase(FakeRecipeActivityRepository()),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewPromptRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewPromptRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewPromptRepository),
 		)
 
 		advanceUntilIdle()
@@ -585,6 +717,9 @@ class RecipeDetailsViewModelTest {
 			addRecipeToCookbook = AddRecipeToCookbookUseCase(fakeCookbooksRepository),
 			shareRecipe = shareRecipe,
 			recordRecipeActivity = RecordRecipeActivityUseCase(FakeRecipeActivityRepository()),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewPromptRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewPromptRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewPromptRepository),
 		)
 
 		advanceUntilIdle()
@@ -624,6 +759,9 @@ class RecipeDetailsViewModelTest {
 			addRecipeToCookbook = AddRecipeToCookbookUseCase(fakeCookbooksRepository),
 			shareRecipe = shareRecipe,
 			recordRecipeActivity = RecordRecipeActivityUseCase(FakeRecipeActivityRepository()),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewPromptRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewPromptRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewPromptRepository),
 		)
 
 		advanceUntilIdle()
@@ -686,6 +824,9 @@ class RecipeDetailsViewModelTest {
 			addRecipeToCookbook = AddRecipeToCookbookUseCase(cookbooksRepository),
 			shareRecipe = shareRecipe,
 			recordRecipeActivity = RecordRecipeActivityUseCase(FakeRecipeActivityRepository()),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewPromptRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewPromptRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewPromptRepository),
 		)
 		advanceUntilIdle()
 		viewModel.prepareCookbookPicker()
@@ -701,6 +842,65 @@ class RecipeDetailsViewModelTest {
 		viewModel.cookbookActionError shouldBe "Cookbook already exists"
 		cookbooksRepository.createCookbookCallCount shouldBe 0
 		cookbooksRepository.addRecipeToCookbookCallCount shouldBe 0
+	}
+
+	@Test
+	fun `creating a cookbook records it and requests a review after the delay`() = runViewModelTest {
+		val analyticsRepository = FakeAnalyticsRepository()
+		val reviewRepository = FakeReviewPromptRepository(requestResult = true)
+		val createdCookbook = CookbookSummary(
+			id = 15,
+			name = "Batch Cooking",
+			recipeCount = 0,
+			updatedAtEpochMillis = 0L,
+		)
+		val cookbooksRepository = FakeCookbooksRepository(
+			createCookbookResult = Ok(createdCookbook),
+		)
+		val recipe = fakeRecipeDetails()
+		val measurementRepository = FakeMeasurementPreferencesRepository()
+		val viewModel = RecipeDetailsViewModel(
+			recipeId = recipe.id,
+			addFavoriteRecipe = AddFavoriteRecipeUseCase(FakeFavoritesRepository()),
+			getRecipeDetails = GetRecipeDetailsUseCase(FakeRecipeDetailsRepository(Ok(recipe))),
+			observeMeasurementPreferences = ObserveMeasurementPreferencesUseCase(measurementRepository),
+			markMeasurementMismatchSeen = MarkMeasurementMismatchSeenUseCase(measurementRepository),
+			processRecipeDetailsForMeasurementPreferences = ProcessRecipeDetailsForMeasurementPreferencesUseCase(),
+			removeFavoriteRecipe = RemoveFavoriteRecipeUseCase(FakeFavoritesRepository()),
+			observeFavoriteEvents = ObserveFavoriteEventsUseCase(FakeFavoritesRepository()),
+			observeCookbookMembershipEvents = ObserveCookbookMembershipEventsUseCase(cookbooksRepository),
+			trackEvent = TrackEventUseCase(analyticsRepository),
+			logBreadcrumb = LogBreadcrumbUseCase(FakeCrashRepository()),
+			sendHandledException = SendHandledExceptionUseCase(FakeCrashRepository()),
+			sessionKey = null,
+			origin = AnalyticsOrigin.SEARCH.value,
+			getRecipeCookbooks = GetRecipeCookbooksUseCase(cookbooksRepository),
+			getCookbooksPage = GetCookbooksPageUseCase(cookbooksRepository),
+			createCookbook = CreateCookbookUseCase(cookbooksRepository),
+			addRecipeToCookbook = AddRecipeToCookbookUseCase(cookbooksRepository),
+			shareRecipe = shareRecipe,
+			recordRecipeActivity = RecordRecipeActivityUseCase(FakeRecipeActivityRepository()),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewRepository),
+		)
+		advanceUntilIdle()
+
+		viewModel.createCookbookAndAdd("Batch Cooking") { err ->
+			err shouldBe null
+		}
+		runCurrent()
+
+		reviewRepository.recordedCookbookCount shouldBe 1
+		reviewRepository.requestCount shouldBe 0
+
+		advanceTimeBy(2_000)
+		runCurrent()
+
+		reviewRepository.requestCount shouldBe 1
+		analyticsRepository.trackedEvents.filterIsInstance<AnalyticsEvent.InAppReviewRequested>() shouldBe listOf(
+			AnalyticsEvent.InAppReviewRequested,
+		)
 	}
 
 	@Test
@@ -738,6 +938,9 @@ class RecipeDetailsViewModelTest {
 			addRecipeToCookbook = AddRecipeToCookbookUseCase(cookbooksRepository),
 			shareRecipe = shareRecipe,
 			recordRecipeActivity = RecordRecipeActivityUseCase(FakeRecipeActivityRepository()),
+			recordAddedFavorite = RecordAddedFavoriteUseCase(reviewPromptRepository),
+			recordCreatedCookbook = RecordCreatedCookbookUseCase(reviewPromptRepository),
+			maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(reviewPromptRepository),
 		)
 		advanceUntilIdle()
 

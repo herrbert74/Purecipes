@@ -54,6 +54,9 @@ class SettingsScreenTest {
 		}
 
 		onNodeWithTag(SETTINGS_CONTENT_TAG).assertIsDisplayed()
+		onNodeWithTag(SETTINGS_RATE_APP_ROW_TAG)
+			.performScrollTo()
+			.assertIsDisplayed()
 		onNodeWithTag(SETTINGS_PRIVACY_POLICY_ROW_TAG)
 			.performScrollTo()
 			.assertIsDisplayed()

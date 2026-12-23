@@ -34,6 +34,8 @@ import app.purecipes.feature.library.ui.cookbooks.CREATE_COOKBOOK_DIALOG_INPUT_T
 import app.purecipes.feature.library.ui.cookbooks.CreateCookbookDialog
 import app.purecipes.feature.library.ui.cookbooks.DELETE_COOKBOOK_BUTTON_PREFIX
 import app.purecipes.feature.library.ui.cookbooks.DELETE_COOKBOOK_DIALOG_CONFIRM_TAG
+import app.purecipes.feature.review.domain.usecase.MaybeRequestInAppReviewUseCase
+import app.purecipes.feature.review.domain.usecase.RecordCreatedCookbookUseCase
 import app.purecipes.shared.domain.model.CookbookListPage
 import app.purecipes.shared.domain.model.CookbookRef
 import app.purecipes.shared.domain.model.CookbookSummary
@@ -43,6 +45,7 @@ import app.purecipes.shared.domain.model.SearchResultsPage
 import app.purecipes.shared.testfixtures.fake.FakeAnalyticsRepository
 import app.purecipes.shared.testfixtures.fake.FakeCookbooksRepository
 import app.purecipes.shared.testfixtures.fake.FakeFavoritesRepository
+import app.purecipes.shared.testfixtures.fake.FakeReviewPromptRepository
 import app.purecipes.shared.testfixtures.fake.unusedImportCookbookShareUseCase
 import app.purecipes.shared.testfixtures.fake.unusedShareCookbookUseCase
 import app.purecipes.shared.testfixtures.uitest.UiTestEssential
@@ -643,6 +646,8 @@ private fun favoritesViewModelForTest(
 	observeFavoriteEvents = ObserveFavoriteEventsUseCase(favoritesRepository),
 	observeCookbookMembershipEvents = ObserveCookbookMembershipEventsUseCase(cookbooksRepository),
 	trackEvent = TrackEventUseCase(FakeAnalyticsRepository()),
+	recordCreatedCookbook = RecordCreatedCookbookUseCase(FakeReviewPromptRepository()),
+	maybeRequestInAppReview = MaybeRequestInAppReviewUseCase(FakeReviewPromptRepository()),
 	sessionKey = sessionKey,
 )
 
