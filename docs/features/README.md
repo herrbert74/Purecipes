@@ -25,6 +25,7 @@ Features are numbered sequentially: `XXX_feature-name.md`
 ### Core Cooking Features
 - Recipe details (003)
 - Basic step-by-step cooking (004)
+- **Voice-controlled cooking: next / back (026)**
 - Recipe navigation and timers
 - Progress tracking
 - Basic voice guidance
