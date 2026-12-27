@@ -189,6 +189,7 @@ class DraftEditorRoutesTest {
 		stepsHtml shouldContain "AI Visual Plating Brief"
 		stepsHtml shouldContain "folded golden omelette"
 		stepsHtml shouldContain "Generated standardized steps"
+		stepsHtml shouldContain "Side-by-Side Comparison"
 
 		val imageResponse = client.post("/drafts/$draftId/generate-image")
 		imageResponse.status shouldBe HttpStatusCode.OK

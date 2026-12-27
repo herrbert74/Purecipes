@@ -83,4 +83,31 @@ class AiPipelineCliArgsTest {
 		cli.outputDir shouldBe Path.of("/tmp/calibration")
 		cli.dryRun shouldBe true
 	}
+
+	@Test
+	fun `parseExportStepPromptsCliConfig and parseImportGeneratedStepsCliConfig parse arguments`() {
+		val exportCli = parseExportStepPromptsCliConfig(
+			arrayOf(
+				"--output=/tmp/steps-export.json",
+				"--limit=50",
+				"--draft-id=7",
+				"--regenerate",
+			),
+		)
+		exportCli.outputPath shouldBe Path.of("/tmp/steps-export.json")
+		exportCli.limit shouldBe 50
+		exportCli.draftId shouldBe 7
+		exportCli.regenerate shouldBe true
+
+		val importCli = parseImportGeneratedStepsCliConfig(
+			arrayOf(
+				"--input=/tmp/steps-import.json",
+				"--model=cursor",
+				"--dry-run",
+			),
+		)
+		importCli.inputPath shouldBe Path.of("/tmp/steps-import.json")
+		importCli.modelLabel shouldBe "cursor"
+		importCli.dryRun shouldBe true
+	}
 }

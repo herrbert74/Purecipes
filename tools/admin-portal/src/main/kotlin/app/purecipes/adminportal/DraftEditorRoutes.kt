@@ -27,7 +27,10 @@ fun Route.draftEditorRoutes(services: AdminPortalServices) {
 		} else {
 			call.respondHtml(HttpStatusCode.OK) {
 				adminPortalPage(pageTitle = detail.displayTitle, activeNavId = "drafts") {
-					renderDraftEditorPage(detail = detail)
+					renderDraftEditorPage(
+						detail = detail,
+						imageProviderLabel = services.imageProviderLabel,
+					)
 				}
 			}
 		}
@@ -78,7 +81,7 @@ private suspend fun handleSaveDraft(call: ApplicationCall, services: AdminPortal
 	} else {
 		EditorNotice(message = "Failed to save draft #$draftId.", isError = true)
 	}
-	call.respondWorkspaceFragment(refreshed, notice)
+	call.respondWorkspaceFragment(refreshed, notice, services.imageProviderLabel)
 }
 
 private suspend fun handleGenerateSteps(call: ApplicationCall, services: AdminPortalServices) {
@@ -101,7 +104,7 @@ private suspend fun handleGenerateSteps(call: ApplicationCall, services: AdminPo
 			isError = true,
 		)
 	}
-	call.respondWorkspaceFragment(refreshed, notice)
+	call.respondWorkspaceFragment(refreshed, notice, services.imageProviderLabel)
 }
 
 private suspend fun handleGenerateImage(call: ApplicationCall, services: AdminPortalServices) {
@@ -127,6 +130,7 @@ private suspend fun handleGenerateImage(call: ApplicationCall, services: AdminPo
 			detail = refreshed,
 			notice = notice,
 			imageCacheBuster = System.currentTimeMillis(),
+			imageProviderLabel = services.imageProviderLabel,
 		)
 	}.removePrefix("<div>").removeSuffix("</div>")
 	call.respondText(html, ContentType.Text.Html, HttpStatusCode.OK)
@@ -144,6 +148,7 @@ private suspend fun handleApproveDraft(call: ApplicationCall, services: AdminPor
 	call.respondWorkspaceFragment(
 		refreshed,
 		EditorNotice(message = "Draft #$draftId marked APPROVED (held until published)."),
+		services.imageProviderLabel,
 	)
 }
 
@@ -165,7 +170,7 @@ private suspend fun handlePublishDraft(call: ApplicationCall, services: AdminPor
 			EditorNotice(message = error, isError = true)
 		},
 	)
-	call.respondWorkspaceFragment(refreshed, notice)
+	call.respondWorkspaceFragment(refreshed, notice, services.imageProviderLabel)
 }
 
 private suspend fun handleRejectDraft(call: ApplicationCall, services: AdminPortalServices) {
@@ -179,7 +184,11 @@ private suspend fun handleRejectDraft(call: ApplicationCall, services: AdminPort
 	val notes = params["editorNotes"]
 	services.draftRepository.rejectDraft(draftId, notes)
 	val refreshed = services.draftRepository.findById(draftId) ?: existing
-	call.respondWorkspaceFragment(refreshed, EditorNotice(message = "Draft #$draftId marked REJECTED."))
+	call.respondWorkspaceFragment(
+		refreshed,
+		EditorNotice(message = "Draft #$draftId marked REJECTED."),
+		services.imageProviderLabel,
+	)
 }
 
 private suspend fun handleDeleteDraft(call: ApplicationCall, services: AdminPortalServices) {
@@ -200,9 +209,14 @@ private suspend fun handleDeleteDraft(call: ApplicationCall, services: AdminPort
 private suspend fun ApplicationCall.respondWorkspaceFragment(
 	detail: RecipeDraftDetail,
 	notice: EditorNotice,
+	imageProviderLabel: String = "Gemini",
 ) {
 	val html = createHTML(prettyPrint = false).div {
-		renderDraftWorkspace(detail = detail, notice = notice)
+		renderDraftWorkspace(
+			detail = detail,
+			notice = notice,
+			imageProviderLabel = imageProviderLabel,
+		)
 	}.removePrefix("<div>").removeSuffix("</div>")
 	respondText(html, ContentType.Text.Html, HttpStatusCode.OK)
 }

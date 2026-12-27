@@ -103,7 +103,8 @@ class RecipeImagePromptBuilderTest {
 		prompt shouldContain "Arranged in a single neat row on a matte stoneware platter"
 		prompt shouldContain "Realistic scale and portion: 6 bite-sized stuffed jalapeño halves"
 		prompt shouldContain "bite-sized portions"
-		prompt shouldContain "do not place raw, whole, or uncooked ingredients"
+		prompt shouldContain "single serving vessel"
+		prompt shouldContain "Do not place raw, whole, or uncooked ingredients"
 	}
 
 	@Test

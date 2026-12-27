@@ -190,6 +190,13 @@ class HttpGeminiApiClient(
 				request.temperature?.let { temp ->
 					put("temperature", JsonPrimitive(temp))
 				}
+				put(
+					"thinkingConfig",
+					buildJsonObject {
+						put("thinkingLevel", JsonPrimitive(config.textThinkingLevel))
+						put("includeThoughts", JsonPrimitive(false))
+					},
+				)
 				if (request.responseSchema != null) {
 					put("responseMimeType", JsonPrimitive(MIME_APPLICATION_JSON))
 					put("responseSchema", request.responseSchema)

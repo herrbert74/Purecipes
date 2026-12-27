@@ -29,7 +29,24 @@ line-overrides.tsv  ──►  parsed-lines.tsv (NLP cache)  ──►  legacy K
 
 ## The 6 Steps (Run in Order)
 
-### Step 1: Scrape
+### Step 1: Seed Staging Table from Existing Legacy Recipes
+Populate `recipe_drafts` from existing `LEGACY_SCRAPED` rows in `recipes` (linked via `published_recipe_id` for in-place conversion in #459/#460). Idempotent; skips recipes that already have a draft:
+
+```bash
+./gradlew :recipe-pipeline:seedDrafts
+# Optional flags:
+# -PseedDrafts.dryRun=true
+# -PseedDrafts.limit=25
+# -PseedDrafts.minRecipeId=1 -PseedDrafts.maxRecipeId=500
+```
+
+**Live recipe content states (`recipes.content_status`):**
+- `LEGACY_SCRAPED` — Older scraped recipe imported directly into `recipes`; excluded from public release sync until converted through staging and published.
+- `OPEN_SOURCE` — Open-licensed or public-domain recipe safe for public release (can be backfilled with generated dish images via `-PgenImages.target=open-source`).
+- `APPROVED` — Editor-reviewed and published from `recipe_drafts` with original Purecipes text and self-hosted imagery; included in public release sync.
+- `USER_CREATED` — Recipe created directly by an app user (`created_by_user_id IS NOT NULL`); included in public release status checks.
+
+#### Legacy / Alternative to Step 1: Scrape New URLs
 Fetch recipe HTML via `recipe-scrapers`, save raw JSON to `~/Purecipes/recipeoutput/recipes`, and insert into local Postgres. By default, `scrape` writes to the `recipe_drafts` staging table (`-Pscrape.target=staging`) so raw third-party text/images never enter the live `recipes` table directly. Pass `-Pscrape.target=direct` (and optionally `-Pscrape.contentStatus=OPEN_SOURCE`) to bypass staging for open-licensed or public-domain sources:
 
 ```bash
@@ -54,47 +71,39 @@ Fetch recipe HTML via `recipe-scrapers`, save raw JSON to `~/Purecipes/recipeout
 # -Pscrape.calculateNutrition=false
 ```
 
-#### Alternative to Step 1: Seed Staging Table from Existing Legacy Recipes
-Instead of scraping new URLs, populate `recipe_drafts` from existing `LEGACY_SCRAPED` rows in `recipes` (linked via `published_recipe_id` for in-place conversion in #459/#460). Idempotent; skips recipes that already have a draft:
-
-```bash
-./gradlew :recipe-pipeline:seedDrafts
-# Optional flags:
-# -PseedDrafts.dryRun=true
-# -PseedDrafts.limit=25
-# -PseedDrafts.minRecipeId=1 -PseedDrafts.maxRecipeId=500
-```
-
-**Live recipe content states (`recipes.content_status`):**
-- `LEGACY_SCRAPED` — Older scraped recipe imported directly into `recipes`; excluded from public release sync until converted through staging and published.
-- `OPEN_SOURCE` — Open-licensed or public-domain recipe safe for public release (can be backfilled with generated dish images via `-PgenImages.target=open-source`).
-- `APPROVED` — Editor-reviewed and published from `recipe_drafts` with original Purecipes text and self-hosted imagery; included in public release sync.
-- `USER_CREATED` — Recipe created directly by an app user (`created_by_user_id IS NOT NULL`); included in public release status checks.
-
 ### Step 2: AI Step Standardization & Self-Hosted Dish Images (Optional for Open-Source Sources with Photos)
-Generates original Purecipes-style titles, descriptions, standardized ingredients and steps (with automated validation checks), visual plating briefs (`ai_image_brief_json`), and self-hosted compressed WebP dish photos (~50–80 KB) for staged `recipe_drafts` (or `OPEN_SOURCE` recipes missing photos). Text defaults to `gemini-4-neon` (via `GEMINI_API_KEY`). Images default to `gemini-nano-banana-3` (`1K`, `4:3`, `MINIMAL` thinking), with optional `openrouter` (`OPENROUTER_API_KEY`, default `google/gemini-2.5-flash-image`) and `gamma` (`GAMMA_API_KEY`, default `slide` preset) providers selected via `--provider` / Gradle property or `IMAGE_PROVIDER`. All runs are resumable and skip already-generated items unless `regenerate=true`.
+Generates original Purecipes-style titles, descriptions, standardized ingredients and steps (with automated validation checks), visual plating briefs (`ai_image_brief_json`), and self-hosted compressed WebP dish photos (~50–80 KB) for staged `recipe_drafts` (or `OPEN_SOURCE` recipes missing photos). Text defaults to `gemini-2.5-flash-lite` (`MINIMAL` thinking via `GEMINI_API_KEY`). Images default to `gemini-nano-banana-3` (`1K`, `4:3`, `MINIMAL` thinking), with optional `openrouter` (`OPENROUTER_API_KEY`, default `google/gemini-2.5-flash-image`) and `gamma` (`GAMMA_API_KEY`, default `slide` preset) providers selected via `--provider` / Gradle property or `IMAGE_PROVIDER`. All runs are resumable and skip already-generated items unless `regenerate=true`.
 
 ```bash
-# 1. Calibrate food-photography style on 10-15 diverse dishes (writes WebP + index.html contact sheet)
+# 2a. [Optional] Calibrate food-photography style on 10-15 diverse dishes (writes WebP + index.html contact sheet)
+#     Only needed when testing a new image model/provider or adjusting photography prompts.
 ./gradlew :recipe-pipeline:calibrateImages -Pcalibrate.count=12 -Pcalibrate.outputDir=build/image-calibration
-# Optional:
+# Optional flags:
 # -Pcalibrate.provider=gemini|openrouter|gamma   # Default: IMAGE_PROVIDER env var or gemini
 # -Pcalibrate.dryRun=true
 # -Pcalibrate.model=gemini-nano-banana-3
-# Example with OpenRouter / Gamma:
+# Examples:
 # ./gradlew :recipe-pipeline:calibrateImages -Pcalibrate.provider=openrouter -Pcalibrate.count=12
 # ./gradlew :recipe-pipeline:calibrateImages -Pcalibrate.provider=gamma -Pcalibrate.count=12
 
-# 2. Generate standardized Purecipes titles, descriptions, ingredients, steps, image briefs, and warnings
-./gradlew :recipe-pipeline:generateSteps -PgenSteps.limit=25
-# Optional flags:
-# -PgenSteps.draftId=42          # On-demand single-draft trigger
-# -PgenSteps.batchApi=true       # Use Gemini Batch API (50% lower bulk cost)
-# -PgenSteps.regenerate=true     # Regenerate already-generated drafts
-# -PgenSteps.dryRun=true
-# -PgenSteps.model=gemini-4-neon
+# 2b. [Recommended — $0 API cost via Antigravity or Cursor] Export prompts, process offline, and import results
+#     Agent skill/playbook: .agents/skills/offline-step-generation/SKILL.md
+./gradlew :recipe-pipeline:exportStepPrompts -PexportSteps.limit=50 -PexportSteps.output=build/step-prompts/batch.json
+# Optional: -PexportSteps.draftId=42 -PexportSteps.regenerate=true
+# Have Antigravity/Cursor produce JSON matching { "items": [{ "draftId": ..., "content": { ... } }] } (or a JSON array)
+./gradlew :recipe-pipeline:importGeneratedSteps -PimportSteps.input=build/step-prompts/batch-output.json -PimportSteps.model=antigravity
+# Optional: -PimportSteps.dryRun=true
 
-# 3. Generate compressed WebP dish photos (~50-80 KB) saved to PURECIPES_UPLOAD_DIR (uploads/recipes)
+# 2b (alternative — paid Gemini API). Generate standardized titles, descriptions, ingredients, steps, image briefs, and warnings
+./gradlew :recipe-pipeline:generateSteps -PgenSteps.limit=25 -PgenSteps.batchApi=true
+# Optional flags:
+# -PgenSteps.draftId=42                   # On-demand single-draft trigger
+# -PgenSteps.batchApi=true                # Use Gemini Batch API (50% lower bulk cost; included above by default)
+# -PgenSteps.regenerate=true              # Regenerate already-generated drafts
+# -PgenSteps.dryRun=true
+# -PgenSteps.model=gemini-2.5-flash-lite  # Default (override e.g. with gemini-4-neon if needed)
+
+# 2c. Generate compressed WebP dish photos (~50-80 KB) saved to PURECIPES_UPLOAD_DIR (uploads/recipes)
 ./gradlew :recipe-pipeline:generateImages -PgenImages.limit=25
 # Optional flags:
 # -PgenImages.target=drafts|open-source          # Default: drafts; open-source backfills OPEN_SOURCE recipes without photos
@@ -109,7 +118,7 @@ Generates original Purecipes-style titles, descriptions, standardized ingredient
 # Example with OpenRouter:
 # ./gradlew :recipe-pipeline:generateImages -PgenImages.provider=openrouter -PgenImages.limit=100
 
-# 4. Review, edit, regenerate on demand, and Approve & Publish locally (recipe_drafts -> local recipes)
+# 2d. Review, edit, regenerate on demand, and Approve & Publish locally (recipe_drafts -> local recipes)
 ./gradlew :tools:admin-portal:run
 # Opens at http://127.0.0.1:8090/drafts (override with PURECIPES_PORTAL_HOST / PURECIPES_PORTAL_PORT / IMAGE_PROVIDER)
 ```

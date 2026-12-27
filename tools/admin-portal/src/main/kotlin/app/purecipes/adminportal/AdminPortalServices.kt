@@ -10,6 +10,7 @@ import app.purecipes.backend.ai.recipe.OpenSourceRecipeImageRepository
 import app.purecipes.backend.ai.recipe.RecipeDraftAiRepository
 import app.purecipes.backend.ai.recipe.RecipeImageClientFactory
 import app.purecipes.backend.ai.recipe.RecipeImageGenerationService
+import app.purecipes.backend.ai.recipe.RecipeImageProvider
 import app.purecipes.backend.ai.recipe.RecipeStepGenerationService
 import app.purecipes.backend.ai.recipe.StepGenerationDraftResult
 import app.purecipes.backend.drafts.RecipeDraftPublishService
@@ -22,6 +23,7 @@ data class AdminPortalServices(
 	val publishService: RecipeDraftPublishService,
 	val generateSteps: (Int) -> StepGenerationDraftResult,
 	val generateImage: (Int) -> ImageGenerationItemResult,
+	val imageProviderLabel: String = "Gemini",
 ) {
 
 	companion object {
@@ -55,6 +57,11 @@ data class AdminPortalServices(
 			} else {
 				null
 			}
+			val imageProviderLabel = when (imageProvider) {
+				RecipeImageProvider.GEMINI -> "Gemini"
+				RecipeImageProvider.OPENROUTER -> "OpenRouter"
+				RecipeImageProvider.GAMMA -> "Gamma"
+			}
 			return AdminPortalServices(
 				draftRepository = draftRepository,
 				publishService = publishService,
@@ -73,9 +80,10 @@ data class AdminPortalServices(
 							title = "",
 							target = ImageGenerationTarget.STAGING_DRAFTS,
 							outcome = DraftGenerationOutcome.FAILED,
-							errorMessage = "API key for image provider ${imageProvider.name} is not configured.",
+							errorMessage = "API key for image provider $imageProviderLabel is not configured.",
 						)
 				},
+				imageProviderLabel = imageProviderLabel,
 			)
 		}
 	}

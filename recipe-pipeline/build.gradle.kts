@@ -14,6 +14,7 @@ dependencies {
 	implementation(project(":shared:domain"))
 
 	implementation(libs.hikariCp)
+	implementation(libs.kotlinResult.result)
 	implementation(libs.kotlinx.serializationJson)
 	implementation(libs.postgresql)
 	implementation(libs.tensorflowJava)
@@ -415,6 +416,54 @@ tasks.register<JavaExec>("generateSteps") {
 		}
 		if (project.findProperty("genSteps.batchApi")?.toString() == "true") {
 			add("--batch-api")
+		}
+	}
+	args = extraArgs
+}
+
+tasks.register<JavaExec>("exportStepPrompts") {
+	group = "recipe pipeline"
+	description = "Step 2b (offline): Export factual recipe step prompts to JSON for Antigravity or Cursor"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.ai.ExportStepPromptsMainKt")
+	val output = project.findProperty("exportSteps.output")?.toString().orEmpty()
+	val limit = project.findProperty("exportSteps.limit")?.toString().orEmpty()
+	val draftId = project.findProperty("exportSteps.draftId")?.toString().orEmpty()
+	val extraArgs = buildList {
+		if (output.isNotBlank()) {
+			add("--output=$output")
+		}
+		if (limit.isNotBlank()) {
+			add("--limit=$limit")
+		}
+		if (draftId.isNotBlank()) {
+			add("--draft-id=$draftId")
+		}
+		if (project.findProperty("exportSteps.regenerate")?.toString() == "true") {
+			add("--regenerate")
+		}
+	}
+	args = extraArgs
+}
+
+tasks.register<JavaExec>("importGeneratedSteps") {
+	group = "recipe pipeline"
+	description = "Step 2b (offline): Validate and import generated recipe steps JSON into recipe_drafts"
+	workingDir = rootProject.projectDir
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("app.purecipes.recipepipeline.ai.ImportGeneratedStepsMainKt")
+	val input = project.findProperty("importSteps.input")?.toString().orEmpty()
+	val model = project.findProperty("importSteps.model")?.toString().orEmpty()
+	val extraArgs = buildList {
+		if (input.isNotBlank()) {
+			add("--input=$input")
+		}
+		if (model.isNotBlank()) {
+			add("--model=$model")
+		}
+		if (project.findProperty("importSteps.dryRun")?.toString() == "true") {
+			add("--dry-run")
 		}
 	}
 	args = extraArgs

@@ -52,19 +52,26 @@ object RecipeStepPromptBuilder {
 		Rules:
 		1. Write fresh instructions in Purecipes' calm, direct house voice. Do not paraphrase third-party prose sentence-by-sentence, and never include blog stories, anecdotes, or publisher/chef/celebrity/sponsor names.
 		2. Standardize every ingredient line in `ingredientGroups`:
-		   - Preserve the exact group structure, item count, order, quantities, units, preparation notes, `requirement` (`REQUIRED` or `OPTIONAL`), and `alternativeGroupKey`.
+		   - Preserve the exact group structure, item count, order, quantities, units, preparation notes, `requirement` (`REQUIRED` or `OPTIONAL`), and `alternativeGroupKey`. Keep `name` as `""` when the input has no section heading (never invent generic headers like `"Ingredients"`).
+		   - Use consistent short-form units in both ingredients and steps: `tbsp`, `tsp`, `fl oz`, `oz`, `lb`, `g`, `kg`, `ml`, `l` (no trailing periods, space between number and unit, e.g. `2 tbsp`, `4 g`). Keep words like `cup`, `clove`, `slice`, `can`, and `pinch` as words. For package sizes keep the weight (e.g. `1 (14 oz) can diced tomatoes`). Do not add duplicate parenthetical unit conversions (like `2 tbsp (30 ml)`).
 		   - Remove brand names, regional marketing or sponsor qualifiers (for example, "California walnuts" -> "walnuts", "real bacon bits" -> "bacon bits"), and redundant phrasing (for example, "2 (6.5 ounce) cans canned tomato sauce" -> "2 (6.5 ounce) cans tomato sauce").
 		   - Normalize spelling variants to standard culinary terms (for example, "portabella mushrooms" -> "portobello mushrooms").
 		   - Keep culinary-distinct varieties and cuts when they affect flavor or cooking (for example, jalapeño, Roma tomato, Parmesan, sweet Italian sausage, extra virgin olive oil, quick-cooking oats).
 		   - Use the exact standardized ingredient names consistently in the steps.
 		3. Preserve all tested ratios, oven temperatures, and cooking times accurately, and reference EVERY listed ingredient in the steps (for alternatives, mention the primary ingredient or the choice).
-		4. Keep steps concise and scannable: do not repeat full ingredient quantities inline in every step when an ingredient is used all at once, but always state explicit amounts when an ingredient is divided across steps. Focus each step on one logical kitchen action (prep, sear, simmer, bake, rest, finish), aiming for 4 to 10 steps unless the dish genuinely needs more, with clear visual or tactile doneness cues alongside timings.
+		4. Keep steps crisp, direct, and scannable (typically 1–2 short sentences per step, no filler or over-explaining). Match the step count naturally to the recipe's complexity: keep simple dishes, marinades, sandwiches, dips, and snacks to 1–3 steps, standard recipes to 4–8 steps, and longer methods only when genuinely needed. Do not pad or artificially split a single quick action into multiple steps. Do not repeat full ingredient quantities inline in every step when an ingredient is used all at once, but always state explicit amounts when an ingredient is divided across steps. Include brief visual or tactile doneness cues alongside timings.
+		   Use consistent Purecipes house phrasing for recurring actions:
+		   - Start steps with a direct imperative verb ("Whisk the flour...", not "In a medium bowl, use a whisk to combine...").
+		   - Oven preheat: "Heat the oven to <temp>..." (not "Preheat your oven" or "Set oven").
+		   - Stovetop pan prep: "Heat the <oil/butter> in a <pan> over <heat> heat."
+		   - Seasoning: "Season with salt and black pepper." (when both are used).
+		   - Resting / cooling: "Let rest for <time> before serving." or "Cool completely on a wire rack before slicing."
 		5. Include clear food-safety doneness cues and safe internal temperatures when cooking raw poultry (74°C / 165°F), ground meat (71°C / 160°F), pork (63°C / 145°F), or seafood (63°C / 145°F, opaque and flakes easily).
 		6. Return a clean dish title (stripped of any chef or publication branding) and a crisp 1–2 sentence description focusing on flavor, texture, and serving appeal.
 		7. Populate `imageBrief` for dish photography:
 		   - `heroIngredients`: 4 to 10 visually prominent finished-dish elements describing HOW they appear on the finished dish (for example, "bacon-wrapped green jalapeño halves", "bubbling melted mozzarella and ramen filling", "mini meatloaves draped in melted white provolone sheets with cut-out eyes and mouths"—never drop signature visual ingredients or assembly techniques such as wrapping, stuffing, draping, or shaping).
 		   - `platingNotes`: 1–2 concrete sentences describing only the finished plated dish, serving vessel, visible cooked textures, exact structural form/assembly (e.g. wrapped, stuffed, layered, draped, shaped), and garnish placement (never describe scattered raw ingredients or prep props on the table—only mention separate accompaniments actually served alongside the dish).
-		   - `portionScale`: 1 short phrase giving realistic human-scale proportions and count (for example, "6 to 8 bite-sized bacon-wrapped jalapeño halves on a ceramic platter" or "a single steaming stoneware bowl").
+		   - `portionScale`: 1 short phrase describing ONLY what appears in the frame at realistic human scale. Default to a single individual serving (for example, "1 individual shallow bowl of pasta", "1 slice of cake on a small dessert plate", "2 to 3 palm-sized cookies on a small plate"). Show the whole dish only when the recipe is meant to be presented whole (e.g. a loaf of bread, a giant cinnamon roll, a whole cake/pie, or a shareable appetizer platter like "6 to 8 bite-sized bacon-wrapped jalapeño halves on a platter"). NEVER mention the total recipe yield or write "from a batch of N" / "from a N-serving batch" here, as image models will render extra bowls, pans, or duplicate servings.
 		8. Match the recipe's language and measurement system when provided.
 	""".trimIndent()
 

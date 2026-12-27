@@ -6,9 +6,11 @@ description: Calibrate and iterate on AI recipe step standardization, ingredient
 # Skill: AI Recipe Prompt & Image Calibration
 
 Use this skill whenever you need to:
-1. Tune text standardization prompts (`RecipeStepPromptBuilder`), ingredient cleanup, or `RecipeImageBrief` generation before running a bulk `:recipe-pipeline:generateSteps` batch.
+1. Tune text standardization prompts (`RecipeStepPromptBuilder`), ingredient cleanup, or `RecipeImageBrief` generation before running a bulk batch.
 2. Tune dish photography prompts (`RecipeImagePromptBuilder`) or category framing/scale cues before running `:recipe-pipeline:generateImages`.
-3. Re-calibrate outputs after changing Gemini text or image models, or when onboarding a new recipe source/cuisine with unusual formatting or plating.
+3. Re-calibrate outputs after changing text or image models/providers, or when onboarding a new recipe source/cuisine with unusual formatting or plating.
+
+*(To actually process batches of `RAW` drafts offline at \$0 API cost, use [`../offline-step-generation/SKILL.md`](../offline-step-generation/SKILL.md) instead.)*
 
 ---
 
@@ -60,9 +62,9 @@ Use this skill whenever you need to:
    ```
 4. **Evaluate against the Text & Ingredient Rubric:**
    - **Ingredients:** Exact same item count, quantities, units, and prep notes as raw; brand/sponsor/marketing fluff stripped (e.g. `"California walnuts"` -> `"walnuts"`, `"cans canned tomato sauce"` -> `"cans tomato sauce"`); spelling normalized (`"portabella"` -> `"portobello"`); culinary-distinct varieties preserved.
-   - **Steps:** Calm, direct Purecipes house voice; scannable 4–10 steps; does not robotically repeat full measurements inline unless an ingredient is divided across steps; clear visual/tactile doneness cues alongside timings.
+   - **Steps:** Calm, direct, verb-first Purecipes house voice; crisp 1–3 steps for simple recipes and 4–8 for standard dishes (no padding); does not robotically repeat full measurements inline unless divided across steps; uses consistent short-form units (`tbsp`, `tsp`, `fl oz`, `oz`, `lb`, `g`, `kg`, `ml`, `l`) and brief visual/tactile doneness cues.
    - **Food safety & hygiene:** Safe internal temperatures/doneness cues for raw poultry, ground meat, pork, and seafood; zero publisher/chef/sponsor leaks; low raw text overlap.
-   - **Visual Plating Brief (`ai_image_brief_json`):** Lists all signature finished-dish elements (including late-list wraps, cheeses, sauces, and garnishes) and gives a realistic human-scale `portionScale`.
+   - **Visual Plating Brief (`ai_image_brief_json`):** Lists all signature finished-dish elements (including late-list wraps, cheeses, sauces, and garnishes) and gives a single-serving `portionScale` (unless the dish is a whole centerpiece like a loaf, cake, giant roll, or shareable platter). Never write `"from a batch of N"` / `"from a N-serving batch"` in `portionScale`.
 5. If systematic issues appear, adjust `RecipeStepPromptBuilder.kt` or `RecipeGenerationValidator.kt`, add a regression unit test, and re-run on the same draft IDs.
 
 ---
@@ -87,8 +89,9 @@ Use this skill whenever you need to:
    - **Hero accuracy:** Every signature visual ingredient (proteins, wraps like bacon, toppings, sauces, garnishes) is clearly visible—no missing components.
    - **Realistic scale & proportions:** Bite-sized appetizers (e.g. stuffed jalapeños, meatballs, sliders) and handhelds render at true human scale, not oversized hero props.
    - **Category framing:** Correct vessel and angle (e.g. platter for finger food, bowl for soup/curry, shallow bowl for pasta/salad, small plate for dessert).
+   - **Single serving vs. whole dish:** Default to **one serving vessel with one individual serving** (e.g. one bowl of pasta, 2–3 cookies on a small plate). Only show the whole finished dish when it is genuinely presented whole (e.g. loaf of bread, giant cinnamon roll, cake/pie, or shareable appetizer platter). Never render a large serving bowl/baking sheet alongside a second smaller plate/bowl.
    - **No raw table props:** Only the finished, ready-to-eat dish appears on the serving vessel—no scattered raw/uncooked ingredients or prep bowls on the table unless explicitly served as a separate accompaniment (e.g., dipping sauce, lime wedge, side bread).
-   - **Editorial variety & house consistency:** Surfaces, linens, dishware, camera angles, and lighting vary naturally by cuisine, meal type, and dish while staying clean and minimalist with zero text/watermarks/logos/hands/clutter.
+   - **Natural daylight & candid realism:** Soft, even natural daylight with open/lifted shadows (no harsh dark shadows or artificial studio lighting), subtle natural imperfections (asymmetrical plating, uneven browning, stray crumb), muted true-to-life color, and varied surfaces/linens/dishware/angles across cuisines and meal types. Zero text/watermarks/logos/hands/clutter.
 5. **Single-draft edge cases:** For novelty dishes (e.g. holiday-shaped items), edit the **AI Visual Plating Brief** directly in `admin-portal` and click **Regenerate Image** rather than over-specializing global prompt rules.
 
 ---

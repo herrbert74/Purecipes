@@ -21,11 +21,12 @@ class HttpGeminiApiClientTest {
 	private val json = Json { ignoreUnknownKeys = true }
 
 	@Test
-	fun `fromEnvironment uses Gemini 4 Neon and Nano Banana 3 1K minimal defaults`() {
+	fun `fromEnvironment uses Gemini 2 5 Flash Lite and Nano Banana 3 1K minimal defaults`() {
 		val config = GeminiConfig.fromEnvironment(env = mapOf("GEMINI_API_KEY" to "test-key"))
 
 		config.apiKey shouldBe "test-key"
-		config.textModel shouldBe "gemini-4-neon"
+		config.textModel shouldBe "gemini-2.5-flash-lite"
+		config.textThinkingLevel shouldBe "MINIMAL"
 		config.imageModel shouldBe "gemini-nano-banana-3"
 		config.imageSize shouldBe "1K"
 		config.imageAspectRatio shouldBe "4:3"
@@ -91,11 +92,15 @@ class HttpGeminiApiClientTest {
 
 		result.get() shouldBe GeminiTextResponse(
 			text = """{"title":"Garlic Pasta"}""",
-			model = "gemini-4-neon",
+			model = "gemini-2.5-flash-lite",
 		)
 		val httpRequest = requireNotNull(capturedRequest)
 		httpRequest.method shouldBe "POST"
-		httpRequest.url shouldBe "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-neon:generateContent"
+		httpRequest.url shouldBe
+			"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent"
+		json.parseToJsonElement(requireNotNull(httpRequest.body)).jsonObject["generationConfig"]
+			?.jsonObject?.get("thinkingConfig")?.jsonObject?.get("thinkingLevel")
+			?.jsonPrimitive?.content shouldBe "MINIMAL"
 		httpRequest.headers["x-goog-api-key"] shouldBe "secret-key"
 
 		val bodyJson = json.parseToJsonElement(requireNotNull(httpRequest.body)).jsonObject
@@ -289,7 +294,7 @@ class HttpGeminiApiClientTest {
 		)
 
 		requests[0].url shouldBe
-			"https://generativelanguage.googleapis.com/v1beta/models/gemini-4-neon:batchGenerateContent"
+			"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:batchGenerateContent"
 		requests[1].url shouldBe
 			"https://generativelanguage.googleapis.com/v1beta/batches/job-123"
 	}

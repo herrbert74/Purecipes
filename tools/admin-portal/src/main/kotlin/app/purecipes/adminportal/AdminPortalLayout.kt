@@ -128,6 +128,18 @@ private val portalStyles = """
 	}
 	.loading-banner progress { margin: 0.45rem 0 0; }
 	.raw-panel { position: sticky; top: 1rem; }
+	.compare-panel { margin-bottom: 1.25rem; }
+	.compare-header {
+		display: flex; justify-content: space-between; align-items: center;
+		gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.65rem;
+	}
+	.compare-table { width: 100%; table-layout: fixed; margin-bottom: 0.75rem; font-size: 0.85rem; }
+	.compare-table th, .compare-table td { vertical-align: top; padding: 0.4rem 0.55rem; word-wrap: break-word; }
+	.compare-idx { width: 2.5rem; color: var(--pico-muted-color); text-align: right; }
+	.compare-changed { background: #fffbeb; }
+	.badge-sim-low { background: #dcfce7; color: #166534; }
+	.badge-sim-mod { background: #fef3c7; color: #92400e; }
+	.badge-sim-high { background: #fee2e2; color: #991b1b; }
 	@media (max-width: 900px) {
 		.filter-grid { grid-template-columns: 1fr 1fr; }
 		.editor-grid { grid-template-columns: 1fr; }

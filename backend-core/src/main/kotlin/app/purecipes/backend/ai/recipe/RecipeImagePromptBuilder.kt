@@ -93,11 +93,17 @@ object RecipeImagePromptBuilder {
 	)
 
 	private const val HOUSE_STYLE_DIRECTION =
-		"Shallow depth of field, authentic home-cooked appetizing textures, crisp focus on the dish, " +
-			"clean minimalist editorial composition. " +
-			"Show only the finished, ready-to-eat dish on its serving vessel; do not place raw, whole, " +
-			"or uncooked ingredients, prep scraps, or loose ingredient bowls around the table—include " +
-			"separate accompaniments only when explicitly served alongside the dish. " +
+		"Shot in soft, even natural daylight with open, gentle shadows—no harsh dark shadows, flash, " +
+			"or artificial studio lighting. Real unedited home-cooking look with subtle natural imperfections " +
+			"(slightly asymmetrical plating, uneven browned edges, occasional stray crumb or light sauce mark), " +
+			"true-to-life muted color saturation, and natural grain rather than a glossy, overly polished " +
+			"or hyper-perfect commercial stock look. " +
+			"Show only the finished, ready-to-eat dish on a single serving vessel representing one " +
+			"individual serving (unless the dish itself is a whole centerpiece such as a cake, loaf, pie, " +
+			"giant cinnamon roll, or shareable platter); do not add a second bowl, extra small plates, or a " +
+			"larger background serving dish, pot, or baking sheet. Do not place raw, whole, or uncooked " +
+			"ingredients, prep scraps, or loose ingredient bowls around the table—include separate " +
+			"accompaniments only when explicitly served alongside the dish. " +
 			"No text, no watermarks, no logos, no labels, no hands, no clutter."
 
 	fun classifyCategory(
@@ -203,7 +209,7 @@ object RecipeImagePromptBuilder {
 		}.orEmpty()
 		val environmentClause = "${style.lighting}, styled ${style.surfaceAndLinen}."
 		return listOf(
-			"Editorial food photography of $cleanedTitle$cuisineClause.",
+			"Candid natural-light home-kitchen photograph of $cleanedTitle$cuisineClause.",
 			ingredientsClause,
 			platingClause,
 			scaleClause,

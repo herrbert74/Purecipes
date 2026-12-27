@@ -59,33 +59,33 @@ internal object RecipeImageStyleSelector {
 	)
 
 	private val brightDaylightOptions = listOf(
-		"Bright crisp morning window light with gentle highlights and clean shadows",
-		"Airy natural daylight from the side with soft delicate shadows",
-		"Soft diffused daylight illuminating crisp textures and fresh colors",
+		"Bright, even morning natural light from a nearby window with soft open shadows",
+		"Soft overcast natural daylight with gentle highlights and no dark shadows",
+		"Diffused natural daylight illuminating authentic everyday textures and natural colors",
 	)
 
 	private val warmEveningOptions = listOf(
-		"Warm golden-hour side light with rich depth and appetizing contrast",
-		"Moody directional late-afternoon window light with gentle shadows",
-		"Natural diffused side daylight with warm highlights and rich tonal depth",
+		"Soft diffused natural window light from the side with gentle, lifted shadows",
+		"Even natural late-afternoon daylight with warm tones and open, soft shadows",
+		"Gentle indirect natural daylight with realistic color and soft shadows",
 	)
 
 	private val balancedDaylightOptions = listOf(
-		"Natural diffused daylight from the side with gentle shadows",
-		"Bright soft window light with crisp texture detail and natural color",
-		"Warm late-morning side light with soft contrast and shallow depth of field",
+		"Even diffused natural daylight from a window with soft, open shadows",
+		"Soft overcast daylight with realistic home-kitchen contrast and natural color",
+		"Gentle late-morning natural daylight with soft edges and minimal shadows",
 	)
 
 	private val elevatedAngles = listOf(
-		"45-degree editorial angle",
-		"high 60-degree three-quarter angle",
-		"clean overhead flat-lay angle",
+		"casual 45-degree angle",
+		"high three-quarter angle",
+		"straight-down overhead angle",
 	)
 
 	private val heroAngles = listOf(
-		"45-degree editorial angle",
-		"low 30-degree hero angle emphasizing height and texture",
-		"intimate 45-degree three-quarter angle",
+		"casual 45-degree angle",
+		"slightly low 30-degree angle showing height and texture",
+		"relaxed three-quarter angle",
 	)
 
 	private val generalDishware = listOf(

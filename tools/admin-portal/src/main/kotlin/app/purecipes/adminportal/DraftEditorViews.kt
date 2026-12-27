@@ -1,8 +1,12 @@
 package app.purecipes.adminportal
 
+import app.purecipes.backend.ai.recipe.DraftIngredientGroup
 import app.purecipes.backend.ai.recipe.RecipeImageBrief
+import app.purecipes.backend.ai.recipe.RecipeTextSimilarity
 import app.purecipes.backend.ai.recipe.RecipeValidationSeverity
 import app.purecipes.backend.ai.recipe.RecipeValidationWarning
+import app.purecipes.backend.ai.recipe.SimilarityLevel
+import app.purecipes.backend.ai.recipe.StepSimilarityScore
 import app.purecipes.backend.db.RecipeDraftStatus
 import app.purecipes.backend.drafts.RecipeDraftDetail
 import app.purecipes.shared.domain.model.Appliance
@@ -40,7 +44,13 @@ import kotlinx.html.small
 import kotlinx.html.span
 import kotlinx.html.strong
 import kotlinx.html.summary
+import kotlinx.html.table
+import kotlinx.html.tbody
+import kotlinx.html.td
 import kotlinx.html.textArea
+import kotlinx.html.th
+import kotlinx.html.thead
+import kotlinx.html.tr
 import kotlinx.html.ul
 
 private const val WORKSPACE_ID = "editor-workspace"
@@ -69,17 +79,24 @@ fun FlowContent.renderDraftEditorPage(
 	detail: RecipeDraftDetail,
 	notice: EditorNotice? = null,
 	imageCacheBuster: Long? = null,
+	imageProviderLabel: String = "Gemini",
 ) {
 	p {
 		a(href = "/drafts", classes = "secondary") { +"← Back to Review Queue" }
 	}
-	renderDraftWorkspace(detail = detail, notice = notice, imageCacheBuster = imageCacheBuster)
+	renderDraftWorkspace(
+		detail = detail,
+		notice = notice,
+		imageCacheBuster = imageCacheBuster,
+		imageProviderLabel = imageProviderLabel,
+	)
 }
 
 fun FlowContent.renderDraftWorkspace(
 	detail: RecipeDraftDetail,
 	notice: EditorNotice? = null,
 	imageCacheBuster: Long? = null,
+	imageProviderLabel: String = "Gemini",
 ) {
 	val record = detail.record
 	div {
@@ -106,9 +123,14 @@ fun FlowContent.renderDraftWorkspace(
 			message = "Working… AI step generation can take 10–30 seconds.",
 		)
 		renderWarningsPanel(record.validationWarnings)
+		renderSideBySideComparisonPanel(detail)
 		div(classes = "editor-grid") {
 			div {
-				renderImagePanel(detail = detail, imageCacheBuster = imageCacheBuster)
+				renderImagePanel(
+					detail = detail,
+					imageCacheBuster = imageCacheBuster,
+					imageProviderLabel = imageProviderLabel,
+				)
 				renderEditForm(detail = detail)
 			}
 			renderRawReferencePanel(detail = detail)
@@ -120,6 +142,7 @@ fun FlowContent.renderImagePanel(
 	detail: RecipeDraftDetail,
 	notice: EditorNotice? = null,
 	imageCacheBuster: Long? = null,
+	imageProviderLabel: String = "Gemini",
 ) {
 	val record = detail.record
 	article {
@@ -128,7 +151,7 @@ fun FlowContent.renderImagePanel(
 		notice?.let { renderNoticeBanner(it) }
 		renderLoadingBanner(
 			elementId = IMAGE_LOADING_ID,
-			message = "Generating dish photo with Gemini… this can take 15–30 seconds.",
+			message = "Generating dish photo with $imageProviderLabel… this can take 15–30 seconds.",
 		)
 		val resolvedUrl = resolvePortalImageUrl(record.generatedImageUrl)
 		if (resolvedUrl != null) {
@@ -258,6 +281,114 @@ private fun FlowContent.renderWarningsPanel(warnings: List<RecipeValidationWarni
 		}
 	}
 }
+
+private fun FlowContent.renderSideBySideComparisonPanel(detail: RecipeDraftDetail) {
+	val record = detail.record
+	val rawIngredients = flattenIngredientLines(record.ingredientGroups)
+	val generatedIngredients = flattenIngredientLines(record.generatedIngredientGroups)
+	val rawSteps = if (record.rawInstructionSteps.isNotEmpty()) {
+		record.rawInstructionSteps
+	} else {
+		record.rawInstructions?.lines()?.map(String::trim)?.filter(String::isNotBlank).orEmpty()
+	}
+	val generatedSteps = record.generatedInstructionSteps
+	val similarity = RecipeTextSimilarity.compareSteps(
+		rawInstructions = record.rawInstructions,
+		rawSteps = record.rawInstructionSteps,
+		generatedSteps = generatedSteps,
+	)
+
+	article(classes = "compare-panel") {
+		div(classes = "compare-header") {
+			strong { +"Side-by-Side Comparison" }
+			div {
+				similarity?.let { renderSimilarityBadges(it) }
+			}
+		}
+		if (rawIngredients.isNotEmpty() || generatedIngredients.isNotEmpty()) {
+			renderAlignedTable(
+				title = "Ingredients",
+				leftHeader = "Raw (${rawIngredients.size})",
+				rightHeader = "Standardized (${generatedIngredients.size})",
+				leftLines = rawIngredients,
+				rightLines = generatedIngredients.ifEmpty { rawIngredients },
+			)
+		}
+		if (rawSteps.isNotEmpty() || generatedSteps.isNotEmpty()) {
+			renderAlignedTable(
+				title = "Steps",
+				leftHeader = "Raw (${rawSteps.size})",
+				rightHeader = "Generated (${generatedSteps.size})",
+				leftLines = rawSteps,
+				rightLines = generatedSteps,
+			)
+		}
+	}
+}
+
+private fun FlowContent.renderSimilarityBadges(score: StepSimilarityScore) {
+	val overlapClass = when (score.level) {
+		SimilarityLevel.LOW -> "badge badge-sim-low"
+		SimilarityLevel.MODERATE -> "badge badge-sim-mod"
+		SimilarityLevel.HIGH -> "badge badge-sim-high"
+	}
+	span(classes = overlapClass) { +"6-gram overlap: ${score.ngramOverlapPercent}%" }
+	+" "
+	span(classes = "badge badge-raw") { +"Word similarity: ${score.tokenOverlapPercent}%" }
+	+" "
+	span(classes = "badge badge-ai") { +"Steps: ${score.rawStepCount} → ${score.generatedStepCount}" }
+}
+
+private fun FlowContent.renderAlignedTable(
+	title: String,
+	leftHeader: String,
+	rightHeader: String,
+	leftLines: List<String>,
+	rightLines: List<String>,
+) {
+	val rowCount = maxOf(leftLines.size, rightLines.size)
+	details {
+		open = true
+		summary { strong { +title } }
+		table(classes = "compare-table") {
+			thead {
+				tr {
+					th(classes = "compare-idx") { +"#" }
+					th { +leftHeader }
+					th { +rightHeader }
+				}
+			}
+			tbody {
+				for (index in 0 until rowCount) {
+					val left = leftLines.getOrNull(index).orEmpty()
+					val right = rightLines.getOrNull(index).orEmpty()
+					val rowClass = if (left.trim() != right.trim() && right.isNotBlank()) "compare-changed" else ""
+					tr(classes = rowClass) {
+						td(classes = "compare-idx") { +"${index + 1}" }
+						td { +left }
+						td { +right }
+					}
+				}
+			}
+		}
+	}
+}
+
+private fun flattenIngredientLines(groups: List<DraftIngredientGroup>): List<String> =
+	groups.flatMap { group ->
+		val header = group.name.trim().takeIf(String::isNotBlank)?.let { listOf("## $it") }.orEmpty()
+		val items = group.ingredients.mapNotNull { item ->
+			val text = item.text.trim()
+			if (text.isBlank()) {
+				null
+			} else if (item.requirement.equals("OPTIONAL", ignoreCase = true)) {
+				"[OPTIONAL] $text"
+			} else {
+				text
+			}
+		}
+		header + items
+	}
 
 private fun FlowContent.renderEditForm(detail: RecipeDraftDetail) {
 	val record = detail.record
