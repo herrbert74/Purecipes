@@ -65,6 +65,15 @@ class DraftEditorRoutesTest {
 		html shouldContain """type="checkbox" name="dietaryPreferences""""
 		html shouldContain """type="checkbox" name="appliances""""
 
+		html shouldContain "Side-by-Side Comparison"
+		html shouldContain """href="/drafts""""
+
+		val filteredResponse = client.get(
+			"/drafts/$draftId?returnTo=%2Fdrafts%3Fstatus%3DAI_GENERATED%26image%3DMISSING_IMAGE",
+		)
+		filteredResponse.status shouldBe HttpStatusCode.OK
+		filteredResponse.bodyAsText() shouldContain """href="/drafts?status=AI_GENERATED&amp;image=MISSING_IMAGE""""
+
 		client.get("/drafts/99999").status shouldBe HttpStatusCode.NotFound
 	}
 

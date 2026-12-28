@@ -22,6 +22,7 @@ fun Route.draftEditorRoutes(services: AdminPortalServices) {
 	get("/drafts/{id}") {
 		val draftId = call.parameters["id"]?.toIntOrNull()
 		val detail = draftId?.let(services.draftRepository::findById)
+		val returnToUrl = sanitizeReturnTo(call.request.queryParameters["returnTo"])
 		if (detail == null) {
 			call.respondText("Draft not found", ContentType.Text.Plain, HttpStatusCode.NotFound)
 		} else {
@@ -30,6 +31,7 @@ fun Route.draftEditorRoutes(services: AdminPortalServices) {
 					renderDraftEditorPage(
 						detail = detail,
 						imageProviderLabel = services.imageProviderLabel,
+						returnToUrl = returnToUrl,
 					)
 				}
 			}
@@ -193,16 +195,17 @@ private suspend fun handleRejectDraft(call: ApplicationCall, services: AdminPort
 
 private suspend fun handleDeleteDraft(call: ApplicationCall, services: AdminPortalServices) {
 	val draftId = call.parameters["id"]?.toIntOrNull()
+	val returnToUrl = sanitizeReturnTo(call.request.queryParameters["returnTo"])
 	val deleted = draftId?.let(services.draftRepository::deleteDraft) ?: false
 	if (!deleted) {
 		call.respondText("Draft not found", ContentType.Text.Plain, HttpStatusCode.NotFound)
 		return
 	}
 	if (call.request.headers["HX-Request"] == "true") {
-		call.response.header("HX-Redirect", "/drafts")
+		call.response.header("HX-Redirect", returnToUrl)
 		call.respondText("", ContentType.Text.Html, HttpStatusCode.OK)
 	} else {
-		call.respondRedirect("/drafts")
+		call.respondRedirect(returnToUrl)
 	}
 }
 

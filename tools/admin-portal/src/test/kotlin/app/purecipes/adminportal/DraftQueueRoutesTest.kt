@@ -90,9 +90,12 @@ class DraftQueueRoutesTest {
 			"/drafts/list?status=AI_GENERATED&q=tomato&cuisine=Italian&image=HAS_IMAGE&warnings=HAS_WARNINGS",
 		)
 		filteredResponse.status shouldBe HttpStatusCode.OK
+		filteredResponse.headers["HX-Push-Url"] shouldBe
+			"/drafts?status=AI_GENERATED&q=tomato&cuisine=Italian&image=HAS_IMAGE&warnings=HAS_WARNINGS"
 		val fragment = filteredResponse.bodyAsText()
 		fragment shouldContain "id=\"draft-queue-results\""
 		fragment shouldContain "Roasted Tomato Soup"
+		fragment shouldContain "returnTo=%2Fdrafts%3Fstatus%3DAI_GENERATED"
 		fragment shouldContain "1 warning(s)"
 		fragment shouldNotContain "Chickpea Curry"
 		fragment shouldNotContain "<html"

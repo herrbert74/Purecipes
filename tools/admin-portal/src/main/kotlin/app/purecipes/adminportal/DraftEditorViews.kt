@@ -80,15 +80,17 @@ fun FlowContent.renderDraftEditorPage(
 	notice: EditorNotice? = null,
 	imageCacheBuster: Long? = null,
 	imageProviderLabel: String = "Gemini",
+	returnToUrl: String = "/drafts",
 ) {
 	p {
-		a(href = "/drafts", classes = "secondary") { +"← Back to Review Queue" }
+		a(href = returnToUrl, classes = "secondary") { +"← Back to Review Queue" }
 	}
 	renderDraftWorkspace(
 		detail = detail,
 		notice = notice,
 		imageCacheBuster = imageCacheBuster,
 		imageProviderLabel = imageProviderLabel,
+		returnToUrl = returnToUrl,
 	)
 }
 
@@ -97,6 +99,7 @@ fun FlowContent.renderDraftWorkspace(
 	notice: EditorNotice? = null,
 	imageCacheBuster: Long? = null,
 	imageProviderLabel: String = "Gemini",
+	returnToUrl: String = "/drafts",
 ) {
 	val record = detail.record
 	div {
@@ -115,7 +118,7 @@ fun FlowContent.renderDraftWorkspace(
 					}
 				}
 			}
-			renderActionBar(record.id)
+			renderActionBar(record.id, returnToUrl)
 		}
 		notice?.let { renderNoticeBanner(it) }
 		renderLoadingBanner(
@@ -202,7 +205,8 @@ private fun FlowContent.renderImageBriefDetails(brief: RecipeImageBrief) {
 	}
 }
 
-private fun FlowContent.renderActionBar(draftId: Int) {
+private fun FlowContent.renderActionBar(draftId: Int, returnToUrl: String) {
+	val deleteUrl = buildDraftEditorUrl(draftId = draftId, returnTo = returnToUrl)
 	div(classes = "action-bar") {
 		button(type = ButtonType.button, classes = "secondary") {
 			attributes[HX_POST] = "/drafts/$draftId/generate-steps"
@@ -237,7 +241,7 @@ private fun FlowContent.renderActionBar(draftId: Int) {
 			+"Reject"
 		}
 		button(type = ButtonType.button, classes = "contrast outline") {
-			attributes[HX_DELETE] = "/drafts/$draftId"
+			attributes[HX_DELETE] = deleteUrl
 			attributes[HX_CONFIRM] = "Permanently delete draft #$draftId?"
 			attributes[HX_DISABLED_ELT] = "this"
 			+"Delete"

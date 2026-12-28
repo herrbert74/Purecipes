@@ -10,6 +10,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.html.respondHtml
+import io.ktor.server.response.header
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
@@ -37,6 +38,7 @@ fun Route.draftQueueRoutes(
 			renderDraftQueueResults(query = query, page = page)
 		}
 		val innerHtml = fragmentHtml.removePrefix("<div>").removeSuffix("</div>")
+		call.response.header("HX-Push-Url", buildQueueUrl(basePath = "/drafts", query = query))
 		call.respondText(innerHtml, ContentType.Text.Html, HttpStatusCode.OK)
 	}
 	post("/drafts/publish-approved") {

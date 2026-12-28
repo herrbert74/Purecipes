@@ -6,6 +6,7 @@ import app.purecipes.backend.drafts.DraftWarningFilter
 import app.purecipes.backend.drafts.RecipeDraftPage
 import app.purecipes.backend.drafts.RecipeDraftQuery
 import app.purecipes.backend.drafts.RecipeDraftSummary
+import io.ktor.http.encodeURLParameter
 import io.ktor.http.encodeURLQueryComponent
 import kotlinx.html.ButtonType
 import kotlinx.html.FlowContent
@@ -94,7 +95,7 @@ fun FlowContent.renderDraftQueueResults(
 		if (page.items.isEmpty()) {
 			p { +"No staged recipes match the current filters." }
 		} else {
-			renderDraftTable(page.items)
+			renderDraftTable(query, page.items)
 			renderPagination(query, page)
 		}
 	}
@@ -223,7 +224,11 @@ private fun kotlinx.html.SELECT.renderWarningFilterOptions(selectedFilter: Draft
 	}
 }
 
-private fun FlowContent.renderDraftTable(items: List<RecipeDraftSummary>) {
+private fun FlowContent.renderDraftTable(
+	query: RecipeDraftQuery,
+	items: List<RecipeDraftSummary>,
+) {
+	val returnTo = buildQueueUrl(basePath = "/drafts", query = query)
 	table {
 		thead {
 			tr {
@@ -237,13 +242,14 @@ private fun FlowContent.renderDraftTable(items: List<RecipeDraftSummary>) {
 		}
 		tbody {
 			items.forEach { item ->
-				renderDraftRow(item)
+				renderDraftRow(item, returnTo)
 			}
 		}
 	}
 }
 
-private fun kotlinx.html.TBODY.renderDraftRow(item: RecipeDraftSummary) {
+private fun kotlinx.html.TBODY.renderDraftRow(item: RecipeDraftSummary, returnTo: String) {
+	val editorHref = buildDraftEditorUrl(draftId = item.id, returnTo = returnTo)
 	tr {
 		td {
 			val imageUrl = resolvePortalImageUrl(item.generatedImageUrl)
@@ -255,7 +261,7 @@ private fun kotlinx.html.TBODY.renderDraftRow(item: RecipeDraftSummary) {
 		}
 		td {
 			strong {
-				a(href = "/drafts/${item.id}") { +item.displayTitle }
+				a(href = editorHref) { +item.displayTitle }
 			}
 			div(classes = "muted-meta") {
 				+"Draft #${item.id}"
@@ -284,7 +290,7 @@ private fun kotlinx.html.TBODY.renderDraftRow(item: RecipeDraftSummary) {
 			}
 		}
 		td {
-			a(href = "/drafts/${item.id}", classes = "secondary") { +"Review" }
+			a(href = editorHref, classes = "secondary") { +"Review" }
 		}
 	}
 }
@@ -346,4 +352,16 @@ fun buildQueueUrl(basePath: String, query: RecipeDraftQuery): String {
 		}
 	}
 	return if (params.isEmpty()) basePath else "$basePath?${params.joinToString("&")}"
+}
+
+fun buildDraftEditorUrl(draftId: Int, returnTo: String): String =
+	if (returnTo == "/drafts") {
+		"/drafts/$draftId"
+	} else {
+		"/drafts/$draftId?returnTo=${returnTo.encodeURLParameter()}"
+	}
+
+fun sanitizeReturnTo(raw: String?): String {
+	val trimmed = raw?.trim().orEmpty()
+	return if (trimmed == "/drafts" || trimmed.startsWith("/drafts?")) trimmed else "/drafts"
 }
