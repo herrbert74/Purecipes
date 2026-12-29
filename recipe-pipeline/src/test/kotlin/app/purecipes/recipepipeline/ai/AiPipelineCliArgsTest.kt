@@ -68,8 +68,8 @@ class AiPipelineCliArgsTest {
 	}
 
 	@Test
-	fun `parseExportStepPromptsCliConfig and parseImportGeneratedStepsCliConfig parse arguments`() {
-		val exportCli = parseExportStepPromptsCliConfig(
+	fun `parseExportDraftPromptsCliConfig and parseImportGeneratedDraftsCliConfig parse arguments`() {
+		val exportCli = parseExportDraftPromptsCliConfig(
 			arrayOf(
 				"--output=/tmp/steps-export.json",
 				"--limit=50",
@@ -82,7 +82,7 @@ class AiPipelineCliArgsTest {
 		exportCli.draftId shouldBe 7
 		exportCli.regenerate shouldBe true
 
-		val importCli = parseImportGeneratedStepsCliConfig(
+		val importCli = parseImportGeneratedDraftsCliConfig(
 			arrayOf(
 				"--input=/tmp/steps-import.json",
 				"--model=cursor",

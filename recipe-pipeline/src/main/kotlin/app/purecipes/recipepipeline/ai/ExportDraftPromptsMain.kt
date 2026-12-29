@@ -11,7 +11,7 @@ private const val ARG_DRAFT_ID_PREFIX = "--draft-id="
 private const val ARG_REGENERATE = "--regenerate"
 private const val DEFAULT_EXPORT_FILE = "build/step-prompts/batch.json"
 
-internal data class ExportStepPromptsCliConfig(
+internal data class ExportDraftPromptsCliConfig(
 	val outputPath: Path,
 	val limit: Int?,
 	val draftId: Int?,
@@ -19,7 +19,7 @@ internal data class ExportStepPromptsCliConfig(
 )
 
 fun main(args: Array<String>) {
-	val cli = parseExportStepPromptsCliConfig(args)
+	val cli = parseExportDraftPromptsCliConfig(args)
 	val db = Db.create()
 	val service = RecipeStepBatchExchangeService(
 		repository = RecipeDraftAiRepository(db.dataSource),
@@ -33,10 +33,10 @@ fun main(args: Array<String>) {
 	println("Export complete: count=${summary.exportedCount}, output=${summary.outputPath}")
 }
 
-internal fun parseExportStepPromptsCliConfig(args: Array<String>): ExportStepPromptsCliConfig {
+internal fun parseExportDraftPromptsCliConfig(args: Array<String>): ExportDraftPromptsCliConfig {
 	val outputPath = parseOptionalStringArg(args, ARG_OUTPUT_PREFIX)?.let(Path::of)
 		?: Path.of(System.getProperty("user.dir"), DEFAULT_EXPORT_FILE)
-	return ExportStepPromptsCliConfig(
+	return ExportDraftPromptsCliConfig(
 		outputPath = outputPath,
 		limit = parseOptionalIntArg(args, ARG_LIMIT_PREFIX),
 		draftId = parseOptionalIntArg(args, ARG_DRAFT_ID_PREFIX),

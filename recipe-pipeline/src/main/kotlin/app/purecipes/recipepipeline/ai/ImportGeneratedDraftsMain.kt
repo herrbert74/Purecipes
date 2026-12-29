@@ -13,14 +13,14 @@ private const val ARG_MODEL_PREFIX = "--model="
 private const val ARG_DRY_RUN = "--dry-run"
 private const val DEFAULT_MODEL_LABEL = "antigravity"
 
-internal data class ImportGeneratedStepsCliConfig(
+internal data class ImportGeneratedDraftsCliConfig(
 	val inputPath: Path,
 	val modelLabel: String,
 	val dryRun: Boolean,
 )
 
 fun main(args: Array<String>) {
-	val cli = parseImportGeneratedStepsCliConfig(args)
+	val cli = parseImportGeneratedDraftsCliConfig(args)
 	val db = Db.create()
 	val service = RecipeStepBatchExchangeService(
 		repository = RecipeDraftAiRepository(db.dataSource),
@@ -33,7 +33,7 @@ fun main(args: Array<String>) {
 	val summary = result.get() ?: error(result.getError() ?: "Import failed")
 	val modeLabel = if (cli.dryRun) " (dry-run)" else ""
 	println(
-		"Import generated steps$modeLabel complete: " +
+		"Import generated drafts$modeLabel complete: " +
 			"scanned=${summary.scannedCount}, " +
 			"imported=${summary.generatedCount}, " +
 			"failed=${summary.failedCount}, " +
@@ -51,11 +51,11 @@ fun main(args: Array<String>) {
 		}
 }
 
-internal fun parseImportGeneratedStepsCliConfig(args: Array<String>): ImportGeneratedStepsCliConfig {
+internal fun parseImportGeneratedDraftsCliConfig(args: Array<String>): ImportGeneratedDraftsCliConfig {
 	val inputPath = parseOptionalStringArg(args, ARG_INPUT_PREFIX)?.let(Path::of)
 		?: error("Missing required --input=<path> argument")
 	val modelLabel = parseOptionalStringArg(args, ARG_MODEL_PREFIX) ?: DEFAULT_MODEL_LABEL
-	return ImportGeneratedStepsCliConfig(
+	return ImportGeneratedDraftsCliConfig(
 		inputPath = inputPath,
 		modelLabel = modelLabel,
 		dryRun = hasFlag(args, ARG_DRY_RUN),

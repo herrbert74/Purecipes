@@ -388,16 +388,16 @@ tasks.register<JavaExec>("seedDrafts") {
 	args = extraArgs
 }
 
-tasks.register<JavaExec>("generateSteps") {
+tasks.register<JavaExec>("generateDraftContent") {
 	group = "recipe pipeline"
-	description = "Step 2b: Generate standardized Purecipes titles, descriptions, and steps " +
-		"for staged recipe_drafts via Gemini"
+	description = "Step 2a (alternative): Generate standardized titles, descriptions, ingredients, " +
+		"steps, and visual plating briefs for staged recipe_drafts via Gemini"
 	workingDir = rootProject.projectDir
 	classpath = sourceSets.main.get().runtimeClasspath
 	mainClass.set("app.purecipes.recipepipeline.ai.GenerateRecipeStepsMainKt")
-	val limit = project.findProperty("genSteps.limit")?.toString().orEmpty()
-	val draftId = project.findProperty("genSteps.draftId")?.toString().orEmpty()
-	val model = project.findProperty("genSteps.model")?.toString().orEmpty()
+	val limit = project.findProperty("genDrafts.limit")?.toString().orEmpty()
+	val draftId = project.findProperty("genDrafts.draftId")?.toString().orEmpty()
+	val model = project.findProperty("genDrafts.model")?.toString().orEmpty()
 	val extraArgs = buildList {
 		if (limit.isNotBlank()) {
 			add("--limit=$limit")
@@ -408,28 +408,29 @@ tasks.register<JavaExec>("generateSteps") {
 		if (model.isNotBlank()) {
 			add("--model=$model")
 		}
-		if (project.findProperty("genSteps.regenerate")?.toString() == "true") {
+		if (project.findProperty("genDrafts.regenerate")?.toString() == "true") {
 			add("--regenerate")
 		}
-		if (project.findProperty("genSteps.dryRun")?.toString() == "true") {
+		if (project.findProperty("genDrafts.dryRun")?.toString() == "true") {
 			add("--dry-run")
 		}
-		if (project.findProperty("genSteps.batchApi")?.toString() == "true") {
+		if (project.findProperty("genDrafts.batchApi")?.toString() == "true") {
 			add("--batch-api")
 		}
 	}
 	args = extraArgs
 }
 
-tasks.register<JavaExec>("exportStepPrompts") {
+tasks.register<JavaExec>("exportDraftPrompts") {
 	group = "recipe pipeline"
-	description = "Step 2b (offline): Export factual recipe step prompts to JSON for Antigravity or Cursor"
+	description = "Step 2a (offline): Export factual recipe draft prompts " +
+		"(for titles, ingredients, steps, and image briefs) to JSON"
 	workingDir = rootProject.projectDir
 	classpath = sourceSets.main.get().runtimeClasspath
-	mainClass.set("app.purecipes.recipepipeline.ai.ExportStepPromptsMainKt")
-	val output = project.findProperty("exportSteps.output")?.toString().orEmpty()
-	val limit = project.findProperty("exportSteps.limit")?.toString().orEmpty()
-	val draftId = project.findProperty("exportSteps.draftId")?.toString().orEmpty()
+	mainClass.set("app.purecipes.recipepipeline.ai.ExportDraftPromptsMainKt")
+	val output = project.findProperty("exportDrafts.output")?.toString().orEmpty()
+	val limit = project.findProperty("exportDrafts.limit")?.toString().orEmpty()
+	val draftId = project.findProperty("exportDrafts.draftId")?.toString().orEmpty()
 	val extraArgs = buildList {
 		if (output.isNotBlank()) {
 			add("--output=$output")
@@ -440,21 +441,22 @@ tasks.register<JavaExec>("exportStepPrompts") {
 		if (draftId.isNotBlank()) {
 			add("--draft-id=$draftId")
 		}
-		if (project.findProperty("exportSteps.regenerate")?.toString() == "true") {
+		if (project.findProperty("exportDrafts.regenerate")?.toString() == "true") {
 			add("--regenerate")
 		}
 	}
 	args = extraArgs
 }
 
-tasks.register<JavaExec>("importGeneratedSteps") {
+tasks.register<JavaExec>("importGeneratedDrafts") {
 	group = "recipe pipeline"
-	description = "Step 2b (offline): Validate and import generated recipe steps JSON into recipe_drafts"
+	description = "Step 2a (offline): Validate and import generated recipe draft JSON " +
+		"(titles, ingredients, steps, and image briefs) into recipe_drafts"
 	workingDir = rootProject.projectDir
 	classpath = sourceSets.main.get().runtimeClasspath
-	mainClass.set("app.purecipes.recipepipeline.ai.ImportGeneratedStepsMainKt")
-	val input = project.findProperty("importSteps.input")?.toString().orEmpty()
-	val model = project.findProperty("importSteps.model")?.toString().orEmpty()
+	mainClass.set("app.purecipes.recipepipeline.ai.ImportGeneratedDraftsMainKt")
+	val input = project.findProperty("importDrafts.input")?.toString().orEmpty()
+	val model = project.findProperty("importDrafts.model")?.toString().orEmpty()
 	val extraArgs = buildList {
 		if (input.isNotBlank()) {
 			add("--input=$input")
@@ -462,7 +464,7 @@ tasks.register<JavaExec>("importGeneratedSteps") {
 		if (model.isNotBlank()) {
 			add("--model=$model")
 		}
-		if (project.findProperty("importSteps.dryRun")?.toString() == "true") {
+		if (project.findProperty("importDrafts.dryRun")?.toString() == "true") {
 			add("--dry-run")
 		}
 	}
@@ -471,7 +473,7 @@ tasks.register<JavaExec>("importGeneratedSteps") {
 
 tasks.register<JavaExec>("generateImages") {
 	group = "recipe pipeline"
-	description = "Step 2c: Generate self-hosted compressed WebP dish images " +
+	description = "Step 2b: Generate self-hosted compressed WebP dish images " +
 		"for recipe_drafts or OPEN_SOURCE recipes via Gemini"
 	workingDir = rootProject.projectDir
 	classpath = sourceSets.main.get().runtimeClasspath

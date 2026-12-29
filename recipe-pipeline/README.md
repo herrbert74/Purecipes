@@ -78,28 +78,32 @@ Generates original Purecipes-style titles, descriptions, standardized ingredient
 # 2a. [Recommended — $0 API cost via Antigravity or Cursor]
 #     Standardizes titles, descriptions, ingredients, steps, AND visual plating briefs
 #     (ai_image_brief_json, which Step 2b and admin-portal turn into image prompts).
-#     Agent skill/playbook: .agents/skills/offline-step-generation/SKILL.md
+#     Agent skill/playbook: .agents/skills/offline-draft-generation/SKILL.md
 
 #   1) Export RAW drafts into build/step-prompts/batch.json
-./gradlew :recipe-pipeline:exportStepPrompts -PexportSteps.limit=50 -PexportSteps.output=build/step-prompts/batch.json
-# Optional: -PexportSteps.draftId=42 -PexportSteps.regenerate=true
+./gradlew :recipe-pipeline:exportDraftPrompts -PexportDrafts.limit=50 -PexportDrafts.output=build/step-prompts/batch.json
+# Optional flags:
+# -PexportDrafts.draftId=42        # Export only one specific draft
+# -PexportDrafts.regenerate=true   # Include drafts that already have generated content (default: RAW only)
 
-#   2) Ask Antigravity/Cursor (using offline-step-generation) to read build/step-prompts/batch.json
+#   2) Ask Antigravity/Cursor (using offline-draft-generation) to read build/step-prompts/batch.json
 #      and write the generated results to build/step-prompts/batch-output.json
 #      (JSON matching { "items": [{ "draftId": ..., "content": { ... } }] } or a top-level array).
 
 #   3) Validate and import build/step-prompts/batch-output.json into PostgreSQL
-./gradlew :recipe-pipeline:importGeneratedSteps -PimportSteps.input=build/step-prompts/batch-output.json -PimportSteps.model=antigravity
-# Optional: -PimportSteps.dryRun=true (recommended before importing live)
+./gradlew :recipe-pipeline:importGeneratedDrafts -PimportDrafts.input=build/step-prompts/batch-output.json -PimportDrafts.model=antigravity
+# Optional flags:
+# -PimportDrafts.model=<label>     # Free-text provenance label saved in ai_text_model (does NOT call any CLI/API)
+# -PimportDrafts.dryRun=true       # Validate JSON & warnings without writing to the database
 
 # 2a (alternative — paid Gemini API). Generate standardized titles, descriptions, ingredients, steps, image briefs, and warnings
-./gradlew :recipe-pipeline:generateSteps -PgenSteps.limit=25 -PgenSteps.batchApi=true
+./gradlew :recipe-pipeline:generateDraftContent -PgenDrafts.limit=25 -PgenDrafts.batchApi=true
 # Optional flags:
-# -PgenSteps.draftId=42                   # On-demand single-draft trigger
-# -PgenSteps.batchApi=true                # Use Gemini Batch API (50% lower bulk cost; included above by default)
-# -PgenSteps.regenerate=true              # Regenerate already-generated drafts
-# -PgenSteps.dryRun=true
-# -PgenSteps.model=gemini-2.5-flash-lite  # Default (override e.g. with gemini-4-neon if needed)
+# -PgenDrafts.draftId=42                   # On-demand single-draft trigger
+# -PgenDrafts.batchApi=true                # Use Gemini Batch API (50% lower bulk cost; included above by default)
+# -PgenDrafts.regenerate=true              # Regenerate already-generated drafts
+# -PgenDrafts.dryRun=true                  # Preview selected drafts without calling Gemini or writing to DB
+# -PgenDrafts.model=gemini-2.5-flash-lite  # Default (override e.g. with gemini-4-neon if needed)
 
 # 2b. Generate compressed WebP dish photos (~50-80 KB) saved to PURECIPES_UPLOAD_DIR (uploads/recipes)
 ./gradlew :recipe-pipeline:generateImages -PgenImages.limit=25

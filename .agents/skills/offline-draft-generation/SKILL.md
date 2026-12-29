@@ -1,11 +1,11 @@
 ---
-name: offline-step-generation
-description: Standardize recipe_drafts titles, descriptions, ingredients, steps, and image briefs offline at $0 API cost using exportStepPrompts and importGeneratedSteps.
+name: offline-draft-generation
+description: Standardize recipe_drafts titles, descriptions, ingredients, steps, and image briefs offline at $0 API cost using exportDraftPrompts and importGeneratedDrafts.
 ---
 
-# Skill: Offline Step Generation (Step 2a — \$0 API Cost)
+# Skill: Offline Draft Generation (Step 2a — \$0 API Cost)
 
-Use this skill whenever the user wants to run Step 2a (`recipe_drafts` text, ingredient, and `imageBrief` standardization) inside **Antigravity** or **Cursor** instead of calling the paid Gemini API (`:recipe-pipeline:generateSteps`).
+Use this skill whenever the user wants to run Step 2a (`recipe_drafts` text, ingredient, and `imageBrief` standardization) inside **Antigravity** or **Cursor** instead of calling the paid Gemini API (`:recipe-pipeline:generateDraftContent`).
 
 ---
 
@@ -24,13 +24,13 @@ Use this skill whenever the user wants to run Step 2a (`recipe_drafts` text, ing
 ### 1. Export a batch of `RAW` drafts
 Pick a manageable batch size (25–50 drafts per run works well for consistent quality):
 ```bash
-./gradlew :recipe-pipeline:exportStepPrompts \
-  -PexportSteps.limit=50 \
-  -PexportSteps.output=build/step-prompts/batch.json
+./gradlew :recipe-pipeline:exportDraftPrompts \
+  -PexportDrafts.limit=50 \
+  -PexportDrafts.output=build/step-prompts/batch.json
 ```
 Optional flags:
-- `-PexportSteps.draftId=<id>` — export one specific draft
-- `-PexportSteps.regenerate=true` — include drafts that already have generated steps
+- `-PexportDrafts.draftId=<id>` — export one specific draft
+- `-PexportDrafts.regenerate=true` — include drafts that already have generated content
 
 If `exportedCount` is `0`, stop and report that there are no matching drafts to process.
 
@@ -80,18 +80,18 @@ Quality checks before importing:
 
 ### 3. Dry-run validate
 ```bash
-./gradlew :recipe-pipeline:importGeneratedSteps \
-  -PimportSteps.input=build/step-prompts/batch-output.json \
-  -PimportSteps.dryRun=true
+./gradlew :recipe-pipeline:importGeneratedDrafts \
+  -PimportDrafts.input=build/step-prompts/batch-output.json \
+  -PimportDrafts.dryRun=true
 ```
 Fix any `FAILED` items or `ERROR`-level validation warnings (`INGREDIENT_MISMATCH`, `MISSING_INGREDIENT`, `FOOD_SAFETY`, `PUBLISHER_OR_CELEBRITY`) in `batch-output.json` and re-run dry-run until clean.
 
 ### 4. Import into PostgreSQL
-Set `-PimportSteps.model=antigravity` or `-PimportSteps.model=cursor` so `recipe_drafts.ai_text_model` records the source:
+Set `-PimportDrafts.model=antigravity` or `-PimportDrafts.model=cursor` as a free-text provenance label recorded in `recipe_drafts.ai_text_model` (this does **not** call any CLI or API):
 ```bash
-./gradlew :recipe-pipeline:importGeneratedSteps \
-  -PimportSteps.input=build/step-prompts/batch-output.json \
-  -PimportSteps.model=antigravity
+./gradlew :recipe-pipeline:importGeneratedDrafts \
+  -PimportDrafts.input=build/step-prompts/batch-output.json \
+  -PimportDrafts.model=antigravity
 ```
 
 ### 5. Report summary
