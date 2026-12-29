@@ -531,49 +531,6 @@ tasks.register<JavaExec>("generateImages") {
 	args = extraArgs
 }
 
-tasks.register<JavaExec>("calibrateImages") {
-	group = "recipe pipeline"
-	description = "Step 2a: Generate a 10-15 dish diverse calibration batch and HTML contact sheet " +
-		"to lock in dish photo style"
-	workingDir = rootProject.projectDir
-	classpath = sourceSets.main.get().runtimeClasspath
-	mainClass.set("app.purecipes.recipepipeline.ai.CalibrateRecipeImagesMainKt")
-	val outputDir = project.findProperty("calibrate.outputDir")?.toString().orEmpty()
-	val provider = project.findProperty("calibrate.provider")?.toString().orEmpty()
-	val count = project.findProperty("calibrate.count")?.toString().orEmpty()
-	val model = project.findProperty("calibrate.model")?.toString().orEmpty()
-	val imageSize = project.findProperty("calibrate.imageSize")?.toString().orEmpty()
-	val aspectRatio = project.findProperty("calibrate.aspectRatio")?.toString().orEmpty()
-	val thinkingLevel = project.findProperty("calibrate.thinkingLevel")?.toString().orEmpty()
-	val extraArgs = buildList {
-		if (outputDir.isNotBlank()) {
-			add("--output-dir=$outputDir")
-		}
-		if (provider.isNotBlank()) {
-			add("--provider=$provider")
-		}
-		if (count.isNotBlank()) {
-			add("--count=$count")
-		}
-		if (model.isNotBlank()) {
-			add("--model=$model")
-		}
-		if (imageSize.isNotBlank()) {
-			add("--image-size=$imageSize")
-		}
-		if (aspectRatio.isNotBlank()) {
-			add("--aspect-ratio=$aspectRatio")
-		}
-		if (thinkingLevel.isNotBlank()) {
-			add("--thinking-level=$thinkingLevel")
-		}
-		if (project.findProperty("calibrate.dryRun")?.toString() == "true") {
-			add("--dry-run")
-		}
-	}
-	args = extraArgs
-}
-
 tasks.register<JavaExec>("rebuild") {
 	group = "recipe pipeline"
 	description = "Step 6c: Rebuild derived ingredient rows and nutrition deterministically on target DB"

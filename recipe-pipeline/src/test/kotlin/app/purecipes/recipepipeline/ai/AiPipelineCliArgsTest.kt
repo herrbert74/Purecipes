@@ -68,23 +68,6 @@ class AiPipelineCliArgsTest {
 	}
 
 	@Test
-	fun `parseCalibrateImagesCliConfig parses count and output directory`() {
-		val cli = parseCalibrateImagesCliConfig(
-			arrayOf(
-				"--count=15",
-				"--provider=gamma",
-				"--output-dir=/tmp/calibration",
-				"--dry-run",
-			),
-		)
-
-		cli.count shouldBe 15
-		cli.providerOverride shouldBe "gamma"
-		cli.outputDir shouldBe Path.of("/tmp/calibration")
-		cli.dryRun shouldBe true
-	}
-
-	@Test
 	fun `parseExportStepPromptsCliConfig and parseImportGeneratedStepsCliConfig parse arguments`() {
 		val exportCli = parseExportStepPromptsCliConfig(
 			arrayOf(

@@ -3,11 +3,9 @@ name: offline-step-generation
 description: Standardize recipe_drafts titles, descriptions, ingredients, steps, and image briefs offline at $0 API cost using exportStepPrompts and importGeneratedSteps.
 ---
 
-# Skill: Offline Step Generation (Step 2b — \$0 API Cost)
+# Skill: Offline Step Generation (Step 2a — \$0 API Cost)
 
-Use this skill whenever the user wants to run Step 2b (`recipe_drafts` text, ingredient, and `imageBrief` standardization) inside **Antigravity** or **Cursor** instead of calling the paid Gemini API (`:recipe-pipeline:generateSteps`).
-
-*(To tune Kotlin prompt templates, category rules, or image photography calibration, use [`../ai-prompt-calibration/SKILL.md`](../ai-prompt-calibration/SKILL.md) instead.)*
+Use this skill whenever the user wants to run Step 2a (`recipe_drafts` text, ingredient, and `imageBrief` standardization) inside **Antigravity** or **Cursor** instead of calling the paid Gemini API (`:recipe-pipeline:generateSteps`).
 
 ---
 
@@ -78,7 +76,7 @@ Quality checks before importing:
 - Concise step count matching complexity (1–3 steps for simple recipes, 4–8 for standard dishes), starting every step with a direct imperative verb (avoid `"In a large bowl, use a..."` throat-clearing) and using consistent house phrasing (`"Heat the oven to..."`, `"Heat the <fat> in a <pan> over <heat> heat."`, `"Season with salt and black pepper."`, `"Let rest for <time> before serving."` / `"Cool completely on a wire rack before slicing."`).
 - Food-safety internal temperatures/doneness cues included for raw poultry (74°C / 165°F), ground meat (71°C / 160°F), pork (63°C / 145°F), and seafood (63°C / 145°F).
 - `imageBrief.platingNotes` describes only the finished plated dish on a single serving vessel (no scattered raw ingredients, second bowls, or background pots/pans).
-- `imageBrief.portionScale` defaults to **one individual serving** (e.g. `"1 individual shallow bowl of pasta"`, `"2 to 3 cookies on a small plate"`). Only describe the whole dish when it is genuinely presented whole (e.g. a loaf of bread, a giant cinnamon roll, a whole cake/pie, or a shareable appetizer platter). **Never** mention total batch yield or write `"from a batch of N"` / `"from a N-serving batch"` (image models will render duplicate bowls/trays).
+- `imageBrief.portionScale` defaults to **one individual serving** (e.g. `"1 individual shallow bowl of pasta"`, `"2 to 3 cookies on a small plate"`, `"3 to 4 sliced pork tenderloin medallions on an individual dinner plate"`). Only describe the whole dish when it is genuinely presented whole (e.g. a loaf of bread, a giant cinnamon roll, or a whole cake/pie), and reserve a **serving platter** strictly for shareable bite-sized appetizers/finger foods—never for sliced or portioned entrées. **Never** mention total batch yield or write `"from a batch of N"` / `"from a N-serving batch"` (image models will render duplicate bowls/trays).
 
 ### 3. Dry-run validate
 ```bash

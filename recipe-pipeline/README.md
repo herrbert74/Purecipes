@@ -75,26 +75,24 @@ Fetch recipe HTML via `recipe-scrapers`, save raw JSON to `~/Purecipes/recipeout
 Generates original Purecipes-style titles, descriptions, standardized ingredients and steps (with automated validation checks), visual plating briefs (`ai_image_brief_json`), and self-hosted compressed WebP dish photos (~50–80 KB) for staged `recipe_drafts` (or `OPEN_SOURCE` recipes missing photos). Text defaults to `gemini-2.5-flash-lite` (`MINIMAL` thinking via `GEMINI_API_KEY`). Images default to `gemini-nano-banana-3` (`1K`, `4:3`, `MINIMAL` thinking), with optional `openrouter` (`OPENROUTER_API_KEY`, default `google/gemini-2.5-flash-image`) and `gamma` (`GAMMA_API_KEY`, default `slide` preset) providers selected via `--provider` / Gradle property or `IMAGE_PROVIDER`. All runs are resumable and skip already-generated items unless `regenerate=true`.
 
 ```bash
-# 2a. [Optional] Calibrate food-photography style on 10-15 diverse dishes (writes WebP + index.html contact sheet)
-#     Only needed when testing a new image model/provider or adjusting photography prompts.
-./gradlew :recipe-pipeline:calibrateImages -Pcalibrate.count=12 -Pcalibrate.outputDir=build/image-calibration
-# Optional flags:
-# -Pcalibrate.provider=gemini|openrouter|gamma   # Default: IMAGE_PROVIDER env var or gemini
-# -Pcalibrate.dryRun=true
-# -Pcalibrate.model=gemini-nano-banana-3
-# Examples:
-# ./gradlew :recipe-pipeline:calibrateImages -Pcalibrate.provider=openrouter -Pcalibrate.count=12
-# ./gradlew :recipe-pipeline:calibrateImages -Pcalibrate.provider=gamma -Pcalibrate.count=12
-
-# 2b. [Recommended — $0 API cost via Antigravity or Cursor] Export prompts, process offline, and import results
+# 2a. [Recommended — $0 API cost via Antigravity or Cursor]
+#     Standardizes titles, descriptions, ingredients, steps, AND visual plating briefs
+#     (ai_image_brief_json, which Step 2b and admin-portal turn into image prompts).
 #     Agent skill/playbook: .agents/skills/offline-step-generation/SKILL.md
+
+#   1) Export RAW drafts into build/step-prompts/batch.json
 ./gradlew :recipe-pipeline:exportStepPrompts -PexportSteps.limit=50 -PexportSteps.output=build/step-prompts/batch.json
 # Optional: -PexportSteps.draftId=42 -PexportSteps.regenerate=true
-# Have Antigravity/Cursor produce JSON matching { "items": [{ "draftId": ..., "content": { ... } }] } (or a JSON array)
-./gradlew :recipe-pipeline:importGeneratedSteps -PimportSteps.input=build/step-prompts/batch-output.json -PimportSteps.model=antigravity
-# Optional: -PimportSteps.dryRun=true
 
-# 2b (alternative — paid Gemini API). Generate standardized titles, descriptions, ingredients, steps, image briefs, and warnings
+#   2) Ask Antigravity/Cursor (using offline-step-generation) to read build/step-prompts/batch.json
+#      and write the generated results to build/step-prompts/batch-output.json
+#      (JSON matching { "items": [{ "draftId": ..., "content": { ... } }] } or a top-level array).
+
+#   3) Validate and import build/step-prompts/batch-output.json into PostgreSQL
+./gradlew :recipe-pipeline:importGeneratedSteps -PimportSteps.input=build/step-prompts/batch-output.json -PimportSteps.model=antigravity
+# Optional: -PimportSteps.dryRun=true (recommended before importing live)
+
+# 2a (alternative — paid Gemini API). Generate standardized titles, descriptions, ingredients, steps, image briefs, and warnings
 ./gradlew :recipe-pipeline:generateSteps -PgenSteps.limit=25 -PgenSteps.batchApi=true
 # Optional flags:
 # -PgenSteps.draftId=42                   # On-demand single-draft trigger
@@ -103,7 +101,7 @@ Generates original Purecipes-style titles, descriptions, standardized ingredient
 # -PgenSteps.dryRun=true
 # -PgenSteps.model=gemini-2.5-flash-lite  # Default (override e.g. with gemini-4-neon if needed)
 
-# 2c. Generate compressed WebP dish photos (~50-80 KB) saved to PURECIPES_UPLOAD_DIR (uploads/recipes)
+# 2b. Generate compressed WebP dish photos (~50-80 KB) saved to PURECIPES_UPLOAD_DIR (uploads/recipes)
 ./gradlew :recipe-pipeline:generateImages -PgenImages.limit=25
 # Optional flags:
 # -PgenImages.target=drafts|open-source          # Default: drafts; open-source backfills OPEN_SOURCE recipes without photos
@@ -118,7 +116,7 @@ Generates original Purecipes-style titles, descriptions, standardized ingredient
 # Example with OpenRouter:
 # ./gradlew :recipe-pipeline:generateImages -PgenImages.provider=openrouter -PgenImages.limit=100
 
-# 2d. Review, edit, regenerate on demand, and Approve & Publish locally (recipe_drafts -> local recipes)
+# 2c. Review, edit, regenerate on demand, and Approve & Publish locally (recipe_drafts -> local recipes)
 ./gradlew :tools:admin-portal:run
 # Opens at http://127.0.0.1:8090/drafts (override with PURECIPES_PORTAL_HOST / PURECIPES_PORTAL_PORT / IMAGE_PROVIDER)
 ```

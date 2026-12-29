@@ -11,8 +11,6 @@ import app.purecipes.backend.ai.gemini.GeminiTextResponse
 import app.purecipes.backend.createInMemoryDb
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.Result
-import io.kotest.matchers.collections.shouldContainAll
-import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import java.nio.file.Files
 import java.sql.Statement
@@ -120,53 +118,6 @@ class RecipeImageGenerationServiceTest {
 			val updated = requireNotNull(OpenSourceRecipeImageRepository(db.dataSource).findById(missingPhotoId))
 			updated.imageUrl shouldBe
 				"https://cdn.purecipes.app/uploads/recipes/ai-recipe-$missingPhotoId-chickpea-curry.webp"
-		} finally {
-			tempDir.toFile().deleteRecursively()
-		}
-	}
-
-	@Test
-	fun `generateCalibrationBatch selects diverse categories and writes manifest and contact sheet`() {
-		val db = createInMemoryDb("image_gen_calibration")
-		insertDraft(db.dataSource, "Roasted Tomato Soup")
-		insertDraft(db.dataSource, "Country Sourdough Boule")
-		insertDraft(db.dataSource, "Chickpea Coconut Curry")
-		insertDraft(db.dataSource, "Garlic Butter Pasta")
-		insertDraft(db.dataSource, "Greek Village Salad")
-		insertDraft(db.dataSource, "Dark Chocolate Tart")
-
-		val tempDir = Files.createTempDirectory("purecipes-calibration-")
-		try {
-			val service = createService(
-				dataSource = db.dataSource,
-				uploadDir = tempDir,
-				onGenerateImage = {
-					Ok(
-						GeminiImageResponse(
-							bytes = fakeWebpBytes,
-							mimeType = "image/webp",
-							model = "gemini-nano-banana-3",
-						),
-					)
-				},
-			)
-
-			val summary = service.generateCalibrationBatch(outputDir = tempDir, count = 6)
-
-			summary.selectedCount shouldBe 6
-			summary.generatedCount shouldBe 6
-			summary.failedCount shouldBe 0
-			summary.entries.map { it.category } shouldContainAll listOf(
-				DishPhotoCategory.SOUP,
-				DishPhotoCategory.BREAD_SOURDOUGH,
-				DishPhotoCategory.CURRY,
-				DishPhotoCategory.PASTA,
-				DishPhotoCategory.SALAD,
-				DishPhotoCategory.DESSERT,
-			)
-			Files.exists(tempDir.resolve("calibration-manifest.json")) shouldBe true
-			Files.exists(tempDir.resolve("index.html")) shouldBe true
-			summary.entries.filter { it.fileName != null } shouldHaveSize 6
 		} finally {
 			tempDir.toFile().deleteRecursively()
 		}

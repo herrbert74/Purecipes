@@ -71,25 +71,3 @@ data class OpenSourceRecipeImageRecord(
 	val ingredientTexts: List<String>,
 	val imageUrl: String?,
 )
-
-@Serializable
-data class CalibrationDishEntry(
-	val draftId: Int,
-	val title: String,
-	val category: DishPhotoCategory,
-	val prompt: String,
-	val fileName: String?,
-	val sizeBytes: Int?,
-	val status: String,
-	val errorMessage: String? = null,
-)
-
-data class CalibrationBatchSummary(
-	val selectedCount: Int,
-	val generatedCount: Int,
-	val failedCount: Int,
-	val outputDir: String,
-	val contactSheetPath: String?,
-	val manifestPath: String?,
-	val entries: List<CalibrationDishEntry>,
-)
