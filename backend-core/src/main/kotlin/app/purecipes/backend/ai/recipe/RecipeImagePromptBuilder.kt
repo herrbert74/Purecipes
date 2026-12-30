@@ -76,7 +76,8 @@ object RecipeImagePromptBuilder {
 		"soup", "broth", "chowder", "bisque", "ramen", "pho", "gazpacho", "veloute", "minestrone", "stew",
 	)
 	private val breadKeywords = listOf(
-		"sourdough", "bread", "boule", "focaccia", "brioche", "baguette", "ciabatta", "roll", "bagel",
+		"sourdough", "bread", "boule", "focaccia", "brioche", "baguette", "baguettes",
+		"ciabatta", "roll", "rolls", "bagel", "bagels",
 	)
 	private val curryKeywords = listOf(
 		"curry", "tikka", "masala", "korma", "vindaloo", "dal", "dahl", "rendang", "laksa", "biryani",
@@ -98,13 +99,10 @@ object RecipeImagePromptBuilder {
 			"(slightly asymmetrical plating, uneven browned edges, occasional stray crumb or light sauce mark), " +
 			"true-to-life muted color saturation, and natural grain rather than a glossy, overly polished " +
 			"or hyper-perfect commercial stock look. " +
-			"Show only the finished, ready-to-eat dish on a single serving vessel representing one " +
-			"individual serving (unless the dish itself is a whole centerpiece such as a cake, loaf, pie, " +
-			"giant cinnamon roll, or shareable platter); do not add a second bowl, extra small plates, or a " +
-			"larger background serving dish, pot, or baking sheet. Do not place raw, whole, or uncooked " +
-			"ingredients, prep scraps, or loose ingredient bowls around the table—include separate " +
-			"accompaniments only when explicitly served alongside the dish. " +
-			"No text, no watermarks, no logos, no labels, no hands, no clutter."
+			"Frame only one single serving vessel centered in the shot, surrounded by empty tabletop and at most " +
+			"a folded linen napkin. Show only the finished, ready-to-eat dish, with no raw or uncooked ingredients " +
+			"or prep bowls on the table—include separate accompaniments only when explicitly served alongside " +
+			"the dish. No text, no watermarks, no logos, no labels, no hands, no clutter."
 
 	fun classifyCategory(
 		title: String,
@@ -115,10 +113,7 @@ object RecipeImagePromptBuilder {
 		val combined = listOfNotNull(title, mealType, cuisine).joinToString(" ").lowercase()
 		val isSavoryPie = normalizedTitle.contains("pie") && containsAny(normalizedTitle, savoryPieKeywords)
 		return when {
-			containsAny(normalizedTitle, fingerFoodKeywords) ||
-				mealType.equals("SNACK", ignoreCase = true) ||
-				mealType.equals("APPETIZER", ignoreCase = true) -> DishPhotoCategory.FINGER_FOOD
-
+			containsAny(normalizedTitle, fingerFoodKeywords) -> DishPhotoCategory.FINGER_FOOD
 			containsAny(normalizedTitle, handheldKeywords) -> DishPhotoCategory.HANDHELD
 			containsAny(normalizedTitle, bakedLayeredKeywords) || isSavoryPie -> DishPhotoCategory.GENERAL
 			containsAny(combined, dessertKeywords) -> DishPhotoCategory.DESSERT
@@ -127,6 +122,9 @@ object RecipeImagePromptBuilder {
 			containsAny(combined, curryKeywords) -> DishPhotoCategory.CURRY
 			containsAny(combined, pastaKeywords) -> DishPhotoCategory.PASTA
 			containsAny(combined, saladKeywords) -> DishPhotoCategory.SALAD
+			mealType.equals("SNACK", ignoreCase = true) ||
+				mealType.equals("APPETIZER", ignoreCase = true) -> DishPhotoCategory.FINGER_FOOD
+
 			else -> DishPhotoCategory.GENERAL
 		}
 	}
@@ -193,7 +191,12 @@ object RecipeImagePromptBuilder {
 			mealType = mealType,
 			cuisine = cuisine,
 		)
-		val framingNote = categoryFramingDirection(category, style, cleanedTitle)
+		val platingNotes = imageBrief?.platingNotes?.trim()?.takeIf(String::isNotBlank)
+		val framingNote = if (platingNotes != null) {
+			"Shot from a ${style.angle}."
+		} else {
+			categoryFramingDirection(category, style, cleanedTitle)
+		}
 		val cleanedCuisine = cleanCuisineLabel(cuisine)
 		val cuisineClause = cleanedCuisine?.let { " ($it style)" }.orEmpty()
 		val ingredientsClause = if (visualIngredients.isNotEmpty()) {
@@ -201,9 +204,7 @@ object RecipeImagePromptBuilder {
 		} else {
 			""
 		}
-		val platingClause = imageBrief?.platingNotes?.trim()?.takeIf(String::isNotBlank)?.let { notes ->
-			ensureTrailingPeriod(notes)
-		}.orEmpty()
+		val platingClause = platingNotes?.let(::ensureTrailingPeriod).orEmpty()
 		val scaleClause = imageBrief?.portionScale?.trim()?.takeIf(String::isNotBlank)?.let { scale ->
 			"Realistic scale and portion: ${ensureTrailingPeriod(scale)}"
 		}.orEmpty()

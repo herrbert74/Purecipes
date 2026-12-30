@@ -2,6 +2,7 @@ package app.purecipes.adminportal
 
 import app.purecipes.backend.ai.recipe.DraftIngredientGroup
 import app.purecipes.backend.ai.recipe.RecipeImageBrief
+import app.purecipes.backend.ai.recipe.RecipeImagePromptBuilder
 import app.purecipes.backend.ai.recipe.RecipeTextSimilarity
 import app.purecipes.backend.ai.recipe.RecipeValidationSeverity
 import app.purecipes.backend.ai.recipe.RecipeValidationWarning
@@ -168,7 +169,7 @@ fun FlowContent.renderImagePanel(
 			p(classes = "muted-meta") { +"No generated Purecipes image yet." }
 		}
 		record.imageBrief?.takeIf(RecipeImageBrief::isNotBlank)?.let { brief ->
-			renderImageBriefDetails(brief)
+			renderImageBriefDetails(brief, detail)
 		}
 		button(type = ButtonType.button, classes = "secondary outline") {
 			attributes[HX_POST] = "/drafts/${record.id}/generate-image"
@@ -181,7 +182,8 @@ fun FlowContent.renderImagePanel(
 	}
 }
 
-private fun FlowContent.renderImageBriefDetails(brief: RecipeImageBrief) {
+private fun FlowContent.renderImageBriefDetails(brief: RecipeImageBrief, detail: RecipeDraftDetail) {
+	val assembledPrompt = RecipeImagePromptBuilder.buildRequestForDraft(detail.record).prompt
 	details {
 		summary { small { +"AI Visual Plating Brief" } }
 		if (brief.heroIngredients.isNotEmpty()) {
@@ -201,6 +203,10 @@ private fun FlowContent.renderImageBriefDetails(brief: RecipeImageBrief) {
 				strong { +"Scale: " }
 				+brief.portionScale
 			}
+		}
+		details {
+			summary { small { +"Full image prompt sent to model" } }
+			p(classes = "muted-meta") { +assembledPrompt }
 		}
 	}
 }

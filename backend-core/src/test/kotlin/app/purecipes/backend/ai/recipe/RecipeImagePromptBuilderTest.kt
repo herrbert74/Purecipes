@@ -21,6 +21,10 @@ class RecipeImagePromptBuilderTest {
 		RecipeImagePromptBuilder.classifyCategory("Caramel Apple Loaf Cake") shouldBe DishPhotoCategory.DESSERT
 		RecipeImagePromptBuilder.classifyCategory("Spicy Ramen-Stuffed Jalapenos", mealType = "DINNER") shouldBe
 			DishPhotoCategory.FINGER_FOOD
+		RecipeImagePromptBuilder.classifyCategory("Homemade Bagels", mealType = "SNACK") shouldBe
+			DishPhotoCategory.BREAD_SOURDOUGH
+		RecipeImagePromptBuilder.classifyCategory("Cheese Crackers", mealType = "SNACK") shouldBe
+			DishPhotoCategory.FINGER_FOOD
 		RecipeImagePromptBuilder.classifyCategory("Lamb Shawarma") shouldBe DishPhotoCategory.HANDHELD
 		RecipeImagePromptBuilder.classifyCategory("Better Peanut Butter Sandwich") shouldBe DishPhotoCategory.HANDHELD
 		RecipeImagePromptBuilder.classifyCategory("Herb Roasted Chicken") shouldBe DishPhotoCategory.GENERAL
@@ -102,9 +106,29 @@ class RecipeImagePromptBuilderTest {
 		prompt shouldContain "bubbling melted mozzarella and ramen filling"
 		prompt shouldContain "Arranged in a single neat row on a matte stoneware platter"
 		prompt shouldContain "Realistic scale and portion: 6 bite-sized stuffed jalapeño halves"
-		prompt shouldContain "bite-sized portions"
+		prompt shouldNotContain "serving platter in"
 		prompt shouldContain "single serving vessel"
-		prompt shouldContain "Do not place raw, whole, or uncooked ingredients"
+		prompt shouldContain "no raw or uncooked ingredients"
+	}
+
+	@Test
+	fun `buildPrompt omits conflicting category vessel when platingNotes is provided`() {
+		val prompt = RecipeImagePromptBuilder.buildPrompt(
+			dishTitle = "Homemade Bagels",
+			ingredientLines = listOf("3 cups bread flour", "1 tbsp sesame seeds"),
+			category = DishPhotoCategory.BREAD_SOURDOUGH,
+			mealType = "SNACK",
+			imageBrief = RecipeImageBrief(
+				heroIngredients = listOf("plump chewy golden-brown bagel crust", "sesame seeds"),
+				platingNotes = "A single bagel sliced horizontally rests on a small white ceramic plate",
+				portionScale = "1 whole bagel sliced in half on a small plate",
+			),
+		)
+
+		prompt shouldContain "A single bagel sliced horizontally rests on a small white ceramic plate"
+		prompt shouldNotContain "wooden board"
+		prompt shouldNotContain "loaf scale"
+		prompt shouldNotContain "bite-sized portions"
 	}
 
 	@Test

@@ -3,6 +3,7 @@ package app.purecipes.adminportal
 import app.purecipes.backend.ai.recipe.LocalDirectoryImageStorage
 import app.purecipes.backend.db.Db
 import app.purecipes.backend.drafts.RecipeDraftReviewRepository
+import io.ktor.http.CacheControl
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
@@ -49,7 +50,9 @@ fun Application.adminPortalModule(
 	Files.createDirectories(uploadDirectory)
 	installCommonPlugins()
 	routing {
-		staticFiles("/uploads/recipes", uploadDirectory.toFile())
+		staticFiles("/uploads/recipes", uploadDirectory.toFile()) {
+			cacheControl { listOf(CacheControl.NoCache(null)) }
+		}
 		get("/health") {
 			call.respondText("ok", ContentType.Text.Plain, HttpStatusCode.OK)
 		}
@@ -69,7 +72,9 @@ fun Application.adminPortalModule(
 	Files.createDirectories(uploadDirectory)
 	installCommonPlugins()
 	routing {
-		staticFiles("/uploads/recipes", uploadDirectory.toFile())
+		staticFiles("/uploads/recipes", uploadDirectory.toFile()) {
+			cacheControl { listOf(CacheControl.NoCache(null)) }
+		}
 		get("/health") {
 			call.respondText("ok", ContentType.Text.Plain, HttpStatusCode.OK)
 		}
