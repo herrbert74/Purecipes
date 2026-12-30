@@ -103,16 +103,23 @@ class SeedRecipeDraftsTool(
 		var seededCount = 0
 		var skippedCount = 0
 		val seededDraftIds = mutableListOf<Int>()
+		val seenCanonicalSlugs = loadExistingCanonicalSlugs(connection).toMutableSet()
 		for ((index, row) in legacyRows.withIndex()) {
 			if (options.limit != null && seededCount >= options.limit) {
 				break
 			}
-			when (val outcome = seedSingleLegacyRow(connection, row, options.dryRun)) {
+			val canonicalSlug = canonicalSyndicatedSlug(row.sourceUrl)
+			val outcome = seedSingleLegacyRow(connection, row, canonicalSlug, seenCanonicalSlugs, options.dryRun)
+			when (outcome) {
 				SeedRowOutcome.Skipped -> skippedCount += 1
-				SeedRowOutcome.DryRunSeeded -> seededCount += 1
+				SeedRowOutcome.DryRunSeeded -> {
+					seededCount += 1
+					canonicalSlug?.let(seenCanonicalSlugs::add)
+				}
 				is SeedRowOutcome.Seeded -> {
 					seededCount += 1
 					seededDraftIds += outcome.draftId
+					canonicalSlug?.let(seenCanonicalSlugs::add)
 				}
 			}
 			progressLogger.onItemProcessed(index + 1)
@@ -128,9 +135,11 @@ class SeedRecipeDraftsTool(
 	private fun seedSingleLegacyRow(
 		connection: Connection,
 		row: LegacyRecipeRow,
+		canonicalSlug: String?,
+		seenCanonicalSlugs: Set<String>,
 		dryRun: Boolean,
 	): SeedRowOutcome = when {
-		isAlreadySeeded(connection, row) -> SeedRowOutcome.Skipped
+		isAlreadySeeded(connection, row, canonicalSlug, seenCanonicalSlugs) -> SeedRowOutcome.Skipped
 		dryRun -> SeedRowOutcome.DryRunSeeded
 		else -> {
 			val draft = buildDraftInput(connection, row)
@@ -139,9 +148,49 @@ class SeedRecipeDraftsTool(
 		}
 	}
 
-	private fun isAlreadySeeded(connection: Connection, row: LegacyRecipeRow): Boolean =
+	private fun isAlreadySeeded(
+		connection: Connection,
+		row: LegacyRecipeRow,
+		canonicalSlug: String?,
+		seenCanonicalSlugs: Set<String>,
+	): Boolean =
 		draftRepository.findDraftIdByPublishedRecipeId(connection, row.id) != null ||
-			(row.sourceUrl != null && draftRepository.findDraftIdBySourceUrl(connection, row.sourceUrl) != null)
+			(row.sourceUrl != null && draftRepository.findDraftIdBySourceUrl(connection, row.sourceUrl) != null) ||
+			(canonicalSlug != null && canonicalSlug in seenCanonicalSlugs)
+
+	private fun loadExistingCanonicalSlugs(connection: Connection): Set<String> =
+		connection.prepareStatement(
+			"SELECT source_url FROM recipe_drafts WHERE source_url IS NOT NULL",
+		).use { statement ->
+			statement.executeQuery().use { rs ->
+				buildSet {
+					while (rs.next()) {
+						canonicalSyndicatedSlug(rs.getString("source_url"))?.let(::add)
+					}
+				}
+			}
+		}
+
+	private fun canonicalSyndicatedSlug(rawUrl: String?): String? {
+		val withoutQuery = rawUrl?.trim()?.lowercase()
+			?.takeIf(String::isNotBlank)
+			?.substringBefore('?')
+			?.substringBefore('#')
+			?.trimEnd('/')
+		val isSyndicatedPairHost = withoutQuery != null && (
+			withoutQuery.contains("bonappetit.com/recipe/") ||
+				withoutQuery.contains("epicurious.com/recipes/food/views/")
+			)
+		return if (isSyndicatedPairHost) {
+			withoutQuery.substringAfterLast('/')
+				.removePrefix("ba-syn-")
+				.trim()
+				.takeIf(String::isNotBlank)
+				?.let { "conde-nast:$it" }
+		} else {
+			null
+		}
+	}
 
 	private fun buildDraftInput(connection: Connection, row: LegacyRecipeRow): RecipeDraftInput {
 		val ingredientGroups = loadIngredientGroups(connection, row.id)

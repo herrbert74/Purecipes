@@ -131,6 +131,48 @@ class SeedRecipeDraftsToolTest {
 		remaining.skippedExistingCount shouldBe 1
 	}
 
+	@Test
+	fun seedLegacyRecipesSkipsSyndicatedBaSynDuplicatesButKeepsDistinctSameTitleRecipes() {
+		val db = createInMemoryDb("seed_recipe_drafts_dedupe")
+		val dataSource = db.dataSource
+
+		dataSource.connection.use { connection ->
+			insertRecipe(
+				connection = connection,
+				title = "Spiced Lentil and Carrot Salad",
+				sourceUrl = "https://www.bonappetit.com/recipe/spiced-lentil-carrot-salad",
+				contentStatus = RecipeContentStatus.LEGACY_SCRAPED,
+				createdByUserId = null,
+			)
+			insertRecipe(
+				connection = connection,
+				title = "Spiced Lentil and Carrot Salad",
+				sourceUrl = "https://www.epicurious.com/recipes/food/views/ba-syn-spiced-lentil-carrot-salad",
+				contentStatus = RecipeContentStatus.LEGACY_SCRAPED,
+				createdByUserId = null,
+			)
+			insertRecipe(
+				connection = connection,
+				title = "Chocolate Chip Cookies",
+				sourceUrl = "https://site-a.example.com/chocolate-chip-cookies",
+				contentStatus = RecipeContentStatus.LEGACY_SCRAPED,
+				createdByUserId = null,
+			)
+			insertRecipe(
+				connection = connection,
+				title = "Chocolate Chip Cookies",
+				sourceUrl = "https://site-b.example.com/classic-chocolate-chip-cookies",
+				contentStatus = RecipeContentStatus.LEGACY_SCRAPED,
+				createdByUserId = null,
+			)
+		}
+
+		val summary = SeedRecipeDraftsTool(dataSource).seedLegacyRecipes()
+		summary.scannedLegacyRecipes shouldBe 4
+		summary.seededCount shouldBe 3
+		summary.skippedExistingCount shouldBe 1
+	}
+
 	private fun insertUser(connection: Connection): Long =
 		connection.prepareStatement(
 			"INSERT INTO app_users (provider, external_user_id, email, display_name) " +
