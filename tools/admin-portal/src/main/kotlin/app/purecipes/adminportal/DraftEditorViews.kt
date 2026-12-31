@@ -68,7 +68,8 @@ private const val HX_DISABLED_ELT = "hx-disabled-elt"
 private const val INGREDIENT_ROWS = "10"
 private const val STEPS_ROWS = "12"
 private const val DESCRIPTION_ROWS = "3"
-private const val PLATING_NOTES_ROWS = "2"
+private const val PLATING_NOTES_ROWS = "5"
+private const val HERO_INGREDIENTS_ROWS = "4"
 private const val NOTES_ROWS = "3"
 
 data class EditorNotice(
@@ -462,11 +463,13 @@ private fun kotlinx.html.FORM.renderImageBriefEditorFields(brief: RecipeImageBri
 	details {
 		open = brief?.isNotBlank() == true
 		summary { strong { +"AI Visual Plating Brief (used when generating dish photo)" } }
-		renderTextField(
-			labelText = "Hero Ingredients (comma-separated)",
-			fieldName = "imageBriefHeroIngredients",
-			fieldValue = brief?.heroIngredients.orEmpty().joinToString(", "),
-		)
+		label {
+			+"Hero Ingredients (comma-separated)"
+			textArea(rows = HERO_INGREDIENTS_ROWS) {
+				name = "imageBriefHeroIngredients"
+				+(brief?.heroIngredients.orEmpty().joinToString(", "))
+			}
+		}
 		label {
 			+"Plating Notes"
 			textArea(rows = PLATING_NOTES_ROWS) {

@@ -95,6 +95,7 @@ fun FlowContent.renderDraftQueueResults(
 		if (page.items.isEmpty()) {
 			p { +"No staged recipes match the current filters." }
 		} else {
+			renderPagination(query, page)
 			renderDraftTable(query, page.items)
 			renderPagination(query, page)
 		}
