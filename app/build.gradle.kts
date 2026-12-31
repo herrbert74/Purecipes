@@ -244,10 +244,12 @@ dependencies {
 	implementation(libs.androidx.activityCompose)
 	implementation(libs.androidx.splash)
 	implementation(libs.androidx.vectordrawableAnimated)
+	implementation(libs.coil.compose)
 	implementation(libs.kmpnotifier.push.firebase)
 	implementation(libs.metrox.viewmodel)
 	implementation(platform(libs.androidx.composeBom))
 	implementation(libs.metro.runtime)
+	testImplementation(libs.jUnit)
 }
 
 private fun Project.releaseSigningStoreFile(): String {
