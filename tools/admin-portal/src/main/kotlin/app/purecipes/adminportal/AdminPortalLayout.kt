@@ -86,9 +86,10 @@ private val portalStyles = """
 	}
 	.action-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 	.editor-grid {
-		display: grid; grid-template-columns: 1.35fr 1fr;
+		display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
 		gap: 1.25rem; align-items: start;
 	}
+	.editor-grid > * { min-width: 0; }
 	.meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem; }
 	.metadata-note {
 		font-size: 0.82rem; color: var(--pico-muted-color);
@@ -127,7 +128,7 @@ private val portalStyles = """
 		font-weight: 500;
 	}
 	.loading-banner progress { margin: 0.45rem 0 0; }
-	.raw-panel { position: sticky; top: 1rem; }
+	.raw-panel { position: sticky; top: 1rem; min-width: 0; overflow-wrap: anywhere; }
 	.compare-panel { margin-bottom: 1.25rem; }
 	.compare-header {
 		display: flex; justify-content: space-between; align-items: center;
