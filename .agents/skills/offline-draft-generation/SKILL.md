@@ -70,7 +70,12 @@ Read `build/step-prompts/batch.json`. Follow its `systemInstruction` **verbatim*
 Quality checks before importing:
 - Brand/sponsor/marketing qualifiers stripped (e.g., `"California walnuts"` -> `"walnuts"`, `"cans canned tomato sauce"` -> `"cans tomato sauce"`).
 - Spelling normalized (e.g., `"portabella"` -> `"portobello"`), culinary-distinct varieties preserved.
-- Exact same ingredient count and quantities/units as the exported prompt, and `name: ""` when the input has no section heading (never invent `"Ingredients"` or `"Main"`).
+- Kosher salt normalized to fine/table `salt` (do **not** strip `Diamond Crystal` / `Morton` without converting volume):
+  - `Diamond Crystal kosher salt` -> `1/2x` volume as `salt` (e.g., `2 tsp Diamond Crystal kosher salt` -> `1 tsp salt`).
+  - Paired `Diamond Crystal` + `Morton` kosher salt lines for the same use -> collapse into **one** `salt` line using `1/2x` the `Diamond Crystal` amount (do not leave two salt lines).
+  - Standalone `Morton kosher salt` (no Diamond Crystal pair) -> `3/4x` volume as `salt`.
+  - Keep distinct finishing salts (flaky sea salt, Maldon, fleur de sel) as written, and match any explicit salt measurements in `steps`.
+- Exact same ingredient count and quantities/units as the exported prompt (except collapsed Diamond Crystal/Morton salt pairs), and `name: ""` when the input has no section heading (never invent `"Ingredients"` or `"Main"`).
 - Consistent short-form units in both ingredients and steps: `tbsp`, `tsp`, `fl oz`, `oz`, `lb`, `g`, `kg`, `ml`, `l` (space between number and unit, no trailing periods). Keep `cup`, `clove`, `slice`, `can`, `pinch` as words; keep container weights like `1 (14 oz) can` and avoid redundant dual conversions like `2 tbsp (30 ml)`.
 - Every listed ingredient referenced in `steps`.
 - Concise step count matching complexity (1–3 steps for simple recipes, 4–8 for standard dishes), starting every step with a direct imperative verb (avoid `"In a large bowl, use a..."` throat-clearing) and using consistent house phrasing (`"Heat the oven to..."`, `"Heat the <fat> in a <pan> over <heat> heat."`, `"Season with salt and black pepper."`, `"Let rest for <time> before serving."` / `"Cool completely on a wire rack before slicing."`).

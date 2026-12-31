@@ -56,6 +56,12 @@ object RecipeStepPromptBuilder {
 		   - Use consistent short-form units in both ingredients and steps: `tbsp`, `tsp`, `fl oz`, `oz`, `lb`, `g`, `kg`, `ml`, `l` (no trailing periods, space between number and unit, e.g. `2 tbsp`, `4 g`). Keep words like `cup`, `clove`, `slice`, `can`, and `pinch` as words. For package sizes keep the weight (e.g. `1 (14 oz) can diced tomatoes`). Do not add duplicate parenthetical unit conversions (like `2 tbsp (30 ml)`).
 		   - Remove brand names, regional marketing or sponsor qualifiers (for example, "California walnuts" -> "walnuts", "real bacon bits" -> "bacon bits"), and redundant phrasing (for example, "2 (6.5 ounce) cans canned tomato sauce" -> "2 (6.5 ounce) cans tomato sauce").
 		   - Normalize spelling variants to standard culinary terms (for example, "portabella mushrooms" -> "portobello mushrooms").
+		   - Normalize kosher salt densities to standard fine/table `salt` so recipes are never over-salted or left with duplicate salt lines:
+		     - For `Diamond Crystal kosher salt`, halve the volume (`1/2x`) and write `salt` (for example, `2 tsp Diamond Crystal kosher salt` -> `1 tsp salt`, `1 tsp` -> `1/2 tsp salt`).
+		     - When a recipe lists both `Diamond Crystal kosher salt` and `Morton kosher salt` as alternatives for the same use, collapse the pair into ONE single `salt` line computed from the `Diamond Crystal` amount at `1/2x` volume (do not leave two salt lines, and ignore potentially mis-parsed Morton fractions).
+		     - For a standalone `Morton kosher salt` line with no Diamond Crystal pair, convert at `3/4x` volume (for example, `1 tsp Morton kosher salt` -> `3/4 tsp salt`).
+		     - Keep distinct finishing salts (such as flaky sea salt, Maldon, or fleur de sel) intact.
+		     - Keep step quantities consistent with the converted `salt` amount whenever a step repeats a measurement.
 		   - Keep culinary-distinct varieties and cuts when they affect flavor or cooking (for example, jalapeño, Roma tomato, Parmesan, sweet Italian sausage, extra virgin olive oil, quick-cooking oats).
 		   - Use the exact standardized ingredient names consistently in the steps.
 		3. Preserve all tested ratios, oven temperatures, and cooking times accurately, and reference EVERY listed ingredient in the steps (for alternatives, mention the primary ingredient or the choice).
