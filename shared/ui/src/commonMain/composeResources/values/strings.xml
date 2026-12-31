@@ -12,6 +12,12 @@
 	<string name="cookbook_recipe_count">%1$d recipes</string>
 	<string name="cooking_step_header">Step %1$d of %2$d</string>
 	<string name="cooking_step_progress_description">Step %1$d of %2$d</string>
+	<string name="cooking_voice_control_listening">Listening</string>
+	<string name="cooking_voice_control_start">Start voice control</string>
+	<string name="cooking_voice_control_stop">Stop voice control</string>
+	<string name="cooking_voice_permission_denied">Microphone permission is needed for voice control. You can keep cooking with the on-screen buttons.</string>
+	<string name="cooking_voice_permission_denied_permanent">Voice control is blocked. Enable microphone and speech recognition in system settings, or keep cooking with the on-screen buttons.</string>
+	<string name="cooking_voice_unavailable">Voice control is unavailable on this device. You can keep cooking with the on-screen buttons.</string>
 	<string name="delete">Delete</string>
 	<string name="delete_cookbook">Delete %1$s</string>
 	<string name="delete_recipe">Delete recipe</string>

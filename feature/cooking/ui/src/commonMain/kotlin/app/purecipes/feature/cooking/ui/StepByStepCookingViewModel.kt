@@ -185,6 +185,13 @@ class StepByStepCookingViewModel(
 		onPageChanged()
 	}
 
+	fun applyVoiceCommand(command: VoiceCommand) {
+		when (command) {
+			VoiceCommand.NEXT -> nextStep()
+			VoiceCommand.PREVIOUS -> previousStep()
+		}
+	}
+
 	fun toggleFavorite() {
 		val currentRecipe = recipeDetails ?: return
 		if (isFavoriteUpdating) return

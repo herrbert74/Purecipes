@@ -84,6 +84,7 @@ class StepByStepCookingRouteTest {
 		onNodeWithText("Roasted Carrots").assertIsDisplayed()
 		onNodeWithText("Step 1 of 2").assertIsDisplayed()
 		onNodeWithText("Trim the carrots").assertIsDisplayed()
+		onNodeWithTag(COOKING_VOICE_CONTROL_TOGGLE_TAG).assertIsDisplayed()
 
 		onNodeWithText("Trim the carrots").performTouchInput {
 			swipeLeft()
@@ -121,6 +122,7 @@ class StepByStepCookingRouteTest {
 
 		onNodeWithTag(COOKING_FINISHED_CONTENT_TAG).assertIsDisplayed()
 		onNodeWithText("You finished cooking").assertIsDisplayed()
+		onNodeWithTag(COOKING_VOICE_CONTROL_TOGGLE_TAG).assertDoesNotExist()
 		onNodeWithText("Favorite").assertIsDisplayed()
 		onNodeWithText("Share").assertIsDisplayed()
 		onAllNodesWithText("Step 1 of 2").assertCountEquals(0)

@@ -75,6 +75,20 @@ class StepByStepCookingViewModelTest {
 	}
 
 	@Test
+	fun `voice commands advance and rewind cooking steps`() = runViewModelTest {
+		val recipe = fakeRecipeDetails()
+		val viewModel = createViewModel(recipeId = recipe.id, recipe = recipe)
+
+		advanceUntilIdle()
+
+		viewModel.applyVoiceCommand(VoiceCommand.NEXT)
+		viewModel.currentPageIndex shouldBe 1
+
+		viewModel.applyVoiceCommand(VoiceCommand.PREVIOUS)
+		viewModel.currentPageIndex shouldBe 0
+	}
+
+	@Test
 	fun `finishing a cook records one cook when signed in`() = runViewModelTest {
 		val recipe = fakeRecipeDetails()
 		val activity = FakeRecipeActivityRepository()

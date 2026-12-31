@@ -100,23 +100,33 @@ fun StepByStepCookingRoute(
 						modifier = Modifier.padding(innerPadding),
 					)
 
-				else -> StepByStepCookingScreen(
-					recipe = viewModel.recipeDetails ?: return@AdaptiveScaffold,
-					canManageFavorites = canManageFavorites,
-					currentPageIndex = viewModel.currentPageIndex,
-					favoriteErrorMessage = viewModel.favoriteErrorMessage,
-					isFavoriteUpdating = viewModel.isFavoriteUpdating,
-					onPageChange = viewModel::setCurrentPage,
-					onToggleFavorite = viewModel::toggleFavorite,
-					onShare = viewModel::shareCurrentRecipe,
-					onShowCookbookSheet = {
-						viewModel.prepareCookbookPicker()
-						showCookbookSheet = true
-					},
-					onDone = onBack,
-					onFindMoreRecipes = onFindMoreRecipes,
-					modifier = Modifier.padding(innerPadding),
-				)
+				else -> {
+					val recipe = viewModel.recipeDetails ?: return@AdaptiveScaffold
+					val voiceControl = rememberCookingVoiceControl(
+						isOnFinishPage = viewModel.currentPageIndex >= recipe.steps.size,
+						onCommand = viewModel::applyVoiceCommand,
+					)
+					StepByStepCookingScreen(
+						recipe = recipe,
+						canManageFavorites = canManageFavorites,
+						currentPageIndex = viewModel.currentPageIndex,
+						favoriteErrorMessage = viewModel.favoriteErrorMessage,
+						isFavoriteUpdating = viewModel.isFavoriteUpdating,
+						onPageChange = viewModel::setCurrentPage,
+						onToggleFavorite = viewModel::toggleFavorite,
+						onShare = viewModel::shareCurrentRecipe,
+						onShowCookbookSheet = {
+							viewModel.prepareCookbookPicker()
+							showCookbookSheet = true
+						},
+						onDone = onBack,
+						onFindMoreRecipes = onFindMoreRecipes,
+						voiceControl = voiceControl.uiState,
+						onToggleVoiceControl = voiceControl.onToggle,
+						onOpenVoiceControlSettings = voiceControl.onOpenSettings,
+						modifier = Modifier.padding(innerPadding),
+					)
+				}
 			}
 		}
 
@@ -155,6 +165,9 @@ internal fun StepByStepCookingScreen(
 	onDone: () -> Unit,
 	onFindMoreRecipes: () -> Unit,
 	modifier: Modifier = Modifier,
+	voiceControl: CookingVoiceControlUiState = CookingVoiceControlUiState.Hidden,
+	onToggleVoiceControl: () -> Unit = {},
+	onOpenVoiceControlSettings: () -> Unit = {},
 ) {
 	val pagerState = rememberPagerState(
 		initialPage = currentPageIndex,
@@ -177,6 +190,12 @@ internal fun StepByStepCookingScreen(
 	LaunchedEffect(pagerState) {
 		snapshotFlow { pagerState.currentPage }.collect { page ->
 			currentOnPageChange(page)
+		}
+	}
+
+	LaunchedEffect(currentPageIndex) {
+		if (pagerState.currentPage != currentPageIndex && !pagerState.isScrollInProgress) {
+			pagerState.animateScrollToPage(currentPageIndex)
 		}
 	}
 
@@ -209,6 +228,11 @@ internal fun StepByStepCookingScreen(
 				currentPageIndex = currentPageIndex,
 				stepCount = recipe.steps.size,
 				modifier = Modifier.fillMaxWidth(),
+			)
+			CookingVoiceControlBar(
+				uiState = voiceControl,
+				onToggle = onToggleVoiceControl,
+				onOpenSettings = onOpenVoiceControlSettings,
 			)
 		}
 		HorizontalPager(
