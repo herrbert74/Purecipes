@@ -215,6 +215,7 @@ dependencies {
 	implementation(project(":feature:ads:ui"))
 	implementation(project(":feature:analytics:ui"))
 	implementation(project(":feature:auth:ui"))
+	implementation(project(":feature:cooking:data"))
 	implementation(project(":feature:cooking:ui"))
 	implementation(project(":feature:featurerequests:ui"))
 	implementation(project(":feature:home:ui"))

@@ -25,6 +25,7 @@ kotlin {
 		commonMain {
 			dependencies {
 				api(project(":feature:analytics:domain"))
+				api(project(":feature:cooking:domain"))
 				api(project(":feature:library:domain"))
 				api(project(":feature:measurement:domain"))
 				api(project(":feature:navigation"))

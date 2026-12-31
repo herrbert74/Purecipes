@@ -16,6 +16,10 @@ import app.purecipes.feature.analytics.domain.model.toAnalyticsErrorKind
 import app.purecipes.feature.analytics.domain.usecase.LogBreadcrumbUseCase
 import app.purecipes.feature.analytics.domain.usecase.SendHandledExceptionUseCase
 import app.purecipes.feature.analytics.domain.usecase.TrackEventUseCase
+import app.purecipes.feature.cooking.domain.usecase.CompleteCookingVoiceOnboardingUseCase
+import app.purecipes.feature.cooking.domain.usecase.IsCookingVoiceControlUsedUseCase
+import app.purecipes.feature.cooking.domain.usecase.IsCookingVoiceOnboardingCompletedUseCase
+import app.purecipes.feature.cooking.domain.usecase.MarkCookingVoiceControlUsedUseCase
 import app.purecipes.feature.library.domain.model.FavoriteEvent
 import app.purecipes.feature.library.domain.usecase.AddFavoriteRecipeUseCase
 import app.purecipes.feature.library.domain.usecase.AddRecipeToCookbookUseCase
@@ -75,6 +79,10 @@ class StepByStepCookingViewModel(
 	private val trackEvent: TrackEventUseCase,
 	private val logBreadcrumb: LogBreadcrumbUseCase,
 	private val sendHandledException: SendHandledExceptionUseCase,
+	private val completeCookingVoiceOnboarding: CompleteCookingVoiceOnboardingUseCase,
+	private val isCookingVoiceOnboardingCompleted: IsCookingVoiceOnboardingCompletedUseCase,
+	private val isCookingVoiceControlUsed: IsCookingVoiceControlUsedUseCase,
+	private val markCookingVoiceControlUsed: MarkCookingVoiceControlUsedUseCase,
 	@Assisted private val recipeId: Int,
 	@Assisted sessionKey: String?,
 ) : ViewModel() {
@@ -107,6 +115,12 @@ class StepByStepCookingViewModel(
 	var currentPageIndex by mutableIntStateOf(0)
 		private set
 
+	var isVoiceOnboardingVisible by mutableStateOf(false)
+		private set
+
+	var isVoiceControlUsed by mutableStateOf(false)
+		private set
+
 	private var baseRecipeDetails: RecipeDetails? = null
 
 	private var measurementPreferences: MeasurementPreferences? = null
@@ -134,6 +148,8 @@ class StepByStepCookingViewModel(
 				applyMeasurementPreferences()
 			}
 		}
+		isVoiceOnboardingVisible = !isCookingVoiceOnboardingCompleted()
+		isVoiceControlUsed = isCookingVoiceControlUsed()
 		loadRecipe()
 		startFavoriteEventsCollection(sessionKey)
 	}
@@ -189,6 +205,22 @@ class StepByStepCookingViewModel(
 		when (command) {
 			VoiceCommand.NEXT -> nextStep()
 			VoiceCommand.PREVIOUS -> previousStep()
+		}
+		if (!isVoiceControlUsed) {
+			isVoiceControlUsed = true
+			viewModelScope.launch {
+				markCookingVoiceControlUsed()
+			}
+		}
+	}
+
+	fun dismissVoiceOnboarding() {
+		if (!isVoiceOnboardingVisible) {
+			return
+		}
+		isVoiceOnboardingVisible = false
+		viewModelScope.launch {
+			completeCookingVoiceOnboarding()
 		}
 	}
 

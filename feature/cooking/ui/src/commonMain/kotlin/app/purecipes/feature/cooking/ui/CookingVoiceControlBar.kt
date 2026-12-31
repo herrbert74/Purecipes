@@ -18,8 +18,10 @@ import app.purecipes.shared.ui.theme.PurecipesTheme
 import com.mohamedrejeb.calf.ui.button.AdaptiveIconButton
 import org.jetbrains.compose.resources.stringResource
 import purecipes.shared.ui.generated.resources.Res
+import purecipes.shared.ui.generated.resources.cooking_voice_control_idle_hint
 import purecipes.shared.ui.generated.resources.cooking_voice_control_start
 import purecipes.shared.ui.generated.resources.cooking_voice_control_stop
+import purecipes.shared.ui.generated.resources.cooking_voice_listening_hint
 import purecipes.shared.ui.generated.resources.cooking_voice_permission_denied
 import purecipes.shared.ui.generated.resources.cooking_voice_permission_denied_permanent
 import purecipes.shared.ui.generated.resources.cooking_voice_unavailable
@@ -27,6 +29,7 @@ import purecipes.shared.ui.generated.resources.open_settings
 
 internal const val COOKING_VOICE_CONTROL_TOGGLE_TAG = "cookingVoiceControlToggle"
 internal const val COOKING_VOICE_CONTROL_LISTENING_TAG = "cookingVoiceControlListening"
+internal const val COOKING_VOICE_CONTROL_IDLE_HINT_TAG = "cookingVoiceControlIdleHint"
 
 @Composable
 internal fun CookingVoiceControlBar(
@@ -34,6 +37,7 @@ internal fun CookingVoiceControlBar(
 	onToggle: () -> Unit,
 	onOpenSettings: () -> Unit,
 	modifier: Modifier = Modifier,
+	showIdleHint: Boolean = false,
 ) {
 	if (!uiState.isSupported) {
 		return
@@ -70,6 +74,22 @@ internal fun CookingVoiceControlBar(
 			if (uiState.isListening) {
 				CookingVoiceListeningIndicator()
 			}
+		}
+		when {
+			uiState.isListening -> Text(
+				text = annotatedCookingVoiceCommandText(
+					stringResource(Res.string.cooking_voice_listening_hint),
+				),
+				style = PurecipesTheme.typography.bodyMedium,
+				color = PurecipesTheme.colorScheme.onSurface,
+			)
+
+			showIdleHint && uiState.failure == null -> Text(
+				text = stringResource(Res.string.cooking_voice_control_idle_hint),
+				style = PurecipesTheme.typography.bodyMedium,
+				color = PurecipesTheme.colorScheme.onSurface,
+				modifier = Modifier.testTag(COOKING_VOICE_CONTROL_IDLE_HINT_TAG),
+			)
 		}
 		uiState.failure?.let { failure ->
 			Text(

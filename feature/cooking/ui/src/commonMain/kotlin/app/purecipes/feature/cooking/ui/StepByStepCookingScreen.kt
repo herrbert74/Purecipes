@@ -24,7 +24,6 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
-import app.purecipes.shared.domain.appliance.ApplianceExtractor
 import app.purecipes.shared.domain.model.Cuisine
 import app.purecipes.shared.domain.model.IngredientGroup
 import app.purecipes.shared.domain.model.RecipeDetails
@@ -36,7 +35,6 @@ import app.purecipes.shared.ui.component.molecule.CenteredMessageContent
 import app.purecipes.shared.ui.theme.PurecipesTheme
 import com.mohamedrejeb.calf.ui.navigation.AdaptiveScaffold
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
-import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -124,6 +122,9 @@ fun StepByStepCookingRoute(
 						voiceControl = voiceControl.uiState,
 						onToggleVoiceControl = voiceControl.onToggle,
 						onOpenVoiceControlSettings = voiceControl.onOpenSettings,
+						showVoiceOnboarding = viewModel.isVoiceOnboardingVisible,
+						onDismissVoiceOnboarding = viewModel::dismissVoiceOnboarding,
+						showVoiceControlIdleHint = !viewModel.isVoiceControlUsed,
 						modifier = Modifier.padding(innerPadding),
 					)
 				}
@@ -168,6 +169,9 @@ internal fun StepByStepCookingScreen(
 	voiceControl: CookingVoiceControlUiState = CookingVoiceControlUiState.Hidden,
 	onToggleVoiceControl: () -> Unit = {},
 	onOpenVoiceControlSettings: () -> Unit = {},
+	showVoiceOnboarding: Boolean = false,
+	onDismissVoiceOnboarding: () -> Unit = {},
+	showVoiceControlIdleHint: Boolean = false,
 ) {
 	val pagerState = rememberPagerState(
 		initialPage = currentPageIndex,
@@ -217,79 +221,65 @@ internal fun StepByStepCookingScreen(
 		}
 	}
 
-	Column(
-		modifier = modifier
-			.fillMaxSize()
-			.padding(horizontal = PurecipesTheme.space.m, vertical = PurecipesTheme.space.m),
-		verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.m),
-	) {
-		if (!isFinishPage) {
-			CookingStepProgressBar(
+	Box(modifier = modifier.fillMaxSize()) {
+		Column(
+			modifier = Modifier
+				.fillMaxSize()
+				.padding(horizontal = PurecipesTheme.space.m, vertical = PurecipesTheme.space.m),
+			verticalArrangement = Arrangement.spacedBy(PurecipesTheme.space.m),
+		) {
+			CookingScreenHeader(
+				isFinishPage = isFinishPage,
 				currentPageIndex = currentPageIndex,
 				stepCount = recipe.steps.size,
-				modifier = Modifier.fillMaxWidth(),
+				voiceControl = voiceControl,
+				onToggleVoiceControl = onToggleVoiceControl,
+				onOpenVoiceControlSettings = onOpenVoiceControlSettings,
+				showVoiceControlIdleHint = showVoiceControlIdleHint,
 			)
-			CookingVoiceControlBar(
-				uiState = voiceControl,
-				onToggle = onToggleVoiceControl,
-				onOpenSettings = onOpenVoiceControlSettings,
-			)
-		}
-		HorizontalPager(
-			state = pagerState,
-			modifier = Modifier
-				.fillMaxWidth()
-				.weight(1f)
-				.clipToBounds(),
-		) { page ->
-			val pageAccessibilityModifier = if (page != pagerState.currentPage) {
-				Modifier.clearAndSetSemantics {}
-			} else {
-				Modifier
-			}
-			if (page >= finishPageIndex) {
-				CookingFinishedContent(
+			HorizontalPager(
+				state = pagerState,
+				modifier = Modifier
+					.fillMaxWidth()
+					.weight(1f)
+					.clipToBounds(),
+			) { page ->
+				val pageAccessibilityModifier = if (page != pagerState.currentPage) {
+					Modifier.clearAndSetSemantics {}
+				} else {
+					Modifier
+				}
+				CookingPagerPage(
 					recipe = recipe,
+					page = page,
+					finishPageIndex = finishPageIndex,
 					canManageFavorites = canManageFavorites,
 					isFavoriteUpdating = isFavoriteUpdating,
 					favoriteErrorMessage = favoriteErrorMessage,
+					activeTimer = activeTimer,
+					isCurrentPage = page == pagerState.currentPage,
 					onToggleFavorite = onToggleFavorite,
 					onShare = onShare,
 					onShowCookbookSheet = onShowCookbookSheet,
 					onDone = onDone,
 					onFindMoreRecipes = onFindMoreRecipes,
-					modifier = pageAccessibilityModifier,
-				)
-			} else {
-				val stepAppliances = remember(recipe.steps[page], recipe.appliances) {
-					val detected = ApplianceExtractor.extractAppliances(recipe.steps[page])
-					val matched = if (recipe.appliances.isNotEmpty()) {
-						detected.intersect(recipe.appliances)
-					} else {
-						detected
-					}
-					matched.toImmutableSet()
-				}
-				CookingStepPage(
-					stepNumber = page + 1,
-					stepCount = recipe.steps.size,
-					step = recipe.steps[page],
-					isLastStep = page == recipe.steps.lastIndex,
-					appliances = stepAppliances,
-					timer = activeTimer.takeIf { page == pagerState.currentPage },
 					onDismissTimer = onDismissTimer,
 					onDurationClick = onDurationClick,
-					onPrimaryAction = remember(page) {
-						{
-							pagerScope.launch {
-								pagerState.animateScrollToPage(page + 1)
-							}
+					onPrimaryAction = {
+						pagerScope.launch {
+							pagerState.animateScrollToPage(page + 1)
 						}
 					},
 					modifier = pageAccessibilityModifier,
 				)
 			}
 		}
+		CookingVoiceOnboardingHost(
+			showVoiceOnboarding = showVoiceOnboarding,
+			isVoiceControlSupported = voiceControl.isSupported,
+			isFinishPage = isFinishPage,
+			onDismissVoiceOnboarding = onDismissVoiceOnboarding,
+		)
 	}
 }
 

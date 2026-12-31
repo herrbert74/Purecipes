@@ -20,6 +20,7 @@ import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
 import platform.Speech.SFSpeechAudioBufferRecognitionRequest
 import platform.Speech.SFSpeechRecognitionTask
+import platform.Speech.SFSpeechRecognitionTaskHintConfirmation
 import platform.Speech.SFSpeechRecognizer
 import platform.Speech.SFSpeechRecognizerAuthorizationStatus
 import platform.darwin.NSObjectProtocol
@@ -169,6 +170,7 @@ internal class IosVoiceCommandController : VoiceCommandController {
 		val engine = AVAudioEngine()
 		val request = SFSpeechAudioBufferRecognitionRequest().apply {
 			shouldReportPartialResults = true
+			taskHint = SFSpeechRecognitionTaskHintConfirmation
 			if (speechRecognizer.supportsOnDeviceRecognition) {
 				requiresOnDeviceRecognition = true
 			}

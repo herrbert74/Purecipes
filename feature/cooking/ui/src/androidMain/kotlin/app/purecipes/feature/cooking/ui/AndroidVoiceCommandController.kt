@@ -25,6 +25,16 @@ private const val POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS = 1_500L
 
 private const val MAX_CONSECUTIVE_HARD_ERRORS = 3
 
+private val VOICE_COMMAND_BIASING_STRINGS = listOf(
+	"next",
+	"next step",
+	"forward",
+	"back",
+	"go back",
+	"previous",
+	"previous step",
+)
+
 internal class AndroidVoiceCommandController(
 	private val context: Context,
 	private val requestPermission: () -> Unit,
@@ -287,7 +297,7 @@ internal class AndroidVoiceCommandController(
 		Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
 			putExtra(
 				RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-				RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
+				RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH,
 			)
 			putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag())
 			putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
@@ -301,6 +311,12 @@ internal class AndroidVoiceCommandController(
 				RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS,
 				POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS,
 			)
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+				putStringArrayListExtra(
+					RecognizerIntent.EXTRA_BIASING_STRINGS,
+					ArrayList(VOICE_COMMAND_BIASING_STRINGS),
+				)
+			}
 			if (!usingOnDeviceRecognizer) {
 				putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false)
 			}
