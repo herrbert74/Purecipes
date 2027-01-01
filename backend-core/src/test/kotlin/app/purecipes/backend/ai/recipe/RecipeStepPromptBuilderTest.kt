@@ -140,4 +140,51 @@ class RecipeStepPromptBuilderTest {
 		prompt shouldNotContain "tip of a knife"
 		prompt shouldNotContain "neaten up"
 	}
+
+	@Test
+	fun `buildFactualSkeletonPrompt ignores pan-cooking layer phrases`() {
+		val draft = RecipeDraftRecord(
+			id = 142,
+			sourceUrl = "https://example.com/stir-fry",
+			publishedRecipeId = null,
+			status = RecipeDraftStatus.RAW,
+			rawTitle = "Chicken Stir-Fry",
+			rawDescription = null,
+			ingredientGroups = listOf(
+				DraftIngredientGroup(
+					name = "",
+					ingredients = listOf(DraftIngredientItem("1 lb chicken breasts")),
+				),
+			),
+			rawInstructions = null,
+			rawInstructionSteps = listOf(
+				"Arrange chicken in a single layer and cook until browned.",
+				"Spread beans in an even layer to blister.",
+			),
+			rawImageUrl = null,
+			totalTime = 25,
+			prepTime = 10,
+			cookTime = 15,
+			yields = "4 servings",
+			language = "en",
+			cuisine = null,
+			mealType = "DINNER",
+			difficulty = null,
+			cookingMethod = null,
+			dietaryPreferences = emptyList(),
+			tags = emptyList(),
+			appliances = emptyList(),
+			measurementSystem = "IMPERIAL",
+			generatedTitle = null,
+			generatedDescription = null,
+			generatedInstructionSteps = emptyList(),
+			generatedImageUrl = null,
+			validationWarnings = emptyList(),
+			aiTextModel = null,
+			aiImageModel = null,
+		)
+
+		val prompt = RecipeStepPromptBuilder.buildFactualSkeletonPrompt(draft)
+		prompt shouldNotContain "Observed assembly/shaping cues:"
+	}
 }

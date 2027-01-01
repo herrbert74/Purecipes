@@ -30,7 +30,7 @@ object RecipeStepPromptBuilder {
 			"draped with melted cheese sheet",
 		Regex("""\beyes\s+and\s+mouths?\b""", RegexOption.IGNORE_CASE) to "cut-out eyes and mouth",
 		Regex("""\bblood\s+sauce\b|\bladle\b[^.]{0,25}\bplates?\b""", RegexOption.IGNORE_CASE) to "served over sauce",
-		Regex("""\blayer\b|\blayered\b""", RegexOption.IGNORE_CASE) to "layered",
+		Regex("""(?<!single\s)(?<!even\s)(?<!thin\s)\blayer(?:ed|ing|s)?\b""", RegexOption.IGNORE_CASE) to "layered",
 		Regex("""\broll\s+up\b|\brolled\b""", RegexOption.IGNORE_CASE) to "rolled",
 		Regex("""\bskewer(?:ed|s)?\b""", RegexOption.IGNORE_CASE) to "skewered",
 		Regex("""\bstack(?:ed)?\b""", RegexOption.IGNORE_CASE) to "stacked",
