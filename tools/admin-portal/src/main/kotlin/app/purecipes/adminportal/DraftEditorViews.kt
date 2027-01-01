@@ -386,8 +386,13 @@ private fun FlowContent.renderAlignedTable(
 }
 
 private fun flattenIngredientLines(groups: List<DraftIngredientGroup>): List<String> =
-	groups.flatMap { group ->
-		val header = group.name.trim().takeIf(String::isNotBlank)?.let { listOf("## $it") }.orEmpty()
+	groups.flatMapIndexed { index, group ->
+		val trimmedName = group.name.trim()
+		val header = when {
+			trimmedName.isNotBlank() -> listOf("## $trimmedName")
+			groups.size > 1 -> listOf("## (Group ${index + 1} — unnamed)")
+			else -> emptyList()
+		}
 		val items = group.ingredients.mapNotNull { item ->
 			val text = item.text.trim()
 			if (text.isBlank()) {
@@ -675,9 +680,11 @@ private fun FlowContent.renderRawReferencePanel(detail: RecipeDraftDetail) {
 		details {
 			open = true
 			summary { strong { +"Raw Ingredients" } }
-			record.ingredientGroups.forEach { group ->
+			record.ingredientGroups.forEachIndexed { index, group ->
 				if (group.name.isNotBlank()) {
 					p { strong { +group.name } }
+				} else if (record.ingredientGroups.size > 1) {
+					p(classes = "muted-meta") { strong { +"(Group ${index + 1} — unnamed)" } }
 				}
 				ul {
 					group.ingredients.forEach { item ->

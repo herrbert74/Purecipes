@@ -130,7 +130,14 @@ class RecipeDraftReviewRepository(
 
 		return dataSource.connection.use { connection ->
 			val totalCount = countMatching(connection, filter)
-			val items = querySummaries(connection, filter, normalizedLimit, normalizedOffset)
+			val items = querySummaries(
+				connection = connection,
+				filter = filter,
+				sortBy = query.sortBy,
+				sortDirection = query.sortDirection,
+				limit = normalizedLimit,
+				offset = normalizedOffset,
+			)
 			val statusCounts = loadStatusCounts(connection)
 			val cuisines = loadDistinctCuisines(connection)
 			RecipeDraftPage(
@@ -417,14 +424,22 @@ class RecipeDraftReviewRepository(
 	private fun querySummaries(
 		connection: Connection,
 		filter: SqlFilterClause,
+		sortBy: DraftSortBy,
+		sortDirection: DraftSortDirection,
 		limit: Int,
 		offset: Int,
 	): List<RecipeDraftSummary> {
+		val dirSql = sortDirection.name
+		val orderBySql = when (sortBy) {
+			DraftSortBy.RECENTLY_UPDATED -> "updated_at $dirSql, id $dirSql"
+			DraftSortBy.DRAFT_ID -> "id $dirSql"
+			DraftSortBy.RECIPE_ID -> "published_recipe_id $dirSql NULLS LAST, id $dirSql"
+		}
 		val sql = """
 			SELECT $SELECT_SUMMARY_COLUMNS
 			FROM recipe_drafts
 			${filter.whereSql}
-			ORDER BY updated_at DESC, id DESC
+			ORDER BY $orderBySql
 			LIMIT ? OFFSET ?
 		""".trimIndent()
 		return connection.prepareStatement(sql).use { statement ->

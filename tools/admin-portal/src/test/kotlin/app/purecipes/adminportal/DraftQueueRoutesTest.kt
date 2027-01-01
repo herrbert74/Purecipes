@@ -87,11 +87,13 @@ class DraftQueueRoutesTest {
 		}
 
 		val filteredResponse = client.get(
-			"/drafts/list?status=AI_GENERATED&q=tomato&cuisine=Italian&image=HAS_IMAGE&warnings=HAS_WARNINGS",
+			"/drafts/list?status=AI_GENERATED&q=tomato&cuisine=Italian" +
+				"&image=HAS_IMAGE&warnings=HAS_WARNINGS&sort=DRAFT_ID&dir=ASC",
 		)
 		filteredResponse.status shouldBe HttpStatusCode.OK
 		filteredResponse.headers["HX-Push-Url"] shouldBe
-			"/drafts?status=AI_GENERATED&q=tomato&cuisine=Italian&image=HAS_IMAGE&warnings=HAS_WARNINGS"
+			"/drafts?status=AI_GENERATED&q=tomato&cuisine=Italian" +
+			"&image=HAS_IMAGE&warnings=HAS_WARNINGS&sort=DRAFT_ID&dir=ASC"
 		val fragment = filteredResponse.bodyAsText()
 		fragment shouldContain "id=\"draft-queue-results\""
 		fragment shouldContain "Roasted Tomato Soup"

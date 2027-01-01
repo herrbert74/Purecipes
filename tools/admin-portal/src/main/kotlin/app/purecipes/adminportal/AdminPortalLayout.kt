@@ -63,9 +63,15 @@ private val portalStyles = """
 	.badge-rejected { background: #fee2e2; color: #991b1b; }
 	.badge-warn { background: #ffedd5; color: #9a3412; }
 	.filter-grid {
-		display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto;
+		display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1.35fr auto;
 		gap: 0.75rem; align-items: end; margin-bottom: 1rem;
 	}
+	.filter-grid label, .filter-grid input, .filter-grid select, .filter-grid > button {
+		margin-bottom: 0;
+	}
+	.sort-controls { display: flex; gap: 0.35rem; align-items: stretch; }
+	.sort-controls select { margin-bottom: 0; flex: 1; min-width: 0; }
+	.sort-dir-btn { width: 2.6rem; padding: 0; margin-bottom: 0; flex-shrink: 0; }
 	.draft-thumb {
 		width: 64px; height: 48px; object-fit: cover; border-radius: 6px;
 		border: 1px solid var(--pico-muted-border-color);

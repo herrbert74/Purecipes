@@ -2,6 +2,8 @@ package app.purecipes.adminportal
 
 import app.purecipes.backend.db.RecipeDraftStatus
 import app.purecipes.backend.drafts.DraftImageFilter
+import app.purecipes.backend.drafts.DraftSortBy
+import app.purecipes.backend.drafts.DraftSortDirection
 import app.purecipes.backend.drafts.DraftWarningFilter
 import app.purecipes.backend.drafts.RecipeDraftPage
 import app.purecipes.backend.drafts.RecipeDraftQuery
@@ -191,6 +193,34 @@ private fun FlowContent.renderFilterForm(
 				renderWarningFilterOptions(query.warningFilter)
 			}
 		}
+		label {
+			+"Sort"
+			div(classes = "sort-controls") {
+				select {
+					name = "sort"
+					DraftSortBy.entries.forEach { field ->
+						option {
+							value = field.name
+							selected = query.sortBy == field
+							+field.label
+						}
+					}
+				}
+				input(type = InputType.hidden, name = "dir") {
+					id = "sort-dir-input"
+					value = query.sortDirection.name
+				}
+				button(type = kotlinx.html.ButtonType.button, classes = "secondary outline sort-dir-btn") {
+					attributes["title"] = "Toggle sort direction"
+					attributes["onclick"] =
+						"var i=document.getElementById('sort-dir-input');" +
+						"var asc=i.value==='ASC';i.value=asc?'DESC':'ASC';" +
+						"this.textContent=asc?'↓':'↑';" +
+						"i.dispatchEvent(new Event('change',{bubbles:true}));"
+					+query.sortDirection.arrow
+				}
+			}
+		}
 		button(type = kotlinx.html.ButtonType.submit) { +"Filter" }
 	}
 }
@@ -344,6 +374,12 @@ fun buildQueueUrl(basePath: String, query: RecipeDraftQuery): String {
 		}
 		if (query.warningFilter != DraftWarningFilter.ANY) {
 			add("warnings=${query.warningFilter.name}")
+		}
+		if (query.sortBy != DraftSortBy.RECENTLY_UPDATED) {
+			add("sort=${query.sortBy.name}")
+		}
+		if (query.sortDirection != DraftSortDirection.DESC) {
+			add("dir=${query.sortDirection.name}")
 		}
 		if (query.limit != RecipeDraftQuery.DEFAULT_PAGE_SIZE) {
 			add("limit=${query.limit}")

@@ -2,6 +2,8 @@ package app.purecipes.adminportal
 
 import app.purecipes.backend.db.RecipeDraftStatus
 import app.purecipes.backend.drafts.DraftImageFilter
+import app.purecipes.backend.drafts.DraftSortBy
+import app.purecipes.backend.drafts.DraftSortDirection
 import app.purecipes.backend.drafts.DraftWarningFilter
 import app.purecipes.backend.drafts.RecipeDraftPublishService
 import app.purecipes.backend.drafts.RecipeDraftQuery
@@ -96,6 +98,8 @@ internal fun extractQueueQuery(call: ApplicationCall): RecipeDraftQuery {
 		cuisine = params["cuisine"]?.trim()?.takeIf(String::isNotBlank),
 		imageFilter = DraftImageFilter.parseOrDefault(params["image"]),
 		warningFilter = DraftWarningFilter.parseOrDefault(params["warnings"]),
+		sortBy = DraftSortBy.parseOrDefault(params["sort"]),
+		sortDirection = DraftSortDirection.parseOrDefault(params["dir"]),
 		limit = limit,
 		offset = offset,
 	)

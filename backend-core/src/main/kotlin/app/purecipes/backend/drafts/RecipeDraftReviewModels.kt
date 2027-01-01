@@ -34,12 +34,48 @@ enum class DraftWarningFilter {
 	}
 }
 
+enum class DraftSortBy(
+	val label: String,
+) {
+
+	RECENTLY_UPDATED("Recently updated"),
+	DRAFT_ID("Draft #"),
+	RECIPE_ID("Linked recipe #"),
+	;
+
+	companion object {
+
+		fun parseOrDefault(raw: String?): DraftSortBy =
+			entries.firstOrNull { it.name.equals(raw?.trim(), ignoreCase = true) } ?: RECENTLY_UPDATED
+	}
+}
+
+enum class DraftSortDirection(
+	val arrow: String,
+	val label: String,
+) {
+
+	ASC("↑", "Ascending"),
+	DESC("↓", "Descending"),
+	;
+
+	fun toggled(): DraftSortDirection = if (this == ASC) DESC else ASC
+
+	companion object {
+
+		fun parseOrDefault(raw: String?): DraftSortDirection =
+			entries.firstOrNull { it.name.equals(raw?.trim(), ignoreCase = true) } ?: DESC
+	}
+}
+
 data class RecipeDraftQuery(
 	val status: RecipeDraftStatus? = null,
 	val searchQuery: String? = null,
 	val cuisine: String? = null,
 	val imageFilter: DraftImageFilter = DraftImageFilter.ANY,
 	val warningFilter: DraftWarningFilter = DraftWarningFilter.ANY,
+	val sortBy: DraftSortBy = DraftSortBy.RECENTLY_UPDATED,
+	val sortDirection: DraftSortDirection = DraftSortDirection.DESC,
 	val limit: Int = DEFAULT_PAGE_SIZE,
 	val offset: Int = 0,
 ) {
