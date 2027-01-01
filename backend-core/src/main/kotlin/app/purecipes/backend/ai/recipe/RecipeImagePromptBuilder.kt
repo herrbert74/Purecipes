@@ -94,13 +94,12 @@ object RecipeImagePromptBuilder {
 	)
 
 	private const val HOUSE_STYLE_DIRECTION =
-		"Shot in soft, even natural daylight with open, gentle shadows—no harsh dark shadows, flash, " +
-			"or artificial studio lighting. Real unedited home-cooking look with subtle natural imperfections " +
+		"Real unedited home-cooking look with subtle natural imperfections " +
 			"(slightly asymmetrical plating, uneven browned edges, occasional stray crumb or light sauce mark), " +
 			"true-to-life muted color saturation, and natural grain rather than a glossy, overly polished " +
 			"or hyper-perfect commercial stock look. " +
-			"Frame only one single serving vessel centered in the shot, surrounded by empty tabletop and at most " +
-			"a folded linen napkin. Show only the finished, ready-to-eat dish, with no raw or uncooked ingredients " +
+			"Frame only one single serving vessel centered in the shot, surrounded by empty tabletop or the " +
+			"described simple prop. Show only the finished, ready-to-eat dish, with no raw or uncooked ingredients " +
 			"or prep bowls on the table—include separate accompaniments only when explicitly served alongside " +
 			"the dish. No text, no watermarks, no logos, no labels, no hands, no clutter."
 
