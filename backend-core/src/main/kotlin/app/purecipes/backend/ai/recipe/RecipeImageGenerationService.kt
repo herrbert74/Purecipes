@@ -5,6 +5,8 @@ import app.purecipes.backend.ai.gemini.GeminiImageRequest
 import com.github.michaelbull.result.get
 import com.github.michaelbull.result.getError
 
+private const val PERCENT_MULTIPLIER = 100
+
 class RecipeImageGenerationService(
 	private val draftRepository: RecipeDraftAiRepository,
 	private val openSourceRepository: OpenSourceRecipeImageRepository,
@@ -114,13 +116,15 @@ class RecipeImageGenerationService(
 						"(regenerate=${options.regenerate}, limit=$limitLabel)",
 				)
 				summarize(
-					recipes.map { recipe ->
-						processOpenSourceImage(
+					recipes.mapIndexed { index, recipe ->
+						val result = processOpenSourceImage(
 							recipe = recipe,
 							regenerate = options.regenerate,
 							model = options.model,
 							dryRun = options.dryRun,
 						)
+						logProgress(index + 1, recipes.size, "recipe", result)
+						result
 					},
 				)
 			}
@@ -133,13 +137,15 @@ class RecipeImageGenerationService(
 				val limitLabel = options.limit?.toString() ?: "none"
 				logger("Selected ${drafts.size} draft(s) (regenerate=${options.regenerate}, limit=$limitLabel)")
 				summarize(
-					drafts.map { draft ->
-						processDraftImage(
+					drafts.mapIndexed { index, draft ->
+						val result = processDraftImage(
 							draft = draft,
 							regenerate = options.regenerate,
 							model = options.model,
 							dryRun = options.dryRun,
 						)
+						logProgress(index + 1, drafts.size, "draft", result)
+						result
 					},
 				)
 			}
@@ -290,6 +296,18 @@ class RecipeImageGenerationService(
 				)
 			}
 		}
+	}
+
+	private fun logProgress(
+		current: Int,
+		total: Int,
+		kind: String,
+		result: ImageGenerationItemResult,
+	) {
+		val percent = if (total > 0) current * PERCENT_MULTIPLIER / total else PERCENT_MULTIPLIER
+		val detail = result.errorMessage?.let { " — $it" }.orEmpty()
+		val label = kind.replaceFirstChar(Char::uppercase)
+		logger("[$current/$total ($percent%)] $label #${result.id} ${result.title}: ${result.outcome}$detail")
 	}
 
 	private fun failedImageResult(
