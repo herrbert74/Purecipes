@@ -132,6 +132,9 @@ object AppIcons {
 	val MenuBookOutlined: ImageVector
 		get() = menuBookOutlinedIcon
 
+	val Mic: ImageVector
+		get() = micIcon
+
 	val Microwave: ImageVector
 		get() = microwaveIcon
 

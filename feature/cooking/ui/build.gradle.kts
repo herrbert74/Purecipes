@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+
 plugins {
 	id("convention.ui")
 	id("convention.common-test")
@@ -14,10 +16,16 @@ kotlin {
 		}
 	}
 
+	compilerOptions.freeCompilerArgs.add("-Xexpect-actual-classes")
+	targets.withType<KotlinNativeTarget>().configureEach {
+		compilerOptions.freeCompilerArgs.add("-opt-in=kotlinx.cinterop.ExperimentalForeignApi")
+	}
+
 	sourceSets {
 		commonMain {
 			dependencies {
 				api(project(":feature:analytics:domain"))
+				api(project(":feature:cooking:domain"))
 				api(project(":feature:library:domain"))
 				api(project(":feature:measurement:domain"))
 				api(project(":feature:navigation"))
@@ -27,6 +35,11 @@ kotlin {
 				api(project(":shared:domain"))
 				implementation(libs.coil.networkKtor3)
 				implementation(libs.kotlinx.collectionsImmutable)
+			}
+		}
+		androidMain {
+			dependencies {
+				implementation(libs.androidx.activityCompose)
 			}
 		}
 		commonTest {

@@ -12,6 +12,17 @@
 	<string name="cookbook_recipe_count">%1$d recipes</string>
 	<string name="cooking_step_header">Step %1$d of %2$d</string>
 	<string name="cooking_step_progress_description">Step %1$d of %2$d</string>
+	<string name="cooking_voice_control_idle_hint">Tap the mic to control steps with your voice</string>
+	<string name="cooking_voice_control_listening">Listening</string>
+	<string name="cooking_voice_control_start">Start voice control</string>
+	<string name="cooking_voice_control_stop">Stop voice control</string>
+	<string name="cooking_voice_listening_hint">Say “next” or “back”</string>
+	<string name="cooking_voice_onboarding_confirm">Got it</string>
+	<string name="cooking_voice_onboarding_message">Tap the microphone above the step to start listening. Leave it off until you need it.\n\nWhile it is listening, say “next”, “next step”, or “forward” to go forward, and “back”, “go back”, “previous”, or “previous step” to go back.\n\nUse this when your hands are messy or you are standing at the counter. It only changes steps.</string>
+	<string name="cooking_voice_onboarding_title">Cook hands-free</string>
+	<string name="cooking_voice_permission_denied">Microphone permission is needed for voice control. You can keep cooking with the on-screen buttons.</string>
+	<string name="cooking_voice_permission_denied_permanent">Voice control is blocked. Enable microphone and speech recognition in system settings, or keep cooking with the on-screen buttons.</string>
+	<string name="cooking_voice_unavailable">Voice control is unavailable on this device. You can keep cooking with the on-screen buttons.</string>
 	<string name="delete">Delete</string>
 	<string name="delete_cookbook">Delete %1$s</string>
 	<string name="delete_recipe">Delete recipe</string>

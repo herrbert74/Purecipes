@@ -9,6 +9,10 @@ import app.purecipes.feature.analytics.domain.model.CrashBreadcrumb
 import app.purecipes.feature.analytics.domain.usecase.LogBreadcrumbUseCase
 import app.purecipes.feature.analytics.domain.usecase.SendHandledExceptionUseCase
 import app.purecipes.feature.analytics.domain.usecase.TrackEventUseCase
+import app.purecipes.feature.cooking.domain.usecase.CompleteCookingVoiceOnboardingUseCase
+import app.purecipes.feature.cooking.domain.usecase.IsCookingVoiceControlUsedUseCase
+import app.purecipes.feature.cooking.domain.usecase.IsCookingVoiceOnboardingCompletedUseCase
+import app.purecipes.feature.cooking.domain.usecase.MarkCookingVoiceControlUsedUseCase
 import app.purecipes.feature.library.domain.model.FavoriteEvent
 import app.purecipes.feature.library.domain.usecase.AddFavoriteRecipeUseCase
 import app.purecipes.feature.library.domain.usecase.AddRecipeToCookbookUseCase
@@ -34,6 +38,8 @@ import app.purecipes.shared.domain.model.RecipeActivityEvent
 import app.purecipes.shared.domain.model.RecipeDetails
 import app.purecipes.shared.testfixtures.fake.FakeAnalyticsRepository
 import app.purecipes.shared.testfixtures.fake.FakeCookbooksRepository
+import app.purecipes.shared.testfixtures.fake.FakeCookingVoiceControlUsageRepository
+import app.purecipes.shared.testfixtures.fake.FakeCookingVoiceOnboardingRepository
 import app.purecipes.shared.testfixtures.fake.FakeCrashRepository
 import app.purecipes.shared.testfixtures.fake.FakeFavoritesRepository
 import app.purecipes.shared.testfixtures.fake.FakeMeasurementPreferencesRepository
@@ -72,6 +78,92 @@ class StepByStepCookingViewModelTest {
 
 		viewModel.previousStep()
 		viewModel.currentPageIndex shouldBe recipe.steps.lastIndex
+	}
+
+	@Test
+	fun `voice commands advance and rewind cooking steps`() = runViewModelTest {
+		val recipe = fakeRecipeDetails()
+		val viewModel = createViewModel(recipeId = recipe.id, recipe = recipe)
+
+		advanceUntilIdle()
+
+		viewModel.applyVoiceCommand(VoiceCommand.NEXT)
+		viewModel.currentPageIndex shouldBe 1
+
+		viewModel.applyVoiceCommand(VoiceCommand.PREVIOUS)
+		viewModel.currentPageIndex shouldBe 0
+	}
+
+	@Test
+	fun `voice commands mark voice control as used`() = runViewModelTest {
+		val recipe = fakeRecipeDetails()
+		val usageRepository = FakeCookingVoiceControlUsageRepository(used = false)
+		val viewModel = createViewModel(
+			recipeId = recipe.id,
+			recipe = recipe,
+			cookingVoiceControlUsageRepository = usageRepository,
+		)
+
+		advanceUntilIdle()
+
+		viewModel.isVoiceControlUsed shouldBe false
+
+		viewModel.applyVoiceCommand(VoiceCommand.NEXT)
+		advanceUntilIdle()
+
+		viewModel.isVoiceControlUsed shouldBe true
+		usageRepository.isCookingVoiceControlUsed() shouldBe true
+		usageRepository.markCookingVoiceControlUsedCallCount shouldBe 1
+	}
+
+	@Test
+	fun `voice control stays unused until a voice command is applied`() = runViewModelTest {
+		val recipe = fakeRecipeDetails()
+		val viewModel = createViewModel(
+			recipeId = recipe.id,
+			recipe = recipe,
+			cookingVoiceControlUsageRepository = FakeCookingVoiceControlUsageRepository(used = false),
+		)
+
+		advanceUntilIdle()
+
+		viewModel.isVoiceControlUsed shouldBe false
+	}
+
+	@Test
+	fun `voice onboarding is visible until it is dismissed`() = runViewModelTest {
+		val recipe = fakeRecipeDetails()
+		val onboardingRepository = FakeCookingVoiceOnboardingRepository(completed = false)
+		val viewModel = createViewModel(
+			recipeId = recipe.id,
+			recipe = recipe,
+			cookingVoiceOnboardingRepository = onboardingRepository,
+		)
+
+		advanceUntilIdle()
+
+		viewModel.isVoiceOnboardingVisible shouldBe true
+
+		viewModel.dismissVoiceOnboarding()
+		advanceUntilIdle()
+
+		viewModel.isVoiceOnboardingVisible shouldBe false
+		onboardingRepository.isCookingVoiceOnboardingCompleted() shouldBe true
+		onboardingRepository.completeCookingVoiceOnboardingCallCount shouldBe 1
+	}
+
+	@Test
+	fun `voice onboarding stays hidden after it was completed`() = runViewModelTest {
+		val recipe = fakeRecipeDetails()
+		val viewModel = createViewModel(
+			recipeId = recipe.id,
+			recipe = recipe,
+			cookingVoiceOnboardingRepository = FakeCookingVoiceOnboardingRepository(completed = true),
+		)
+
+		advanceUntilIdle()
+
+		viewModel.isVoiceOnboardingVisible shouldBe false
 	}
 
 	@Test
@@ -646,6 +738,10 @@ class StepByStepCookingViewModelTest {
 		sessionKey: String? = null,
 		recipeActivityRepository: RecipeActivityRepository = FakeRecipeActivityRepository(),
 		reviewPromptRepository: ReviewPromptRepository = FakeReviewPromptRepository(),
+		cookingVoiceOnboardingRepository: FakeCookingVoiceOnboardingRepository =
+			FakeCookingVoiceOnboardingRepository(completed = true),
+		cookingVoiceControlUsageRepository: FakeCookingVoiceControlUsageRepository =
+			FakeCookingVoiceControlUsageRepository(used = true),
 	): StepByStepCookingViewModel {
 		val measurementRepository = FakeMeasurementPreferencesRepository()
 		return StepByStepCookingViewModel(
@@ -671,6 +767,18 @@ class StepByStepCookingViewModelTest {
 			trackEvent = TrackEventUseCase(analyticsRepository),
 			logBreadcrumb = LogBreadcrumbUseCase(crashRepository),
 			sendHandledException = SendHandledExceptionUseCase(crashRepository),
+			completeCookingVoiceOnboarding = CompleteCookingVoiceOnboardingUseCase(
+				cookingVoiceOnboardingRepository,
+			),
+			isCookingVoiceOnboardingCompleted = IsCookingVoiceOnboardingCompletedUseCase(
+				cookingVoiceOnboardingRepository,
+			),
+			isCookingVoiceControlUsed = IsCookingVoiceControlUsedUseCase(
+				cookingVoiceControlUsageRepository,
+			),
+			markCookingVoiceControlUsed = MarkCookingVoiceControlUsedUseCase(
+				cookingVoiceControlUsageRepository,
+			),
 			recipeId = recipeId,
 			sessionKey = sessionKey,
 		)

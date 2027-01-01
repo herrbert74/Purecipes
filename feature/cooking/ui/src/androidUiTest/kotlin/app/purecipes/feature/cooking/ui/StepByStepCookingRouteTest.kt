@@ -17,6 +17,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.purecipes.feature.analytics.domain.usecase.LogBreadcrumbUseCase
 import app.purecipes.feature.analytics.domain.usecase.SendHandledExceptionUseCase
 import app.purecipes.feature.analytics.domain.usecase.TrackEventUseCase
+import app.purecipes.feature.cooking.domain.usecase.CompleteCookingVoiceOnboardingUseCase
+import app.purecipes.feature.cooking.domain.usecase.IsCookingVoiceControlUsedUseCase
+import app.purecipes.feature.cooking.domain.usecase.IsCookingVoiceOnboardingCompletedUseCase
+import app.purecipes.feature.cooking.domain.usecase.MarkCookingVoiceControlUsedUseCase
 import app.purecipes.feature.library.domain.usecase.AddFavoriteRecipeUseCase
 import app.purecipes.feature.library.domain.usecase.AddRecipeToCookbookUseCase
 import app.purecipes.feature.library.domain.usecase.CreateCookbookUseCase
@@ -41,6 +45,8 @@ import app.purecipes.shared.domain.model.Cuisine
 import app.purecipes.shared.domain.model.IngredientGroup
 import app.purecipes.shared.testfixtures.fake.FakeAnalyticsRepository
 import app.purecipes.shared.testfixtures.fake.FakeCookbooksRepository
+import app.purecipes.shared.testfixtures.fake.FakeCookingVoiceControlUsageRepository
+import app.purecipes.shared.testfixtures.fake.FakeCookingVoiceOnboardingRepository
 import app.purecipes.shared.testfixtures.fake.FakeCrashRepository
 import app.purecipes.shared.testfixtures.fake.FakeFavoritesRepository
 import app.purecipes.shared.testfixtures.fake.FakeMeasurementPreferencesRepository
@@ -55,6 +61,7 @@ import app.purecipes.shared.ui.theme.PurecipesTheme
 import com.github.michaelbull.result.Ok
 import dejavu.assertRecompositions
 import dejavu.setTrackedContent
+import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -84,6 +91,9 @@ class StepByStepCookingRouteTest {
 		onNodeWithText("Roasted Carrots").assertIsDisplayed()
 		onNodeWithText("Step 1 of 2").assertIsDisplayed()
 		onNodeWithText("Trim the carrots").assertIsDisplayed()
+		onNodeWithTag(COOKING_VOICE_CONTROL_TOGGLE_TAG).assertIsDisplayed()
+		onNodeWithTag(COOKING_VOICE_CONTROL_IDLE_HINT_TAG).assertDoesNotExist()
+		onNodeWithTag(COOKING_VOICE_ONBOARDING_DIALOG_TAG).assertDoesNotExist()
 
 		onNodeWithText("Trim the carrots").performTouchInput {
 			swipeLeft()
@@ -121,6 +131,7 @@ class StepByStepCookingRouteTest {
 
 		onNodeWithTag(COOKING_FINISHED_CONTENT_TAG).assertIsDisplayed()
 		onNodeWithText("You finished cooking").assertIsDisplayed()
+		onNodeWithTag(COOKING_VOICE_CONTROL_TOGGLE_TAG).assertDoesNotExist()
 		onNodeWithText("Favorite").assertIsDisplayed()
 		onNodeWithText("Share").assertIsDisplayed()
 		onAllNodesWithText("Step 1 of 2").assertCountEquals(0)
@@ -246,6 +257,65 @@ class StepByStepCookingRouteTest {
 	}
 
 	@Test
+	fun cookingRouteShowsVoiceOnboardingOnFirstVisit() = runRecompositionTrackingUiTest {
+		val viewModel = stepByStepCookingViewModelForTest(
+			recipeId = 9,
+			recipeDetailsRepository = roastedCarrotsRepository(),
+			cookingVoiceOnboardingRepository = FakeCookingVoiceOnboardingRepository(completed = false),
+		)
+		setTrackedContent {
+			PurecipesTheme {
+				StepByStepCookingRoute(
+					recipeId = 9,
+					canManageFavorites = true,
+					onBack = {},
+					onFindMoreRecipes = {},
+					viewModel = viewModel,
+				)
+			}
+		}
+
+		onNodeWithTag(COOKING_VOICE_ONBOARDING_DIALOG_TAG).assertIsDisplayed()
+		onNodeWithText("Cook hands-free").assertIsDisplayed()
+		onNodeWithTag(COOKING_VOICE_ONBOARDING_CONFIRM_TAG).performClick()
+		waitForIdle()
+
+		onNodeWithTag(COOKING_VOICE_ONBOARDING_DIALOG_TAG).assertDoesNotExist()
+		onNodeWithText("Trim the carrots").assertIsDisplayed()
+		viewModel.isVoiceOnboardingVisible.shouldBeFalse()
+	}
+
+	@Test
+	fun cookingRouteShowsVoiceIdleHintUntilVoiceControlIsUsed() = runRecompositionTrackingUiTest {
+		val viewModel = stepByStepCookingViewModelForTest(
+			recipeId = 9,
+			recipeDetailsRepository = roastedCarrotsRepository(),
+			cookingVoiceControlUsageRepository = FakeCookingVoiceControlUsageRepository(used = false),
+		)
+		setTrackedContent {
+			PurecipesTheme {
+				StepByStepCookingRoute(
+					recipeId = 9,
+					canManageFavorites = true,
+					onBack = {},
+					onFindMoreRecipes = {},
+					viewModel = viewModel,
+				)
+			}
+		}
+
+		onNodeWithTag(COOKING_VOICE_CONTROL_IDLE_HINT_TAG).assertIsDisplayed()
+		onNodeWithText("Tap the mic to control steps with your voice").assertIsDisplayed()
+
+		viewModel.applyVoiceCommand(VoiceCommand.NEXT)
+		waitForIdle()
+
+		onNodeWithTag(COOKING_VOICE_CONTROL_IDLE_HINT_TAG).assertDoesNotExist()
+		onNodeWithText("Roast until tender").assertIsDisplayed()
+		viewModel.isVoiceControlUsed.shouldBeTrue()
+	}
+
+	@Test
 	fun cookingRouteRetainsCurrentStepAfterConfigurationChange() = runRecompositionTrackingUiTest {
 		var compositionGeneration by mutableIntStateOf(0)
 		val viewModel = stepByStepCookingViewModelForTest(
@@ -306,6 +376,10 @@ private fun stepByStepCookingViewModelForTest(
 	recipeId: Int,
 	recipeDetailsRepository: FakeRecipeDetailsRepository = FakeRecipeDetailsRepository(fakeRecipeDetails()),
 	cookbooksRepository: FakeCookbooksRepository = FakeCookbooksRepository(),
+	cookingVoiceOnboardingRepository: FakeCookingVoiceOnboardingRepository =
+		FakeCookingVoiceOnboardingRepository(completed = true),
+	cookingVoiceControlUsageRepository: FakeCookingVoiceControlUsageRepository =
+		FakeCookingVoiceControlUsageRepository(used = true),
 ): StepByStepCookingViewModel {
 	val favoritesRepository = FakeFavoritesRepository()
 	return StepByStepCookingViewModel(
@@ -333,6 +407,18 @@ private fun stepByStepCookingViewModelForTest(
 		trackEvent = TrackEventUseCase(FakeAnalyticsRepository()),
 		logBreadcrumb = LogBreadcrumbUseCase(FakeCrashRepository()),
 		sendHandledException = SendHandledExceptionUseCase(FakeCrashRepository()),
+		completeCookingVoiceOnboarding = CompleteCookingVoiceOnboardingUseCase(
+			cookingVoiceOnboardingRepository,
+		),
+		isCookingVoiceOnboardingCompleted = IsCookingVoiceOnboardingCompletedUseCase(
+			cookingVoiceOnboardingRepository,
+		),
+		isCookingVoiceControlUsed = IsCookingVoiceControlUsedUseCase(
+			cookingVoiceControlUsageRepository,
+		),
+		markCookingVoiceControlUsed = MarkCookingVoiceControlUsedUseCase(
+			cookingVoiceControlUsageRepository,
+		),
 		recipeId = recipeId,
 		sessionKey = null,
 	)
