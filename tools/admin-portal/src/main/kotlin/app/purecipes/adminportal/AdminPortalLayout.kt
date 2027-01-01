@@ -144,6 +144,14 @@ private val portalStyles = """
 	.compare-table th, .compare-table td { vertical-align: top; padding: 0.4rem 0.55rem; word-wrap: break-word; }
 	.compare-idx { width: 2.5rem; color: var(--pico-muted-color); text-align: right; }
 	.compare-changed { background: #fffbeb; }
+	.compare-group-row { background: var(--pico-card-sectioning-background-color); }
+	.compare-table td.compare-group-cell {
+		background: var(--pico-card-sectioning-background-color);
+		padding-top: 0.9rem; padding-bottom: 0.45rem;
+		text-align: center;
+		font-weight: 700;
+		letter-spacing: 0.01em;
+	}
 	.badge-sim-low { background: #dcfce7; color: #166534; }
 	.badge-sim-mod { background: #fef3c7; color: #92400e; }
 	.badge-sim-high { background: #fee2e2; color: #991b1b; }

@@ -317,10 +317,12 @@ private fun FlowContent.renderSideBySideComparisonPanel(detail: RecipeDraftDetai
 			}
 		}
 		if (rawIngredients.isNotEmpty() || generatedIngredients.isNotEmpty()) {
+			val rawCount = rawIngredients.count { !it.startsWith("## ") }
+			val genCount = generatedIngredients.count { !it.startsWith("## ") }
 			renderAlignedTable(
 				title = "Ingredients",
-				leftHeader = "Raw (${rawIngredients.size})",
-				rightHeader = "Standardized (${generatedIngredients.size})",
+				leftHeader = "Raw ($rawCount)",
+				rightHeader = "Standardized ($genCount)",
 				leftLines = rawIngredients,
 				rightLines = generatedIngredients.ifEmpty { rawIngredients },
 			)
@@ -370,18 +372,42 @@ private fun FlowContent.renderAlignedTable(
 				}
 			}
 			tbody {
+				var itemNumber = 0
 				for (index in 0 until rowCount) {
 					val left = leftLines.getOrNull(index).orEmpty()
 					val right = rightLines.getOrNull(index).orEmpty()
-					val rowClass = if (left.trim() != right.trim() && right.isNotBlank()) "compare-changed" else ""
+					val leftIsGroup = left.startsWith("## ")
+					val rightIsGroup = right.startsWith("## ")
+					val isBothGroup = leftIsGroup && rightIsGroup
+					val displayNumber = if (isBothGroup) {
+						""
+					} else {
+						itemNumber += 1
+						itemNumber.toString()
+					}
+					val rowClass = when {
+						isBothGroup -> "compare-group-row"
+						left.trim() != right.trim() && right.isNotBlank() -> "compare-changed"
+						else -> ""
+					}
 					tr(classes = rowClass) {
-						td(classes = "compare-idx") { +"${index + 1}" }
-						td { +left }
-						td { +right }
+						td(classes = "compare-idx") { +displayNumber }
+						renderCompareCell(left, leftIsGroup)
+						renderCompareCell(right, rightIsGroup)
 					}
 				}
 			}
 		}
+	}
+}
+
+private fun kotlinx.html.TR.renderCompareCell(text: String, isGroup: Boolean) {
+	if (isGroup) {
+		td(classes = "compare-group-cell") {
+			strong { +text.removePrefix("## ") }
+		}
+	} else {
+		td { +text }
 	}
 }
 
