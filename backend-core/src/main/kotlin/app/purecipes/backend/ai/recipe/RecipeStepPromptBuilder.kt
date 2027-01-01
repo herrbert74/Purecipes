@@ -59,6 +59,7 @@ object RecipeStepPromptBuilder {
 		   - Normalize kosher salt densities to standard fine/table `salt` so recipes are never over-salted or left with duplicate salt lines:
 		     - For `Diamond Crystal kosher salt`, halve the volume (`1/2x`) and write `salt` (for example, `2 tsp Diamond Crystal kosher salt` -> `1 tsp salt`, `1 tsp` -> `1/2 tsp salt`).
 		     - When a recipe lists both `Diamond Crystal kosher salt` and `Morton kosher salt` as alternatives for the same use, collapse the pair into ONE single `salt` line computed from the `Diamond Crystal` amount at `1/2x` volume (do not leave two salt lines, and ignore potentially mis-parsed Morton fractions).
+		     - When the same ingredient group ends up with multiple converted `salt` lines (for example, from several Diamond Crystal/Morton pairs in one recipe), merge them into ONE summed `salt` line marked `divided` (e.g. `1 tsp salt, divided`), and keep each step's exact sub-amount explicit.
 		     - For a standalone `Morton kosher salt` line with no Diamond Crystal pair, convert at `3/4x` volume (for example, `1 tsp Morton kosher salt` -> `3/4 tsp salt`).
 		     - Keep distinct finishing salts (such as flaky sea salt, Maldon, or fleur de sel) intact.
 		     - Keep step quantities consistent with the converted `salt` amount whenever a step repeats a measurement.

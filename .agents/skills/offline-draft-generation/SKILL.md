@@ -73,6 +73,7 @@ Quality checks before importing:
 - Kosher salt normalized to fine/table `salt` (do **not** strip `Diamond Crystal` / `Morton` without converting volume):
   - `Diamond Crystal kosher salt` -> `1/2x` volume as `salt` (e.g., `2 tsp Diamond Crystal kosher salt` -> `1 tsp salt`).
   - Paired `Diamond Crystal` + `Morton` kosher salt lines for the same use -> collapse into **one** `salt` line using `1/2x` the `Diamond Crystal` amount (do not leave two salt lines).
+  - Multiple converted `salt` lines within the same ingredient group -> merge them into **one** summed `salt` line marked `divided` (e.g., `1 tsp salt, divided`), keeping each step's exact sub-amount explicit.
   - Standalone `Morton kosher salt` (no Diamond Crystal pair) -> `3/4x` volume as `salt`.
   - Keep distinct finishing salts (flaky sea salt, Maldon, fleur de sel) as written, and match any explicit salt measurements in `steps`.
 - Exact same ingredient count and quantities/units as the exported prompt (except collapsed Diamond Crystal/Morton salt pairs), and `name: ""` when the input has no section heading (never invent `"Ingredients"` or `"Main"`).
